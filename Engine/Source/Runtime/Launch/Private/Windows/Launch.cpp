@@ -14,10 +14,26 @@ FEngineLoop GEngineLoop;
 
 int32 Main(const TCHAR* CmdLine)
 {
+    LARGE_INTEGER StartTime, EndTime, Frequency;
+    double        ElapsedTime = 0.0;
     GEngineLoop.Init();
+
+    QueryPerformanceFrequency(&Frequency);
+
     while (!GEngineLoop.IsExit())
     {
+        QueryPerformanceCounter(&StartTime);
+
         GEngineLoop.Tick();
+
+        do
+        {
+            Sleep(0);
+
+            QueryPerformanceCounter(&EndTime);
+
+            ElapsedTime = (EndTime.QuadPart - StartTime.QuadPart) * 1000.0 / Frequency.QuadPart;
+        } while (ElapsedTime < 1000.0 / 60);
     }
 
     return 0;
@@ -25,6 +41,7 @@ int32 Main(const TCHAR* CmdLine)
 
 int32 LaunchWindowsStartup(HINSTANCE hInInstance, HINSTANCE hPrevInstance, char*, int32 nCmdShow, const TCHAR* CmdLine)
 {
+    GEngineLoop.SethInstance(hInInstance);
     int32 ErrorLevel = Main(CmdLine);
     return ErrorLevel;
 }

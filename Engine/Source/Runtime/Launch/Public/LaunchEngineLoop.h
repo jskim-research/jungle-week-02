@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <vector>
 #include "Engine/Source/Runtime/Core/Public/HAL/Platform.h"
+#include "Engine/Source/Runtime/Renderer/Public/RendererModule.h"
 
 class FEngineLoop
 {
@@ -35,7 +36,13 @@ public:
 	virtual void Tick();
 
 	bool IsExit() const { return bIsExit; }
+	void   SethInstance(HINSTANCE hInInstance)
+	{ 
+		hInstance = hInInstance;
+	}
 
 private:
      bool bIsExit;
+	 FRendererModule Renderer;
+     HINSTANCE       hInstance;
 };
