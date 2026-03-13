@@ -12,6 +12,9 @@ static FEditorCameraControllerConfig CreateDefaultConfig()
     Config.ZoomDamping = 5.0f;
     Config.MinPitchDegrees = -89.0f;
     Config.MaxPitchDegrees = 89.0f;
+    Config.PanSpeed = 1.0f; 
+    Config.OrbitRotationSpeed = 1.0f;
+    Config.ZoomSpeed = 2000.0f;
     return Config;
 }
 

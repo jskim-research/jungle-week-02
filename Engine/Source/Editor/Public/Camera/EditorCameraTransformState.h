@@ -14,7 +14,8 @@ struct FEditorCameraTransformState
 
     static constexpr float DegToRad(float Degrees)
     {
-        return Degrees * 3.14159265358979323846f / 180.0f;
+        const float Pi = 3.14159265358979323846f;
+        return Degrees * Pi / 180.0f;
     }
 
     FVector GetEye() const { return Position; }

@@ -61,9 +61,7 @@ void CEditorCameraController::Update(FEditorCameraTransformState& InOutTransform
     {
         FVector Direction = InOutTransform.Position - InOutTransform.Pivot;
         float   Distance = Direction.Length();
-
         FVector NewForward = InOutTransform.GetForward();
-
         InOutTransform.Position = InOutTransform.Pivot - (NewForward * Distance);
     }
 }
