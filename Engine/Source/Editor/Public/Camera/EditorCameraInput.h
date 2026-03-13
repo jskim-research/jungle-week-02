@@ -4,5 +4,21 @@
 
 struct FEditorCameraInput
 {
+    float MoveForward = 0.0f;
+    float MoveRight = 0.0f;
+    float MoveUpLocal = 0.0f;
+    float MoveUpWorld = 0.0f;
+
+    float YawDelta = 0.0f;
+    float PitchDelta = 0.0f;
+    float RollDelta = 0.0f;
+
     float Zoom = 0.0f;
+
+    float PanX = 0.0f;
+    float PanY = 0.0f;
+
+    bool bMouseLook = false;
+    bool bOrbit = false;
+    bool bPan = false;
 };

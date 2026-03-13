@@ -6,11 +6,16 @@
 class CEditorCameraController
 {
 public:
-    CEditorCameraController();
+    CEditorCameraController(const FEditorCameraControllerConfig &InConfig);
 
-    FVector  LinearVelocity_;
-    float FovVelocity_ = 0.0f;
-
-    void Update(FEditorCameraTransformState& InOutTransform, const FEditorViewportViewState& ViewState, const FEditorCameraInput& Input, float DeltaTime);
+    void Update(FEditorCameraTransformState    &InOutTransform,
+                const FEditorViewportViewState &ViewState, const FEditorCameraInput &Input,
+                float DeltaTime);
     void ResetVelocity();
+
+private:
+    FEditorCameraControllerConfig Config;
+
+    FVector LinearVelocity;
+    float   FovVelocity = 0.0f;
 };

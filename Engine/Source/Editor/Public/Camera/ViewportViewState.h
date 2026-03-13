@@ -25,4 +25,5 @@ struct FEditorViewportViewState
     float FarPlane = 100000.0f; // far clip distance
     bool bOrbitMode = false;
     bool bControllingActorView = false;
+    float GetOrbitDistance() const { return (Position - Pivot).Length(); }
 };
