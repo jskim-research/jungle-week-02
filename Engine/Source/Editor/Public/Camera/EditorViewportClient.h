@@ -1,9 +1,9 @@
 #pragma once
-#include "Camera/EditorCameraConfig.h"
-#include "Camera/EditorCameraController.h"
-#include "Camera/EditorCameraInput.h"
-#include "Camera/EditorCameraTransformState.h"
-#include "Camera/ViewportViewState.h"
+#include "EditorCameraConfig.h"
+#include "EditorCameraController.h"
+#include "EditorCameraInput.h"
+#include "EditorCameraTransformState.h"
+#include "ViewportViewState.h"
 
 class CEditorViewportClient
 {

@@ -1,5 +1,5 @@
 #pragma once
-#include "../../../Runtime/Core/Public/Math/FVector.h"
+#include "../../../Runtime/Core/Public/Math/FVector.h" //TODO: path 등록 후 수정 필요
 #include <cmath>
 
 //TODO:단순 오일러 각도 기반이라는 점을 다시 복기할 것. 작업 재기 시 이 주석 삭제

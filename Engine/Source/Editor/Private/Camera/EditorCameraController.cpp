@@ -1,9 +1,9 @@
-#include "Camera/EditorCameraController.h"
-#include "Camera/EditorCameraConfig.h"
-#include "Camera/EditorCameraInput.h"
-#include "Camera/EditorCameraTransformState.h"
-#include "Camera/EditorViewportClient.h"
-#include "Camera/ViewportViewState.h"
+#include "../../public/Camera/EditorCameraController.h" //TODO: path 등록 후 수정 필요
+#include "../../public/Camera/EditorCameraConfig.h"
+#include "../../public/Camera/EditorCameraInput.h"
+#include "../../public/Camera/EditorCameraTransformState.h"
+#include "../../public/Camera/EditorViewportClient.h"
+#include "../../public/Camera/ViewportViewState.h"
 #include <algorithm>
 
 CEditorCameraController::CEditorCameraController(const FEditorCameraControllerConfig& InConfig)
@@ -22,7 +22,7 @@ void CEditorCameraController::Update(FEditorCameraTransformState& InOutTransform
         InOutTransform.YawDegrees += Input.YawDelta * Config.RotationSpeed;
         InOutTransform.PitchDegrees += Input.PitchDelta * Config.RotationSpeed;
 
-        InOutTransform.PitchDegrees = std::max(Config.MinPitchDegrees, std::min(InOutTransform.PitchDegrees, Config.MaxPitchDegrees));
+        InOutTransform.PitchDegrees = (std::max)(Config.MinPitchDegrees, (std::min)(InOutTransform.PitchDegrees, Config.MaxPitchDegrees));
     }
 
     FVector Acceleration(0.0f, 0.0f, 0.0f);
@@ -40,7 +40,7 @@ void CEditorCameraController::Update(FEditorCameraTransformState& InOutTransform
     LinearVelocity += Acceleration * Config.TranslationAcceleration * DeltaTime;
 
     float DampingScale = 1.0f - (Config.TranslationDamping * DeltaTime);
-    LinearVelocity *= std::max(0.0f, DampingScale);
+    LinearVelocity *= (std::max)(0.0f, DampingScale);
 
     InOutTransform.Position += LinearVelocity * DeltaTime;
 
@@ -59,7 +59,12 @@ void CEditorCameraController::Update(FEditorCameraTransformState& InOutTransform
 
     if (Input.bOrbit)
     {
-        
+        FVector Direction = InOutTransform.Position - InOutTransform.Pivot;
+        float   Distance = Direction.Length();
+
+        FVector NewForward = InOutTransform.GetForward();
+
+        InOutTransform.Position = InOutTransform.Pivot - (NewForward * Distance);
     }
 }
 
