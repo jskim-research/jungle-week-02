@@ -2,10 +2,7 @@
 #include "../../../Runtime/Core/Public/Math/FVector.h"
 #include <cmath>
 
-// BrechtToDo: 카메라의 위치, 회전, 피벗, 줌 정도 등을 담는 구조체. 이것들은 바깥에 노출x
-// 언리얼에 따라 내부적으로 처리되더라도 외부에는 eye, at, up 벡터로 변환해 제공.
-// 이러한 구분이 아주 중요한 이유 : 카메라 조작을 부드럽게 하기 위함.
-// 이 주석은 위 사항을 여러번 복기하고 푸시하기 전 삭제할 것.
+//TODO:단순 오일러 각도 기반이라는 점을 다시 복기할 것. 작업 재기 시 이 주석 삭제
 struct FEditorCameraTransformState
 {
     FVector Position = FVector(0.f, 0.f, 0.f);
