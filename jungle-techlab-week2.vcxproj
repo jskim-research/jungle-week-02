@@ -102,6 +102,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -131,6 +132,11 @@
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\StaticArray.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\HAL\Platform.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Templates\Tuple.h" />
+    <ClInclude Include="Engine\Source\Runtime\Launch\Public\LaunchEngineLoop.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Engine\Source\Runtime\Launch\Private\LaunchEngineLoop.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Launch\Private\Windows\Launch.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
