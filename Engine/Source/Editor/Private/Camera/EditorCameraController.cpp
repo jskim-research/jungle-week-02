@@ -1,9 +1,9 @@
-#include "../../public/Camera/EditorCameraController.h" //TODO: path 등록 후 수정 필요
-#include "../../public/Camera/EditorCameraConfig.h"
-#include "../../public/Camera/EditorCameraInput.h"
-#include "../../public/Camera/EditorCameraTransformState.h"
-#include "../../public/Camera/EditorViewportClient.h"
-#include "../../public/Camera/ViewportViewState.h"
+#include "Engine/Source/Editor/Public/Camera/EditorCameraController.h" //TODO: path 등록 후 수정 필요
+#include "Engine/Source/Editor/Public/Camera/EditorCameraConfig.h"
+#include "Engine/Source/Editor/Public/Camera/EditorCameraInput.h"
+#include "Engine/Source/Editor/Public/Camera/EditorCameraTransformState.h"
+#include "Engine/Source/Editor/Public/Camera/EditorViewportClient.h"
+#include "Engine/Source/Editor/Public/Camera/ViewportViewState.h"
 #include <algorithm>
 
 CEditorCameraController::CEditorCameraController(const FEditorCameraControllerConfig& InConfig)

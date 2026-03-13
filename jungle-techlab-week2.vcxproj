@@ -124,6 +124,12 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraConfig.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraController.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraInput.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraTransformState.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportClient.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Camera\ViewportViewState.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Array.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\List.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Map.h" />
@@ -136,6 +142,8 @@
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\RendererModule.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Engine\Source\Editor\Private\Camera\EditorCameraController.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\Camera\EditorViewportClient.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\FMatrix.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\FVector.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\FVector4.cpp" />

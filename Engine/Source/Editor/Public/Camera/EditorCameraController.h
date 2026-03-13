@@ -1,5 +1,5 @@
 #pragma once
-#include "../../../Runtime/Core/Public/Math/FVector.h" //TODO: path 등록 후 수정 필요
+#include "Engine/Source/Runtime/Core/Public/Math/FVector.h" //TODO: path 등록 후 수정 필요
 #include "EditorCameraInput.h"
 #include "EditorCameraTransformState.h"
 #include "EditorCameraConfig.h"
