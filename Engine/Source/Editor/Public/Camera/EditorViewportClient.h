@@ -7,7 +7,7 @@
 
 class CEditorViewportClient
 {
-public:
+  public:
     CEditorViewportClient();
 
     void Tick(float DeltaTime);
@@ -17,7 +17,7 @@ public:
     const FEditorCameraTransformState &GetCameraTransform() const { return CameraTransform; }
     const FEditorViewportViewState    &GetViewState() const { return ViewState; }
 
-private:
+  private:
     FEditorCameraTransformState CameraTransform;
     FEditorViewportViewState    ViewState;
     FEditorCameraInput          Input;

@@ -1,19 +1,19 @@
 #pragma once
 #include "../../../Runtime/Core/Public/Math/FVector.h" //TODO: path 등록 후 수정 필요
-#include "EditorCameraTransformState.h"
 #include "EditorCameraInput.h"
+#include "EditorCameraTransformState.h"
 
 class CEditorCameraController
 {
-public:
-    CEditorCameraController(const FEditorCameraControllerConfig& InConfig);
+  public:
+    CEditorCameraController(const FEditorCameraControllerConfig &InConfig);
 
     void Update(FEditorCameraTransformState    &InOutTransform,
                 const FEditorViewportViewState &ViewState, const FEditorCameraInput &Input,
                 float DeltaTime);
     void ResetVelocity();
 
-private:
+  private:
     FEditorCameraControllerConfig Config;
 
     FVector LinearVelocity;

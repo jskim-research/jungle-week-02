@@ -2,7 +2,7 @@
 #include "../../../Runtime/Core/Public/Math/FVector.h" //TODO: path 등록 후 수정 필요
 #include <cmath>
 
-//TODO:단순 오일러 각도 기반이라는 점을 다시 복기할 것. 작업 재기 시 이 주석 삭제
+// TODO:단순 오일러 각도 기반이라는 점을 다시 복기할 것. 작업 재기 시 이 주석 삭제
 struct FEditorCameraTransformState
 {
     FVector Position = FVector(0.f, 0.f, 0.f);
@@ -21,8 +21,8 @@ struct FEditorCameraTransformState
 
     FVector GetForward() const
     {
-        const float YawRad =    DegToRad(YawDegrees);
-        const float PitchRad =  DegToRad(PitchDegrees);
+        const float YawRad = DegToRad(YawDegrees);
+        const float PitchRad = DegToRad(PitchDegrees);
 
         const float CosPitch = std::cos(PitchRad);
         const float SinPitch = std::sin(PitchRad);
@@ -86,7 +86,8 @@ struct FEditorCameraTransformState
 
     FVector GetPivotTarget() const { return Pivot; }
 
-    void GetLookAtVectors(FVector &OutEye, FVector &OutAt, FVector &OutUp, float Distance = 1000.0f) const
+    void GetLookAtVectors(FVector &OutEye, FVector &OutAt, FVector &OutUp,
+                          float Distance = 1000.0f) const
     {
         OutEye = GetEye();
         OutAt = GetLookTarget(Distance);
