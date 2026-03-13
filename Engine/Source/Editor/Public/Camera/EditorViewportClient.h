@@ -13,9 +13,9 @@ public:
     void Tick(float DeltaTime);
     void ResetInput();
 
-    FEditorCameraInput                &GetMutableInput() { return Input_; }
-    const FEditorCameraTransformState &GetCameraTransform() const { return CameraTransform_; }
-    const FEditorViewportViewState    &GetViewState() const { return ViewState_; }
+    FEditorCameraInput                &GetMutableInput() { return Input; }
+    const FEditorCameraTransformState &GetCameraTransform() const { return CameraTransform; }
+    const FEditorViewportViewState    &GetViewState() const { return ViewState; }
 
 private:
     FEditorCameraTransformState CameraTransform;

@@ -46,8 +46,10 @@ void CEditorCameraController::Update(FEditorCameraTransformState& InOutTransform
 
     if (Input.bPan)
     {
-        InOutTransform.Position -= Right * Input.PanX * Config.TranslationAcceleration * 0.1f * DeltaTime;
-        InOutTransform.Position += Up * Input.PanY * Config.TranslationAcceleration * 0.1f * DeltaTime;
+        InOutTransform.Position -=
+            Right * Input.PanX * Config.TranslationAcceleration * Config.PanSpeed * DeltaTime;
+        InOutTransform.Position +=
+            Up * Input.PanY * Config.TranslationAcceleration * Config.PanSpeed * DeltaTime;
     }
 
     if (std::abs(Input.Zoom) > 0.001f)

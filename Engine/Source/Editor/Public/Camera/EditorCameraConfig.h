@@ -13,4 +13,8 @@ struct FEditorCameraControllerConfig
 
     float MinPitchDegrees = 0.0f;
     float MaxPitchDegrees = 0.0f;
+
+    float PanSpeed = 0.0f;
+    float OrbitRotationSpeed = 0.0f;
+    float ZoomTranslationScale = 0.0f;
 };

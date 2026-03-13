@@ -21,8 +21,8 @@ struct FEditorCameraTransformState
 
     FVector GetForward() const
     {
-        const float YawRad = DegToRad(YawDegrees);
-        const float PitchRad = DegToRad(PitchDegrees);
+        const float YawRad =    DegToRad(YawDegrees);
+        const float PitchRad =  DegToRad(PitchDegrees);
 
         const float CosPitch = std::cos(PitchRad);
         const float SinPitch = std::sin(PitchRad);
