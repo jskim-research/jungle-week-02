@@ -102,9 +102,10 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
   </ItemDefinitionGroup>
@@ -123,19 +124,24 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraConfig.h">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
-    </ClInclude>
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraController.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraInput.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraTransformState.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportClient.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\ViewportViewState.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Array.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\List.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Map.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Queue.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Set.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\StaticArray.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\HAL\Platform.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Templates\Tuple.h" />
+    <ClInclude Include="Engine\Source\Runtime\Launch\Public\LaunchEngineLoop.h" />
+    <ClInclude Include="Engine\Source\Runtime\Renderer\Public\RendererModule.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Engine\Source\Editor\Private\Camera\EditorCameraController.cpp" />
-    <ClCompile Include="Engine\Source\Editor\Private\Camera\EditorViewportClient.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\FMatrix.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\FVector.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\FVector4.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Launch\Private\LaunchEngineLoop.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Launch\Private\Windows\Launch.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Renderer\Private\RendererModule.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

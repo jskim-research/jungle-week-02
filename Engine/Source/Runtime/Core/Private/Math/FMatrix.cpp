@@ -1,30 +1,22 @@
-﻿#include "FMatrix.h"
-#include "FVector4.h"
+﻿#include "Engine/Source/Runtime/Core/Public/Math/FMatrix.h"
+#include "Engine/Source/Runtime/Core/Public/Math/FVector4.h"
 #include <cmath>
 
-const FMatrix FMatrix::Identity(
-	1.f, 0.f, 0.f, 0.f,
-	1.f, 0.f, 0.f, 0.f,
-	1.f, 0.f, 0.f, 0.f,
-	1.f, 0.f, 0.f, 0.f
-);
+const FMatrix FMatrix::Identity(1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,
+                                0.f, 0.f, 1.f);
 
-const FMatrix FMatrix::Zero(
-	0.f, 0.f, 0.f, 0.f,
-	0.f, 0.f, 0.f, 0.f,
-	0.f, 0.f, 0.f, 0.f,
-	0.f, 0.f, 0.f, 0.f
-);
+const FMatrix FMatrix::Zero(0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+                            0.f, 0.f);
 
 FMatrix::FMatrix(float InMatrix[4][4])
 {
-	for (int i = 0; i < 4; ++i)
-	{
-		for (int j = 0; j < 4; ++j)
-		{
-			M[i][j] = InMatrix[i][j];
-		}
-	}
+    for (int i = 0; i < 4; ++i)
+    {
+        for (int j = 0; j < 4; ++j)
+        {
+            M[i][j] = InMatrix[i][j];
+        }
+    }
 }
 
 // clang-format off
@@ -47,150 +39,146 @@ FMatrix::FMatrix(const FVector4& col1, const FVector4& col2, const FVector4& col
 
 void FMatrix::SetIdentity()
 {
-	for (int i = 0; i < 4; ++i)
-	{
-		for (int j = 0; j < 4; ++j)
-		{
-			M[i][j] = (i == j ? 1.0f : 0.0f);
-		}
-	}
+    for (int i = 0; i < 4; ++i)
+    {
+        for (int j = 0; j < 4; ++j)
+        {
+            M[i][j] = (i == j ? 1.0f : 0.0f);
+        }
+    }
 }
 
-FMatrix FMatrix::operator*(const FMatrix& m)
+FMatrix FMatrix::operator*(const FMatrix &m)
 {
-	FMatrix tmp;
-	for (int i = 0; i < 4; ++i)
-	{
-		for (int j = 0; j < 4; ++j)
-		{
-			tmp.M[i][j] = 0.0f;
-			for (int k = 0; k < 4; ++k)
-			{
-				tmp.M[i][j] = M[i][k] * m.M[k][j];
-			}
-		}
-	}
-	return tmp;
+    FMatrix tmp;
+    for (int i = 0; i < 4; ++i)
+    {
+        for (int j = 0; j < 4; ++j)
+        {
+            tmp.M[i][j] = 0.0f;
+            for (int k = 0; k < 4; ++k)
+            {
+                tmp.M[i][j] = M[i][k] * m.M[k][j];
+            }
+        }
+    }
+    return tmp;
 }
 
-FMatrix FMatrix::operator*=(const FMatrix& m)
+FMatrix FMatrix::operator*=(const FMatrix &m)
 {
-	*this = *this * m;
-	return *this;
+    *this = *this * m;
+    return *this;
 }
 
 float FMatrix::Determinant() const
 {
-	return M[0][0] * Minor3x3(1, 2, 3, 1, 2, 3)
-		- M[0][1] * Minor3x3(1, 2, 3, 0, 2, 3)
-		+ M[0][2] * Minor3x3(1, 2, 3, 0, 1, 3)
-		- M[0][3] * Minor3x3(1, 2, 3, 0, 1, 2);
+    return M[0][0] * Minor3x3(1, 2, 3, 1, 2, 3) - M[0][1] * Minor3x3(1, 2, 3, 0, 2, 3) +
+           M[0][2] * Minor3x3(1, 2, 3, 0, 1, 3) - M[0][3] * Minor3x3(1, 2, 3, 0, 1, 2);
 }
 
 FMatrix FMatrix::Inverse()
 {
-	float Det[4];
-	float Tmp[4][4];
-	FMatrix Result;
+    float   Det[4];
+    float   Tmp[4][4];
+    FMatrix Result;
 
-	Tmp[0][0] = M[2][2] * M[3][3] - M[2][3] * M[3][2];
-	Tmp[0][1] = M[1][2] * M[3][3] - M[1][3] * M[3][2];
-	Tmp[0][2] = M[1][2] * M[2][3] - M[1][3] * M[2][2];
+    Tmp[0][0] = M[2][2] * M[3][3] - M[2][3] * M[3][2];
+    Tmp[0][1] = M[1][2] * M[3][3] - M[1][3] * M[3][2];
+    Tmp[0][2] = M[1][2] * M[2][3] - M[1][3] * M[2][2];
 
-	Tmp[1][0] = M[2][2] * M[3][3] - M[2][3] * M[3][2];
-	Tmp[1][1] = M[0][2] * M[3][3] - M[0][3] * M[3][2];
-	Tmp[1][2] = M[0][2] * M[2][3] - M[0][3] * M[2][2];
+    Tmp[1][0] = M[2][2] * M[3][3] - M[2][3] * M[3][2];
+    Tmp[1][1] = M[0][2] * M[3][3] - M[0][3] * M[3][2];
+    Tmp[1][2] = M[0][2] * M[2][3] - M[0][3] * M[2][2];
 
-	Tmp[2][0] = M[1][2] * M[3][3] - M[1][3] * M[3][2];
-	Tmp[2][1] = M[0][2] * M[3][3] - M[0][3] * M[3][2];
-	Tmp[2][2] = M[0][2] * M[1][3] - M[0][3] * M[1][2];
+    Tmp[2][0] = M[1][2] * M[3][3] - M[1][3] * M[3][2];
+    Tmp[2][1] = M[0][2] * M[3][3] - M[0][3] * M[3][2];
+    Tmp[2][2] = M[0][2] * M[1][3] - M[0][3] * M[1][2];
 
-	Tmp[3][0] = M[1][2] * M[2][3] - M[1][3] * M[2][2];
-	Tmp[3][1] = M[0][2] * M[2][3] - M[0][3] * M[2][2];
-	Tmp[3][2] = M[0][2] * M[1][3] - M[0][3] * M[1][2];
+    Tmp[3][0] = M[1][2] * M[2][3] - M[1][3] * M[2][2];
+    Tmp[3][1] = M[0][2] * M[2][3] - M[0][3] * M[2][2];
+    Tmp[3][2] = M[0][2] * M[1][3] - M[0][3] * M[1][2];
 
-	Det[0] = M[1][1] * Tmp[0][0] - M[2][1] * Tmp[0][1] + M[3][1] * Tmp[0][2];
-	Det[1] = M[0][1] * Tmp[1][0] - M[2][1] * Tmp[1][1] + M[3][1] * Tmp[1][2];
-	Det[2] = M[0][1] * Tmp[2][0] - M[1][1] * Tmp[2][1] + M[3][1] * Tmp[2][2];
-	Det[3] = M[0][1] * Tmp[3][0] - M[1][1] * Tmp[3][1] + M[2][1] * Tmp[3][2];
+    Det[0] = M[1][1] * Tmp[0][0] - M[2][1] * Tmp[0][1] + M[3][1] * Tmp[0][2];
+    Det[1] = M[0][1] * Tmp[1][0] - M[2][1] * Tmp[1][1] + M[3][1] * Tmp[1][2];
+    Det[2] = M[0][1] * Tmp[2][0] - M[1][1] * Tmp[2][1] + M[3][1] * Tmp[2][2];
+    Det[3] = M[0][1] * Tmp[3][0] - M[1][1] * Tmp[3][1] + M[2][1] * Tmp[3][2];
 
-	const float Determinant = M[0][0] * Det[0] - M[1][0] * Det[1] + M[2][0] * Det[2] - M[3][0] * Det[3];
+    const float Determinant =
+        M[0][0] * Det[0] - M[1][0] * Det[1] + M[2][0] * Det[2] - M[3][0] * Det[3];
 
-	if (Determinant == 0.0f || ! std::isfinite(Determinant))
-	{
-		return FMatrix::Identity;
-	}
-	const float RDet = 1.0f / Determinant;
-	Result.M[0][0] = RDet * Det[0];
-	Result.M[0][1] = -RDet * Det[1];
-	Result.M[0][2] = RDet * Det[2];
-	Result.M[0][3] = -RDet * Det[3];
-	Result.M[1][0] = -RDet * (M[1][0] * Tmp[0][0] - M[2][0] * Tmp[0][1] + M[3][0] * Tmp[0][2]);
-	Result.M[1][1] = RDet * (M[0][0] * Tmp[1][0] - M[2][0] * Tmp[1][1] + M[3][0] * Tmp[1][2]);
-	Result.M[1][2] = -RDet * (M[0][0] * Tmp[2][0] - M[1][0] * Tmp[2][1] + M[3][0] * Tmp[2][2]);
-	Result.M[1][3] = RDet * (M[0][0] * Tmp[3][0] - M[1][0] * Tmp[3][1] + M[2][0] * Tmp[3][2]);
-	Result.M[2][0] = RDet * (M[1][0] * (M[2][1] * M[3][3] - M[2][3] * M[3][1]) 
-		- M[2][0] * (M[1][1] * M[3][3] - M[1][3] * M[3][1]) 
-		+ M[3][0] * (M[1][1] * M[2][3] - M[1][3] * M[2][1]));
-	Result.M[2][1] = -RDet * (M[0][0] * (M[2][1] * M[3][3] - M[2][3] * M[3][1]) 
-		- M[2][0] * (M[0][1] * M[3][3] - M[0][3] * M[3][1]) 
-		+ M[3][0] * (M[0][1] * M[2][3] - M[0][3] * M[2][1]));
-	Result.M[2][2] = RDet * (M[0][0] * (M[1][1] * M[3][3] - M[1][3] * M[3][1]) 
-		- M[1][0] * (M[0][1] * M[3][3] - M[0][3] * M[3][1]) 
-		+ M[3][0] * (M[0][1] * M[1][3] - M[0][3] * M[1][1]));
-	Result.M[2][3] = -RDet * (M[0][0] * (M[1][1] * M[2][3] - M[1][3] * M[2][1]) 
-		- M[1][0] * (M[0][1] * M[2][3] - M[0][3] * M[2][1]) 
-		+ M[2][0] * (M[0][1] * M[1][3] - M[0][3] * M[1][1]));
-	Result.M[3][0] = -RDet * (M[1][0] * (M[2][1] * M[3][2] - M[2][2] * M[3][1]) 
-		- M[2][0] * (M[1][1] * M[3][2] - M[1][2] * M[3][1]) 
-		+ M[3][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]));
-	Result.M[3][1] = RDet * (M[0][0] * (M[2][1] * M[3][2] - M[2][2] * M[3][1]) 
-		- M[2][0] * (M[0][1] * M[3][2] - M[0][2] * M[3][1]) 
-		+ M[3][0] * (M[0][1] * M[2][2] - M[0][2] * M[2][1]));
-	Result.M[3][2] = -RDet * (M[0][0] * (M[1][1] * M[3][2] - M[1][2] * M[3][1]) 
-		- M[1][0] * (M[0][1] * M[3][2] - M[0][2] * M[3][1]) 
-		+ M[3][0] * (M[0][1] * M[1][2] - M[0][2] * M[1][1]));
-	Result.M[3][3] = RDet * (M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) 
-		- M[1][0] * (M[0][1] * M[2][2] - M[0][2] * M[2][1]) 
-		+ M[2][0] * (M[0][1] * M[1][2] - M[0][2] * M[1][1]));
+    if (Determinant == 0.0f || !std::isfinite(Determinant))
+    {
+        return FMatrix::Identity;
+    }
+    const float RDet = 1.0f / Determinant;
+    Result.M[0][0] = RDet * Det[0];
+    Result.M[0][1] = -RDet * Det[1];
+    Result.M[0][2] = RDet * Det[2];
+    Result.M[0][3] = -RDet * Det[3];
+    Result.M[1][0] = -RDet * (M[1][0] * Tmp[0][0] - M[2][0] * Tmp[0][1] + M[3][0] * Tmp[0][2]);
+    Result.M[1][1] = RDet * (M[0][0] * Tmp[1][0] - M[2][0] * Tmp[1][1] + M[3][0] * Tmp[1][2]);
+    Result.M[1][2] = -RDet * (M[0][0] * Tmp[2][0] - M[1][0] * Tmp[2][1] + M[3][0] * Tmp[2][2]);
+    Result.M[1][3] = RDet * (M[0][0] * Tmp[3][0] - M[1][0] * Tmp[3][1] + M[2][0] * Tmp[3][2]);
+    Result.M[2][0] = RDet * (M[1][0] * (M[2][1] * M[3][3] - M[2][3] * M[3][1]) -
+                             M[2][0] * (M[1][1] * M[3][3] - M[1][3] * M[3][1]) +
+                             M[3][0] * (M[1][1] * M[2][3] - M[1][3] * M[2][1]));
+    Result.M[2][1] = -RDet * (M[0][0] * (M[2][1] * M[3][3] - M[2][3] * M[3][1]) -
+                              M[2][0] * (M[0][1] * M[3][3] - M[0][3] * M[3][1]) +
+                              M[3][0] * (M[0][1] * M[2][3] - M[0][3] * M[2][1]));
+    Result.M[2][2] = RDet * (M[0][0] * (M[1][1] * M[3][3] - M[1][3] * M[3][1]) -
+                             M[1][0] * (M[0][1] * M[3][3] - M[0][3] * M[3][1]) +
+                             M[3][0] * (M[0][1] * M[1][3] - M[0][3] * M[1][1]));
+    Result.M[2][3] = -RDet * (M[0][0] * (M[1][1] * M[2][3] - M[1][3] * M[2][1]) -
+                              M[1][0] * (M[0][1] * M[2][3] - M[0][3] * M[2][1]) +
+                              M[2][0] * (M[0][1] * M[1][3] - M[0][3] * M[1][1]));
+    Result.M[3][0] = -RDet * (M[1][0] * (M[2][1] * M[3][2] - M[2][2] * M[3][1]) -
+                              M[2][0] * (M[1][1] * M[3][2] - M[1][2] * M[3][1]) +
+                              M[3][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]));
+    Result.M[3][1] = RDet * (M[0][0] * (M[2][1] * M[3][2] - M[2][2] * M[3][1]) -
+                             M[2][0] * (M[0][1] * M[3][2] - M[0][2] * M[3][1]) +
+                             M[3][0] * (M[0][1] * M[2][2] - M[0][2] * M[2][1]));
+    Result.M[3][2] = -RDet * (M[0][0] * (M[1][1] * M[3][2] - M[1][2] * M[3][1]) -
+                              M[1][0] * (M[0][1] * M[3][2] - M[0][2] * M[3][1]) +
+                              M[3][0] * (M[0][1] * M[1][2] - M[0][2] * M[1][1]));
+    Result.M[3][3] = RDet * (M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) -
+                             M[1][0] * (M[0][1] * M[2][2] - M[0][2] * M[2][1]) +
+                             M[2][0] * (M[0][1] * M[1][2] - M[0][2] * M[1][1]));
 
-	return Result;
+    return Result;
 }
 
 FMatrix FMatrix::GetTranspose() const
 {
-	FMatrix Result;
-	Result.M[0][0] = M[0][0];
-	Result.M[0][1] = M[1][0];
-	Result.M[0][2] = M[2][0];
-	Result.M[0][3] = M[3][0];
+    FMatrix Result;
+    Result.M[0][0] = M[0][0];
+    Result.M[0][1] = M[1][0];
+    Result.M[0][2] = M[2][0];
+    Result.M[0][3] = M[3][0];
 
-	Result.M[1][0] = M[0][1];
-	Result.M[1][1] = M[1][1];
-	Result.M[1][2] = M[2][1];
-	Result.M[1][3] = M[3][1];
+    Result.M[1][0] = M[0][1];
+    Result.M[1][1] = M[1][1];
+    Result.M[1][2] = M[2][1];
+    Result.M[1][3] = M[3][1];
 
-	Result.M[2][0] = M[0][2];
-	Result.M[2][1] = M[1][2];
-	Result.M[2][2] = M[2][2];
-	Result.M[2][3] = M[3][2];
+    Result.M[2][0] = M[0][2];
+    Result.M[2][1] = M[1][2];
+    Result.M[2][2] = M[2][2];
+    Result.M[2][3] = M[3][2];
 
-	Result.M[3][0] = M[0][3];
-	Result.M[3][1] = M[1][3];
-	Result.M[3][2] = M[2][3];
-	Result.M[3][3] = M[3][3];
+    Result.M[3][0] = M[0][3];
+    Result.M[3][1] = M[1][3];
+    Result.M[3][2] = M[2][3];
+    Result.M[3][3] = M[3][3];
 
-	return Result;
+    return Result;
 }
 
 float FMatrix::Minor3x3(int32 r0, int32 r1, int32 r2, int32 c0, int32 c1, int32 c2) const
 {
-	float a = M[r0][c0], b = M[r0][c1], c = M[r0][c2];
-	float d = M[r1][c0], e = M[r1][c1], f = M[r1][c2];
-	float g = M[r2][c0], h = M[r2][c1], i = M[r2][c2];
+    float a = M[r0][c0], b = M[r0][c1], c = M[r0][c2];
+    float d = M[r1][c0], e = M[r1][c1], f = M[r1][c2];
+    float g = M[r2][c0], h = M[r2][c1], i = M[r2][c2];
 
-	return a * (e * i - f * h)
-		- b * (d * i - f * g)
-		+ c * (d * h - e * g);
+    return a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
 }
-
