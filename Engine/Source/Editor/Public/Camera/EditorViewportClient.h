@@ -19,8 +19,8 @@ public:
     const FEditorViewportViewState    &GetViewState() const { return ViewState_; }
 
 private:
-    FEditorCameraTransformState CameraTransform_;
-    FEditorViewportViewState    ViewState_;
-    FEditorCameraInput          Input_;
-    CEditorCameraController     CameraController_;
+    FEditorCameraTransformState CameraTransform;
+    FEditorViewportViewState    ViewState;
+    FEditorCameraInput          Input;
+    CEditorCameraController     CameraController;
 };
