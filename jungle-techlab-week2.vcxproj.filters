@@ -38,5 +38,10 @@
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\UStaticMeshComponent.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\UStaticMesh.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\GameFramework\AActor.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\FObjectFactory.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\SceneComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\UClass.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\UEngineStatics.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\UObject.h" />
   </ItemGroup>
 </Project>

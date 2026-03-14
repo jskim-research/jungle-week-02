@@ -130,6 +130,11 @@
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraTransformState.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportClient.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\ViewportViewState.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\FObjectFactory.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\SceneComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\UClass.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\UEngineStatics.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\UObject.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\CoreGlobals.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Array.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\List.h" />
