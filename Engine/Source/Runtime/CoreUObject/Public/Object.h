@@ -1,8 +1,8 @@
 #pragma once
 
+#include "Class.h"
 #include "Containers/Array.h"
 #include "HAL/Platform.h"
-#include "Class.h"
 
 class UObject
 {
@@ -11,5 +11,3 @@ class UObject
     uint32  InternalIndex; // Index of GUObjectArray
     UClass *ClassPrivate;
 };
-
-extern TArray<UObject *> GUObjectArray;
