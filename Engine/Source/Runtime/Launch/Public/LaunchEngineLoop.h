@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "HAL/Platform.h"
 #include <vector>
@@ -48,11 +48,6 @@ class FEngineLoop
     /** Advances the main loop. */
     virtual void Tick();
 
-	/** Performs shut down. */
-	void Exit();
-
-	/** Advances the main loop. */
-	virtual void Tick();
 
 	void   SethInstance(HINSTANCE hInInstance)
 	{ 
