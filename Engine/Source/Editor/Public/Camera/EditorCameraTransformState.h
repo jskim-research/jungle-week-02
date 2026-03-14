@@ -2,7 +2,6 @@
 #include "Engine/Source/Runtime/Core/Public/Math/FVector.h" //TODO: path 등록 후 수정 필요
 #include <cmath>
 
-// TODO:단순 오일러 각도 기반이라는 점을 다시 복기할 것. 작업 재기 시 이 주석 삭제
 struct FEditorCameraTransformState
 {
     FVector Position = FVector(0.f, 0.f, 0.f);
@@ -13,7 +12,15 @@ struct FEditorCameraTransformState
     float RollDegrees = 0.0f;
 
     bool bUseOrbitPivot = false;
-    void GetViewBasis(FVector &OutEye, FVector &OutForward, FVector &OutRight, FVector &OutUp) const;
+
+    //TODO: 핵심, 주석 추가할 것
+    void GetViewBasis(FVector &OutEye, FVector &OutForward, FVector &OutRight, FVector &OutUp) const
+    {
+        OutEye = GetEye();
+        OutForward = GetForward();
+        OutRight = GetRight();
+        OutUp = GetUp();
+    }
 
   public:
     static constexpr float DegToRad(float Degrees)
