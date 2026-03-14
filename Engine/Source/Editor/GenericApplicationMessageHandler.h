@@ -11,7 +11,6 @@ class FGenericApplicationMessageHandler
 
     virtual bool OnKeyDown(const FKeyEvent &InKeyEvent) = 0;
     virtual bool OnKeyUp(const FKeyEvent &InKeyEvent) = 0;
-
     virtual bool OnMouseButtonDown(const FPointerEvent &InMouseEvent) = 0;
     virtual bool OnMouseButtonUp(const FPointerEvent &InMouseEvent) = 0;
     virtual bool OnMouseMove(const FPointerEvent &InMouseEvent) = 0;
