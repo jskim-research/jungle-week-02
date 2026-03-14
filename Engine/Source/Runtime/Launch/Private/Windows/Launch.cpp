@@ -1,6 +1,7 @@
 #include <windows.h>
 #include "Engine/Source/Runtime/Launch/Public/LaunchEngineLoop.h"
 #include "Engine/Source/Runtime/Core/Public/HAL/Platform.h"
+#include "Engine/Source/Runtime/Core/CoreGlobals.h"
 
 #pragma comment(lib, "user32")
 #pragma comment(lib, "d3d11")
@@ -20,7 +21,7 @@ int32 Main(const TCHAR* CmdLine)
 
     QueryPerformanceFrequency(&Frequency);
 
-    while (!GEngineLoop.IsExit())
+    while (!IsEngineExitRequested())
     {
         QueryPerformanceCounter(&StartTime);
 

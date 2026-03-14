@@ -18,7 +18,6 @@ int32 FEngineLoop::Init()
 void FEngineLoop::Exit()
 { 
     Renderer.ShutdownModule();
-    bIsExit = true; 
 }
 
 void FEngineLoop::Tick() 
