@@ -6,5 +6,5 @@
 class FObjectFactory
 {
   public:
-    static UObject *ConstructObject(UClass *cls);
+    static UObject *ConstructObject(UClass *Class);
 };
