@@ -4,6 +4,15 @@
 #include "Engine/Source/Runtime/Core/Public/HAL/Platform.h"
 #include "Engine/Source/Runtime/Renderer/Public/RendererModule.h"
 #include "Engine/Source/Runtime/Renderer/Private/ScenePrivate.h"
+#include <functional>
+
+class SUIPanel;
+class SUIText;
+class SUISeparator;
+class SUICombo;
+class SUIButton;
+class SUIEditableText;
+class SUICheckbox;
 
 class FEngineLoop
 {
@@ -46,4 +55,50 @@ private:
      HINSTANCE       hInstance;
 	 // 테스트용 (실제론 UWorld 밑으로 가야함)
          FScene         *Scene;
+
+	// 테스트용 UI (상태 관리가 필요. 나중에 객체로 수정)
+    SUIPanel     *ControlPanel;
+    SUIText      *HelloText;
+    SUIText      *FPSText;
+    SUISeparator *Separator;
+    SUICombo     *PrimitiveCombo;
+    SUIButton    *SpawnButton;
+    SUIEditableText *SpawnNumEditText;
+    SUIEditableText *SceneNameEditText;
+    SUIButton       *NewSceneButton;
+    SUIButton       *SaveSceneButton;
+    SUIButton       *LoadSceneButton;
+    SUICheckbox     *OrthogonalCheckbox;
+    SUIEditableText *FOVEditText;
+    SUIEditableText *CameraLocXEditText;
+    SUIEditableText *CameraLocYEditText;
+    SUIEditableText *CameraLocZEditText;
+    SUIEditableText *CameraRotXEditText;
+    SUIEditableText *CameraRotYEditText;
+    SUIEditableText *CameraRotZEditText;
+	
+	SUIPanel *PropertyPanel;
+    SUIEditableText *TranslationXEditText;
+    SUIEditableText *TranslationYEditText;
+    SUIEditableText *TranslationZEditText;
+    SUIEditableText *RotationXEditText;
+    SUIEditableText *RotationYEditText;
+    SUIEditableText *RotationZEditText;
+    SUIEditableText *ScaleXEditText;
+    SUIEditableText *ScaleYEditText;
+    SUIEditableText *ScaleZEditText;
+
+	SUIPanel *ConsolePanel;
+    SUIText  *ConsoleDescText;
+    SUIText  *ConsoleDescHelpText;
+    SUIButton    *AddDebugTestButton;
+    SUIButton    *AddDebugErrorButton;
+    SUIButton    *ClearButton;
+    SUIButton    *CopyButton;
+    SUIButton    *OptionsButton;
+    SUIEditableText *OptionsText;
+    SUIText         *ConsoleBelowText;
+
+
+	std::function<void()> OnClicked;
 };

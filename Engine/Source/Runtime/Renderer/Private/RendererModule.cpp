@@ -7,9 +7,16 @@
 #include "Engine/Source/Runtime/Engine/Public/StaticMeshSceneProxy.h"
 // Renderer 내부이므로 Private OK
 #include "Engine/Source/Runtime/Renderer/Private/ScenePrivate.h"
+#include "Runtime/SlateCore/Public/UIManager.h"
+#include "ThirdParty/ImGui/imgui.h"
+
+extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
+    if (ImGui_ImplWin32_WndProcHandler(hWnd, message, wParam, lParam))
+        return true;
+
     switch (message)
     {
     case WM_DESTROY:
@@ -40,13 +47,14 @@ void FRendererModule::StartupModule(HINSTANCE hInstance)
     Create(hWnd);
     CreateShader();
     CreateConstantBuffer();
-
+    SUIManager::Get().Initialize(hWnd, Device, DeviceContext);
     TestVertexBuffer = CreateVertexBuffer(sphere_vertices, sizeof(sphere_vertices));
     QueryPerformanceFrequency(&Frequency);
 }
 
 void FRendererModule::ShutdownModule()
 {
+    SUIManager::Get().Shutdown();
     ReleaseVertexBuffer(TestVertexBuffer);
     ReleaseConstantBuffer();
     ReleaseShader();
@@ -130,7 +138,8 @@ void FRendererModule::BeginRendering(FScene *Scene)
 
     while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
     {
-        TranslateMessage(&msg); DispatchMessage(&msg);
+        TranslateMessage(&msg);
+        DispatchMessage(&msg);
         if (msg.message == WM_QUIT)
         {
             GIsRequestingExit = true;
@@ -145,7 +154,7 @@ void FRendererModule::BeginRendering(FScene *Scene)
     Prepare();
     PrepareShader();
 
-    //테스트
+    // 테스트
     static float TotalTime = 0.0f;
     TotalTime += static_cast<float>(ElapsedTime);
 
@@ -157,13 +166,17 @@ void FRendererModule::BeginRendering(FScene *Scene)
     World.M[2][2] = Scale;
     World.M[3][3] = 1.0f;
 
-    FMatrix View = ViewportClient.BuildViewMatrix();
-    FMatrix Proj = ViewportClient.BuildProjectionMatrix(1024, 1024);
+    FMatrix  View = ViewportClient.BuildViewMatrix();
+    FMatrix  Proj = ViewportClient.BuildProjectionMatrix(1024, 1024);
     FVector4 Color = FVector4(1.0f, 1.0f, 1.0f, 1.0f);
     //
 
     UpdateConstant(World, View.GetTranspose(), Proj.GetTranspose(), Color);
     RenderPrimitive(TestVertexBuffer, sizeof(sphere_vertices) / sizeof(sphere_vertices[0]));
+    
+    SUIManager::Get().BeginFrame();
+    SUIManager::Get().RenderAll();
+    SUIManager::Get().EndFrame();
 
     SwapBuffer();
 }
