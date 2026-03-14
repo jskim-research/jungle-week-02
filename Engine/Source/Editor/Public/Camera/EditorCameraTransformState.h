@@ -13,7 +13,14 @@ struct FEditorCameraTransformState
 
     bool bUseOrbitPivot = false;
 
-    //TODO: 핵심, 주석 추가할 것
+    /**
+     * View Matrix 계산에 필요한 Forward, Right, Up 벡터와 Eye 위치를 반환합니다.
+     * 
+     * \param OutEye 카메라의 위치입니다.
+     * \param OutForward
+     * \param OutRight
+     * \param OutUp
+     */
     void GetViewBasis(FVector &OutEye, FVector &OutForward, FVector &OutRight, FVector &OutUp) const
     {
         OutEye = GetEye();

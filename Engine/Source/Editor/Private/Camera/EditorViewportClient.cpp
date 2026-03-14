@@ -71,9 +71,9 @@ FMatrix CEditorViewportClient::BuildViewMatrix()
 FMatrix CEditorViewportClient::BuildProjectionMatrix(int32 WinWidth, int32 WinHeight)
 {
     FMatrix ProjMatrix;
-    for (int i = 0; i < 4; ++i)
+    for (int32 i = 0; i < 4; ++i)
     {
-        for (int j = 0; j < 4; ++j)
+        for (int32 j = 0; j < 4; ++j)
         {
             ProjMatrix.M[i][j] = 0.0f;
         }
@@ -83,8 +83,7 @@ FMatrix CEditorViewportClient::BuildProjectionMatrix(int32 WinWidth, int32 WinHe
         WinHeight = 1;
     }
 
-    float AspectRatio = static_cast<float>(WinWidth) / static_cast<float>(WinHeight);
-
+    float AspectRatio = (float)WinWidth / WinHeight;
     float OutFovY = ViewState.VerticalFovDegrees * (3.14159265f / 180.0f);
 
     float YScale = 1.0f / std::tan(OutFovY / 2.0f);
@@ -103,4 +102,24 @@ FMatrix CEditorViewportClient::BuildProjectionMatrix(int32 WinWidth, int32 WinHe
     ProjMatrix.M[2][3] = 1.0f;
 
     return ProjMatrix;
+}
+
+void CEditorViewportClient::SetCameraLocation(const FVector &InLocation)
+{
+    CameraTransform.Position = InLocation;
+    CameraController.ResetVelocity();
+}
+
+void CEditorViewportClient::SetCameraRotation(float InYawDegrees, float InPitchDegrees,
+                                              float InRollDegrees)
+{
+    CameraTransform.YawDegrees = InYawDegrees;
+    CameraTransform.PitchDegrees = CEditorViewportClient::Clamp(InPitchDegrees, -89.0f, 89.0f);
+    CameraTransform.RollDegrees = InRollDegrees;
+    CameraController.ResetVelocity();
+}
+
+void CEditorViewportClient::SetCameraFov(float InVerticalFovDegrees)
+{
+    ViewState.VerticalFovDegrees = CEditorViewportClient::Clamp(InVerticalFovDegrees, 5.0f, 170.0f);
 }
