@@ -7,6 +7,9 @@
 #include "Engine/Source/Runtime/Core/Public/Math/FVector.h"
 #include "Engine/Source/Runtime/Core/Public/Math/FVector4.h"
 #include "Engine/Source/Runtime/Core/Public/Math/FMatrix.h"
+#include "Engine/Source/Runtime/Engine/Public/Components.h"
+
+class FScene;
 
 struct FColor
 {
@@ -15,12 +18,6 @@ struct FColor
         : R(InR), G(InG), B(InB), A(InA)
     {
     }
-};
-
-struct FVertexSimple
-{
-    float x, y, z; // Position
-    float r, g, b, a;
 };
 
 struct FConstants
@@ -43,7 +40,7 @@ public:
     // CPU에서 준비된 Scene/Views를 렌더링 준비
     // Scene/Views 는 향후 추가될 때 수정
     // 또한 CommandList 를 RHI 한테 보내야 하는데 이 부분도 당장은 바로 DrawCall 하는 것으로 함
-    void BeginRendering();
+    void BeginRendering(FScene* Scene);
 
 public:
     void Create(HWND hWindow)
@@ -135,13 +132,13 @@ public:
         Device->CreateInputLayout(layout, ARRAYSIZE(layout), vertexshaderCSO->GetBufferPointer(),
                                   vertexshaderCSO->GetBufferSize(), &SimpleInputLayout);
 
-        Stride = sizeof(FVertexSimple);
+        Stride = sizeof(FStaticMeshBuildVertex);
 
         vertexshaderCSO->Release();
         pixelshaderCSO->Release();
     }
 
-    ID3D11Buffer *CreateVertexBuffer(FVertexSimple *vertices, UINT byteWidth)
+    ID3D11Buffer *CreateVertexBuffer(FStaticMeshBuildVertex *vertices, UINT byteWidth)
     {
         // 2. Create a vertex buffer
         D3D11_BUFFER_DESC vertexbufferdesc = {};
@@ -169,6 +166,18 @@ public:
         constantbufferdesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
 
         Device->CreateBuffer(&constantbufferdesc, nullptr, &ConstantBuffer);
+    }
+
+    // 테스트 용
+    ID3D11Buffer* CreateTriangleBuffer()
+    {
+        FStaticMeshBuildVertex Vertices[3] = {
+            {-0.75f, -0.75f, 0.0f, 1, 0, 0, 1}, // 좌하
+            {0.0f, 0.75f, 0.0f, 0, 1, 0, 1},    // 상
+            {0.75f, -0.75f, 0.0f, 0, 0, 1, 1}   // 우하
+        };
+
+        return CreateVertexBuffer(Vertices, sizeof(Vertices));
     }
 
     void Prepare()

@@ -23,6 +23,7 @@
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\SUIText.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\SUISeparator.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\SUICombo.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\UObject.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraConfig.h" />

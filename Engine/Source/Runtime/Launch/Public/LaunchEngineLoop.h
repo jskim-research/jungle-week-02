@@ -3,6 +3,7 @@
 #include <vector>
 #include "Engine/Source/Runtime/Core/Public/HAL/Platform.h"
 #include "Engine/Source/Runtime/Renderer/Public/RendererModule.h"
+#include "Engine/Source/Runtime/Renderer/Private/ScenePrivate.h"
 
 class FEngineLoop
 {
@@ -43,4 +44,6 @@ public:
 private:
 	 FRendererModule Renderer;
      HINSTANCE       hInstance;
+	 // 테스트용 (실제론 UWorld 밑으로 가야함)
+         FScene         *Scene;
 };
