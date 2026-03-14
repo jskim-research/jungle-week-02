@@ -4,6 +4,7 @@
 #include "Engine/Source/Runtime/Core/CoreGlobals.h"
 #include "Engine/Source/Editor/Public/Camera/EditorViewportClient.h"
 #include "Engine/Extras/Sphere.h"
+#include "Engine/Extras/Cube.h"
 
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -144,7 +145,7 @@ void FRendererModule::BeginRendering()
 
     FMatrix World;
     World.SetIdentity();
-    float Scale = 200.0f;
+    float Scale = 30.0f;
     World.M[0][0] = Scale;
     World.M[1][1] = Scale;
     World.M[2][2] = Scale;

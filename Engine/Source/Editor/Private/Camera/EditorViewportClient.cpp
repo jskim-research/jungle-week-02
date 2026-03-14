@@ -12,14 +12,13 @@ static FEditorCameraControllerConfig CreateDefaultConfig()
     Config.ZoomDamping = 5.0f;
     Config.MinPitchDegrees = -89.0f;
     Config.MaxPitchDegrees = 89.0f;
-    Config.PanSpeed = 1.0f; 
+    Config.PanSpeed = 1.0f;
     Config.OrbitRotationSpeed = 1.0f;
     Config.ZoomSpeed = 2000.0f;
     return Config;
 }
 
-CEditorViewportClient::CEditorViewportClient()
-    : CameraController(CreateDefaultConfig())
+CEditorViewportClient::CEditorViewportClient() : CameraController(CreateDefaultConfig())
 {
     CameraTransform.Position = FVector(0.0f, -300.0f, 150.0f);
     CameraTransform.YawDegrees = 90.0f;
@@ -31,9 +30,7 @@ void CEditorViewportClient::Tick(float DeltaTime)
     CameraController.Update(CameraTransform, ViewState, Input, DeltaTime);
 }
 
-void CEditorViewportClient::ResetInput()
-{
-    Input = FEditorCameraInput(); }
+void CEditorViewportClient::ResetInput() { Input = FEditorCameraInput(); }
 
 FMatrix CEditorViewportClient::BuildViewMatrix()
 {
@@ -41,25 +38,25 @@ FMatrix CEditorViewportClient::BuildViewMatrix()
     CameraTransform.GetViewBasis(Eye, Forward, Right, Up);
     FMatrix ViewMatrix;
 
-    //X(Right)
+    // X(Right)
     ViewMatrix.M[0][0] = Right.X;
     ViewMatrix.M[1][0] = Right.Y;
     ViewMatrix.M[2][0] = Right.Z;
     ViewMatrix.M[3][0] = -(Right.X * Eye.X + Right.Y * Eye.Y + Right.Z * Eye.Z);
 
-    //Y(Up)
+    // Y(Up)
     ViewMatrix.M[0][1] = Up.X;
     ViewMatrix.M[1][1] = Up.Y;
     ViewMatrix.M[2][1] = Up.Z;
     ViewMatrix.M[3][1] = -(Up.X * Eye.X + Up.Y * Eye.Y + Up.Z * Eye.Z);
 
-    //Z(Forward)
+    // Z(Forward)
     ViewMatrix.M[0][2] = Forward.X;
     ViewMatrix.M[1][2] = Forward.Y;
     ViewMatrix.M[2][2] = Forward.Z;
     ViewMatrix.M[3][2] = -(Forward.X * Eye.X + Forward.Y * Eye.Y + Forward.Z * Eye.Z);
 
-    //W
+    // W
     ViewMatrix.M[0][3] = 0.0f;
     ViewMatrix.M[1][3] = 0.0f;
     ViewMatrix.M[2][3] = 0.0f;
@@ -70,7 +67,6 @@ FMatrix CEditorViewportClient::BuildViewMatrix()
 
 FMatrix CEditorViewportClient::BuildProjectionMatrix(int32 WinWidth, int32 WinHeight)
 {
-
     FMatrix ProjMatrix;
     for (int32 i = 0; i < 4; ++i)
     {
@@ -83,24 +79,31 @@ FMatrix CEditorViewportClient::BuildProjectionMatrix(int32 WinWidth, int32 WinHe
     {
         WinHeight = 1;
     }
-
-    float AspectRatio = (float)WinWidth / WinHeight;
-    float OutFovY = ViewState.VerticalFovDegrees * (3.14159265f / 180.0f);
-
-    float YScale = 1.0f / std::tan(OutFovY / 2.0f);
-    float XScale = YScale / AspectRatio;
-
-    float NearPlane = ViewState.NearPlane;
-    float FarPlane = ViewState.FarPlane;
-
-    ProjMatrix.M[0][0] = XScale;
-    ProjMatrix.M[1][1] = YScale;
-
-    //[0, 1] DirectX, Unreal
-    ProjMatrix.M[2][2] = FarPlane / (FarPlane - NearPlane);
-    ProjMatrix.M[3][2] = -(NearPlane * FarPlane) / (FarPlane - NearPlane);
-
-    ProjMatrix.M[2][3] = 1.0f;
+    const float PI = 3.14159265f;
+    float       AspectRatio = (float)WinWidth / WinHeight;
+    float       OutFovY = ViewState.VerticalFovDegrees * (PI / 180.0f);
+    float       NearPlane = ViewState.NearPlane;
+    float       FarPlane = ViewState.FarPlane;
+    if (ViewState.ProjectionMode == EEditorProjectionMode::Perspective)
+    {
+        float YScale = 1.0f / std::tan(OutFovY / 2.0f);
+        float XScale = YScale / AspectRatio;
+        ProjMatrix.M[0][0] = XScale;
+        ProjMatrix.M[1][1] = YScale;
+        ProjMatrix.M[2][2] = FarPlane / (FarPlane - NearPlane);
+        ProjMatrix.M[3][2] = -(NearPlane * FarPlane) / (FarPlane - NearPlane);
+        ProjMatrix.M[2][3] = 1.0f;
+    }
+    else
+    {
+        float OrthoWidth = ViewState.OrthoWidth;
+        float OrthoHeight = OrthoWidth / AspectRatio;
+        ProjMatrix.M[0][0] = 2.0f / OrthoWidth;
+        ProjMatrix.M[1][1] = 2.0f / OrthoHeight;
+        ProjMatrix.M[2][2] = 1.0f / (FarPlane - NearPlane);
+        ProjMatrix.M[3][2] = -NearPlane / (FarPlane - NearPlane);
+        ProjMatrix.M[3][3] = 1.0f;
+    }
 
     return ProjMatrix;
 }
