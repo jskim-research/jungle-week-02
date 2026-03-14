@@ -33,5 +33,14 @@ void CEditorViewportClient::Tick(float DeltaTime)
 
 void CEditorViewportClient::ResetInput()
 {
-    Input = FEditorCameraInput();
+    Input = FEditorCameraInput(); }
+
+FMatrix CEditorViewportClient::BuildViewMatrix()
+{
+    return FMatrix();
+}
+
+FMatrix CEditorViewportClient::BuildProjectionMatrix(int32 WinWidth, int32 WinHeight)
+{
+    return FMatrix();
 }

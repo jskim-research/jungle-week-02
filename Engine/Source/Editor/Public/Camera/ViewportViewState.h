@@ -21,12 +21,13 @@ enum class EEditorOrthoView
 struct FEditorViewportViewState
 {
     EEditorProjectionMode ProjectionMode = EEditorProjectionMode::Perspective;
-    float                 Fov = 60.0f;
-    float                 AspectRatio = 1.777f;
+    float                 VerticalFovDegrees = 60.0f;
+    
     float                 NearPlane = 1.0f;     // near clip distance
     float                 FarPlane = 100000.0f; // far clip distance
-    bool                  bOrbitMode = false;
-    bool                  bControllingActorView = false;
+    float                 OrthoWidth = 2048.0f;
+    EEditorOrthoView      OrthoView = EEditorOrthoView::None;
+
     float                 GetOrbitDistance(const FVector &InPos, const FVector &InPivot)
     {
         return (InPos - InPivot).Length();

@@ -12,6 +12,10 @@ struct FEditorCameraTransformState
     float PitchDegrees = 0.0f;
     float RollDegrees = 0.0f;
 
+    bool bUseOrbitPivot = false;
+    void GetViewBasis(FVector &OutEye, FVector &OutForward, FVector &OutRight, FVector &OutUp) const;
+
+  public:
     static constexpr float DegToRad(float Degrees)
     {
         const float Pi = 3.14159265358979323846f;
