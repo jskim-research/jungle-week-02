@@ -28,6 +28,7 @@ struct FConstants
     FMatrix View;
     FMatrix Projection;
     FVector Color ;
+    float   pad;
 };
 
 class FRendererModule
@@ -203,7 +204,8 @@ public:
         DeviceContext->Draw(numVertices, 0);
     }
 
-    void UpdateConstant(FMatrix &World, FMatrix &View, FMatrix &Projection, FVector Color)
+    void UpdateConstant(const FMatrix &World, const FMatrix &View, const FMatrix &Projection,
+                        const FVector Color)
     {
         if (ConstantBuffer)
         {

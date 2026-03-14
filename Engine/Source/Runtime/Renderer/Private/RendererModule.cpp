@@ -2,7 +2,7 @@
 #include <windows.h>
 #include "Engine/Source/Runtime/Renderer/Public/RendererModule.h"
 #include "Engine/Source/Runtime/Core/CoreGlobals.h"
-
+#include "Engine/Source/Editor/Public/Camera/EditorViewportClient.h"
 
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -59,8 +59,51 @@ void FRendererModule::ShutdownModule()
 void FRendererModule::BeginRendering()
 {
     MSG msg;
-    double ElapsedTime = 0;
+    //double ElapsedTime = 0;
 
+    //테스트//
+    static LARGE_INTEGER PrevTime;
+    static bool          bTimeInit = false;
+    if (!bTimeInit)
+    {
+        QueryPerformanceCounter(&PrevTime);
+        bTimeInit = true;
+    }
+
+    LARGE_INTEGER CurrentTime;
+    QueryPerformanceCounter(&CurrentTime);
+
+    // Frequency는 StartupModule에서 구해둔 멤버 변수라고 가정합니다.
+    double ElapsedTime = static_cast<double>(CurrentTime.QuadPart - PrevTime.QuadPart) /
+                         static_cast<double>(Frequency.QuadPart);
+    PrevTime = CurrentTime;
+    static CEditorViewportClient ViewportClient;
+    static bool                  bCamInit = false;
+    if (!bCamInit)
+    {
+        bCamInit = true;
+    }
+
+    auto &CamInput = ViewportClient.GetMutableInput();
+    CamInput.MoveForward = 0.0f;
+    CamInput.MoveRight = 0.0f;
+    CamInput.MoveUpWorld = 0.0f;
+
+    if (GetAsyncKeyState('W') & 0x8000)
+        CamInput.MoveForward = 1.0f;
+    if (GetAsyncKeyState('S') & 0x8000)
+        CamInput.MoveForward = -1.0f;
+    if (GetAsyncKeyState('A') & 0x8000)
+        CamInput.MoveRight = -1.0f;
+    if (GetAsyncKeyState('D') & 0x8000)
+        CamInput.MoveRight = 1.0f;
+    if (GetAsyncKeyState('Q') & 0x8000)
+        CamInput.MoveUpWorld = -1.0f;
+    if (GetAsyncKeyState('E') & 0x8000)
+        CamInput.MoveUpWorld = 1.0f;
+
+    ViewportClient.Tick(static_cast<float>(ElapsedTime));
+    //
     while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
     {
         TranslateMessage(&msg);
@@ -76,7 +119,14 @@ void FRendererModule::BeginRendering()
 
     Prepare();
     PrepareShader();
-    UpdateConstant(FVector(0, 0, 0), 1);
+    //테스트
+    FMatrix World;
+    World.SetIdentity();
+    FMatrix v = ViewportClient.BuildViewMatrix();
+    FMatrix p = ViewportClient.BuildProjectionMatrix(1024, 1024);
+    FVector c = FVector(1.0f, 1.0f, 1.0f);
+    //
+    UpdateConstant(World.GetTranspose(), v.GetTranspose(), p.GetTranspose(), c);
     RenderPrimitive(TestVertexBuffer, 3);
     SwapBuffer();
 

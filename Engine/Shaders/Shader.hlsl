@@ -22,8 +22,8 @@ struct PS_INPUT
 PS_INPUT mainVS(VS_INPUT input)
 {
     PS_INPUT output;
-    float Worldpos = mul(input.position, World);
-    float Viewpos = mul(Worldpos, View);
+    float4 Worldpos = mul(input.position, World);
+    float4 Viewpos = mul(Worldpos, View);
     output.position = mul(Viewpos, Projection);
     output.color = input.color * Color;
     return output;
