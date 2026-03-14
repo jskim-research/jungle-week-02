@@ -1,17 +1,35 @@
 #pragma once
-#include "Engine/Source/Runtime/Core/Public/Math/FVector.h" //TODO: path 등록 후 수정 필요
+#include "Runtime/Core/Public/Math/FVector.h"
 #include <cmath>
 
-// TODO:단순 오일러 각도 기반이라는 점을 다시 복기할 것. 작업 재기 시 이 주석 삭제
 struct FEditorCameraTransformState
 {
-    FVector Position = FVector(0.f, 0.f, 0.f);
+    FVector Position = FVector(0.0f, 0.0f, 0.0f);
     FVector Pivot = FVector(0.f, 0.f, 0.f);
 
     float YawDegrees = 0.0f;
     float PitchDegrees = 0.0f;
     float RollDegrees = 0.0f;
 
+    bool bUseOrbitPivot = false;
+
+    /**
+     * View Matrix 계산에 필요한 Forward, Right, Up 벡터와 Eye 위치를 반환합니다.
+     * 
+     * \param OutEye 카메라의 위치입니다.
+     * \param OutForward
+     * \param OutRight
+     * \param OutUp
+     */
+    void GetViewBasis(FVector &OutEye, FVector &OutForward, FVector &OutRight, FVector &OutUp) const
+    {
+        OutEye = GetEye();
+        OutForward = GetForward();
+        OutRight = GetRight();
+        OutUp = GetUp();
+    }
+
+  public:
     static constexpr float DegToRad(float Degrees)
     {
         const float Pi = 3.14159265358979323846f;

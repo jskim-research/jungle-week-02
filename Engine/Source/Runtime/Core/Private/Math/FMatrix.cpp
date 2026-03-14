@@ -58,7 +58,7 @@ FMatrix FMatrix::operator*(const FMatrix &m)
             tmp.M[i][j] = 0.0f;
             for (int k = 0; k < 4; ++k)
             {
-                tmp.M[i][j] = M[i][k] * m.M[k][j];
+                tmp.M[i][j] += M[i][k] * m.M[k][j];
             }
         }
     }

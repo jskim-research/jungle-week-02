@@ -1,5 +1,5 @@
-#include "Engine/Source/Editor/Public/Camera/EditorViewportClient.h" //TODO: path 등록 후 수정 필요
-#include "Engine/Source/Editor/Public/Camera/EditorCameraConfig.h"
+#include "Editor/Public/Camera/EditorViewportClient.h"
+#include "Editor/Public/Camera/EditorCameraConfig.h"
 
 static FEditorCameraControllerConfig CreateDefaultConfig()
 {
@@ -21,9 +21,9 @@ static FEditorCameraControllerConfig CreateDefaultConfig()
 CEditorViewportClient::CEditorViewportClient()
     : CameraController(CreateDefaultConfig())
 {
-    CameraTransform.Position = FVector(0.0f, -500.0f, 250.0f);
+    CameraTransform.Position = FVector(0.0f, -300.0f, 150.0f);
     CameraTransform.YawDegrees = 90.0f;
-    CameraTransform.PitchDegrees = -15.0f;
+    CameraTransform.PitchDegrees = -26.5f;
 }
 
 void CEditorViewportClient::Tick(float DeltaTime)
@@ -33,5 +33,94 @@ void CEditorViewportClient::Tick(float DeltaTime)
 
 void CEditorViewportClient::ResetInput()
 {
-    Input = FEditorCameraInput();
+    Input = FEditorCameraInput(); }
+
+FMatrix CEditorViewportClient::BuildViewMatrix()
+{
+    FVector Eye, Forward, Right, Up;
+    CameraTransform.GetViewBasis(Eye, Forward, Right, Up);
+    FMatrix ViewMatrix;
+
+    //X(Right)
+    ViewMatrix.M[0][0] = Right.X;
+    ViewMatrix.M[1][0] = Right.Y;
+    ViewMatrix.M[2][0] = Right.Z;
+    ViewMatrix.M[3][0] = -(Right.X * Eye.X + Right.Y * Eye.Y + Right.Z * Eye.Z);
+
+    //Y(Up)
+    ViewMatrix.M[0][1] = Up.X;
+    ViewMatrix.M[1][1] = Up.Y;
+    ViewMatrix.M[2][1] = Up.Z;
+    ViewMatrix.M[3][1] = -(Up.X * Eye.X + Up.Y * Eye.Y + Up.Z * Eye.Z);
+
+    //Z(Forward)
+    ViewMatrix.M[0][2] = Forward.X;
+    ViewMatrix.M[1][2] = Forward.Y;
+    ViewMatrix.M[2][2] = Forward.Z;
+    ViewMatrix.M[3][2] = -(Forward.X * Eye.X + Forward.Y * Eye.Y + Forward.Z * Eye.Z);
+
+    //W
+    ViewMatrix.M[0][3] = 0.0f;
+    ViewMatrix.M[1][3] = 0.0f;
+    ViewMatrix.M[2][3] = 0.0f;
+    ViewMatrix.M[3][3] = 1.0f;
+
+    return ViewMatrix;
+}
+
+FMatrix CEditorViewportClient::BuildProjectionMatrix(int32 WinWidth, int32 WinHeight)
+{
+
+    FMatrix ProjMatrix;
+    for (int32 i = 0; i < 4; ++i)
+    {
+        for (int32 j = 0; j < 4; ++j)
+        {
+            ProjMatrix.M[i][j] = 0.0f;
+        }
+    }
+    if (WinHeight == 0)
+    {
+        WinHeight = 1;
+    }
+
+    float AspectRatio = (float)WinWidth / WinHeight;
+    float OutFovY = ViewState.VerticalFovDegrees * (3.14159265f / 180.0f);
+
+    float YScale = 1.0f / std::tan(OutFovY / 2.0f);
+    float XScale = YScale / AspectRatio;
+
+    float NearPlane = ViewState.NearPlane;
+    float FarPlane = ViewState.FarPlane;
+
+    ProjMatrix.M[0][0] = XScale;
+    ProjMatrix.M[1][1] = YScale;
+
+    //[0, 1] DirectX, Unreal
+    ProjMatrix.M[2][2] = FarPlane / (FarPlane - NearPlane);
+    ProjMatrix.M[3][2] = -(NearPlane * FarPlane) / (FarPlane - NearPlane);
+
+    ProjMatrix.M[2][3] = 1.0f;
+
+    return ProjMatrix;
+}
+
+void CEditorViewportClient::SetCameraLocation(const FVector &InLocation)
+{
+    CameraTransform.Position = InLocation;
+    CameraController.ResetVelocity();
+}
+
+void CEditorViewportClient::SetCameraRotation(float InYawDegrees, float InPitchDegrees,
+                                              float InRollDegrees)
+{
+    CameraTransform.YawDegrees = InYawDegrees;
+    CameraTransform.PitchDegrees = CEditorViewportClient::Clamp(InPitchDegrees, -89.0f, 89.0f);
+    CameraTransform.RollDegrees = InRollDegrees;
+    CameraController.ResetVelocity();
+}
+
+void CEditorViewportClient::SetCameraFov(float InVerticalFovDegrees)
+{
+    ViewState.VerticalFovDegrees = CEditorViewportClient::Clamp(InVerticalFovDegrees, 5.0f, 170.0f);
 }
