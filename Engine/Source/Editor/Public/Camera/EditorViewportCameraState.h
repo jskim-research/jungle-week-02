@@ -2,7 +2,7 @@
 #include "Runtime/Core/Public/Math/Vector.h"
 #include <cmath>
 
-struct FEditorCameraTransformState
+struct FEditorViewportCameraState
 {
     FVector Position = FVector(0.0f, 0.0f, 0.0f);
     FVector Pivot = FVector(0.f, 0.f, 0.f);
@@ -13,21 +13,21 @@ struct FEditorCameraTransformState
 
     bool bUseOrbitPivot = false;
 
-    /**
-     * View Matrix 꿡 ʿ Forward, Right, Up Ϳ Eye ġ ȯմϴ.
-     * 
-     * \param OutEye ī޶ ġԴϴ.
-     * \param OutForward
-     * \param OutRight
-     * \param OutUp
-     */
     void GetViewBasis(FVector &OutEye, FVector &OutForward, FVector &OutRight, FVector &OutUp) const
-    {
-        OutEye = GetEye();
-        OutForward = GetForward();
-        OutRight = GetRight();
-        OutUp = GetUp();
-    }
+        {
+            OutEye = Position;
+
+            const float SY = std::sin(DegToRad(YawDegrees));
+            const float CY = std::cos(DegToRad(YawDegrees));
+            const float SP = std::sin(DegToRad(PitchDegrees));
+            const float CP = std::cos(DegToRad(PitchDegrees));
+            const float SR = std::sin(DegToRad(RollDegrees));
+            const float CR = std::cos(DegToRad(RollDegrees));
+
+            OutForward = FVector(CP * CY, CP * SY, SP);
+            OutRight = FVector(CY * SP * SR - SY * CR, SY * SP * SR + CY * CR, -CP * SR);
+            OutUp = FVector(CY * SP * CR + SY * SR, SY * SP * CR - CY * SR, CP * CR);
+        }
 
   public:
     static constexpr float DegToRad(float Degrees)
@@ -40,20 +40,15 @@ struct FEditorCameraTransformState
 
     FVector GetForward() const
     {
-        const float YawRad = DegToRad(YawDegrees);
-        const float PitchRad = DegToRad(PitchDegrees);
-
-        const float CosPitch = std::cos(PitchRad);
-        const float SinPitch = std::sin(PitchRad);
-        const float CosYaw = std::cos(YawRad);
-        const float SinYaw = std::sin(YawRad);
-
-        FVector Forward;
-        Forward.X = CosPitch * CosYaw;
-        Forward.Y = CosPitch * SinYaw;
-        Forward.Z = SinPitch;
-        Forward.Normalize();
-        return Forward;
+        const float SY = std::sin(DegToRad(YawDegrees));
+        const float CY = std::cos(DegToRad(YawDegrees));
+        const float SP = std::sin(DegToRad(PitchDegrees));
+        const float CP = std::cos(DegToRad(PitchDegrees));
+        const float SR = std::sin(DegToRad(RollDegrees));
+        const float CR = std::cos(DegToRad(RollDegrees));
+        FVector Right(CY * SP * SR - SY * CR, SY * SP * SR + CY * CR, -CP * SR);
+        Right.Normalize(); //return 없이 값만 수정함.
+        return Right;
     }
 
     FVector GetRight() const

@@ -18,21 +18,23 @@ static FEditorCameraControllerConfig CreateDefaultConfig()
     return Config;
 }
 
-CEditorViewportClient::CEditorViewportClient() : CameraController(CreateDefaultConfig())
+FEditorViewportClient::FEditorViewportClient() : CameraController(CreateDefaultConfig())
 {
     CameraTransform.Position = FVector(0.0f, -300.0f, 150.0f);
     CameraTransform.YawDegrees = 90.0f;
     CameraTransform.PitchDegrees = -26.5f;
 }
 
-void CEditorViewportClient::Tick(float DeltaTime)
+void FEditorViewportClient::Tick(float DeltaTime)
 {
     CameraController.Update(CameraTransform, ViewState, Input, DeltaTime);
 }
 
-void CEditorViewportClient::ResetInput() { Input = FEditorCameraInput(); }
+void FEditorViewportClient::ResetInput() {
+    Input.Reset();
+}
 
-FMatrix CEditorViewportClient::BuildViewMatrix()
+FMatrix FEditorViewportClient::BuildViewMatrix() const
 {
     FVector Eye, Forward, Right, Up;
     CameraTransform.GetViewBasis(Eye, Forward, Right, Up);
@@ -65,7 +67,7 @@ FMatrix CEditorViewportClient::BuildViewMatrix()
     return ViewMatrix;
 }
 
-FMatrix CEditorViewportClient::BuildProjectionMatrix(int32 WinWidth, int32 WinHeight)
+FMatrix FEditorViewportClient::BuildProjectionMatrix(int32 WinWidth, int32 WinHeight) const
 {
     FMatrix ProjMatrix;
     for (int32 i = 0; i < 4; ++i)
@@ -108,22 +110,27 @@ FMatrix CEditorViewportClient::BuildProjectionMatrix(int32 WinWidth, int32 WinHe
     return ProjMatrix;
 }
 
-void CEditorViewportClient::SetCameraLocation(const FVector &InLocation)
+void FEditorViewportClient::SetCameraLocation(const FVector &InLocation)
 {
     CameraTransform.Position = InLocation;
     CameraController.ResetVelocity();
 }
 
-void CEditorViewportClient::SetCameraRotation(float InYawDegrees, float InPitchDegrees,
+void FEditorViewportClient::SetCameraRotation(float InYawDegrees, float InPitchDegrees,
                                               float InRollDegrees)
 {
     CameraTransform.YawDegrees = InYawDegrees;
-    CameraTransform.PitchDegrees = CEditorViewportClient::Clamp(InPitchDegrees, -89.0f, 89.0f);
+    CameraTransform.PitchDegrees = FEditorViewportClient::Clamp(InPitchDegrees, -89.0f, 89.0f);
     CameraTransform.RollDegrees = InRollDegrees;
     CameraController.ResetVelocity();
 }
 
-void CEditorViewportClient::SetCameraFov(float InVerticalFovDegrees)
+void FEditorViewportClient::SetCameraFov(float InVerticalFovDegrees)
 {
-    ViewState.VerticalFovDegrees = CEditorViewportClient::Clamp(InVerticalFovDegrees, 5.0f, 170.0f);
+    ViewState.VerticalFovDegrees = FEditorViewportClient::Clamp(InVerticalFovDegrees, 5.0f, 170.0f);
+}
+
+float FEditorViewportClient::Clamp(float InValue, float InMinValue, float InMaxValue)
+{
+    return (InValue < InMinValue) ? InMinValue : (InValue > InMaxValue ? InMaxValue : InValue);
 }

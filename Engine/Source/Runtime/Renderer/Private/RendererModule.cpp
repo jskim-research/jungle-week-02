@@ -73,7 +73,7 @@ void FRendererModule::BeginRendering(FScene *Scene)
 
     //테스트
     PrevTime = CurrentTime;
-    static CEditorViewportClient ViewportClient;
+    static FEditorViewportClient ViewportClient;
     auto &CamInput = ViewportClient.GetMutableInput();
     CamInput.MoveForward = 0.0f; CamInput.MoveRight = 0.0f; CamInput.MoveUpWorld = 0.0f;
 

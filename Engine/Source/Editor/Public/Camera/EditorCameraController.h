@@ -1,22 +1,40 @@
 #pragma once
-#include "Runtime/Core/Public/Math/Vector.h"
-#include "EditorCameraInput.h"
-#include "EditorCameraTransformState.h"
-#include "EditorCameraConfig.h"
 
-class CEditorCameraController
+#include "EditorCameraConfig.h"
+#include "EditorCameraInput.h"
+#include "EditorViewportCameraState.h"
+#include "Runtime/Core/Public/Math/Vector.h"
+#include "ViewportViewState.h"
+
+class FEditorCameraController
 {
   public:
-    CEditorCameraController(const FEditorCameraControllerConfig &InConfig);
+    FEditorCameraController(const FEditorCameraControllerConfig &InConfig);
 
-    void Update(FEditorCameraTransformState    &InOutTransform,
-                const FEditorViewportViewState &ViewState, const FEditorCameraInput &Input,
-                float DeltaTime);
+    void Update(FEditorViewportCameraState &InOutTransform,
+                FEditorViewportViewState &InOutViewState, const FEditorCameraInput &InInput,
+                float InDeltaTime);
+
     void ResetVelocity();
 
   private:
-    FEditorCameraControllerConfig Config;
+    void UpdateFreeMove(FEditorViewportCameraState &InOutTransform,
+                        const FEditorCameraInput &InInput, float InDeltaTime);
 
-    FVector LinearVelocity;
-    float   FovVelocity = 0.0f;
+    void UpdateOrbit(FEditorViewportCameraState     &InOutTransform,
+                     const FEditorViewportViewState &InViewState, const FEditorCameraInput &InInput,
+                     float InDeltaTime);
+
+    void UpdatePan(FEditorViewportCameraState     &InOutTransform,
+                   const FEditorViewportViewState &InViewState, const FEditorCameraInput &InInput,
+                   float InDeltaTime);
+
+    void UpdateZoom(FEditorViewportCameraState &InOutTransform,
+                    FEditorViewportViewState &InOutViewState, const FEditorCameraInput &InInput,
+                    float InDeltaTime);
+
+  private:
+    FEditorCameraControllerConfig Config;
+    FVector                       LinearVelocity = FVector(0.0f, 0.0f, 0.0f);
+    float                         FovVelocity = 0.0f;
 };

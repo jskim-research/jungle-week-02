@@ -1,4 +1,5 @@
 #pragma once
+#include "GenericApplicationMessageHandler.h"
 
 class FEditorViewport : public FGenericApplicationMessageHandler
 {
