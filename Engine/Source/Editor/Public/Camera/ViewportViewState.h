@@ -7,17 +7,6 @@ enum class EEditorProjectionMode
     Orthographic,
 };
 
-enum class EEditorOrthoView
-{
-    None,
-    Top,
-    Bottom,
-    Left,
-    Right,
-    Front,
-    Back,
-};
-
 struct FEditorViewportViewState
 {
     EEditorProjectionMode ProjectionMode = EEditorProjectionMode::Perspective;
@@ -26,7 +15,6 @@ struct FEditorViewportViewState
     float                 NearPlane = 1.0f;     // near clip distance
     float                 FarPlane = 100000.0f; // far clip distance
     float                 OrthoWidth = 2048.0f;
-    EEditorOrthoView      OrthoView = EEditorOrthoView::None;
 
     float                 GetOrbitDistance(const FVector &InPos, const FVector &InPivot)
     {

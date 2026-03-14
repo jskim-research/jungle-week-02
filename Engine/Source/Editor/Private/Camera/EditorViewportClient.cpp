@@ -53,7 +53,7 @@ FMatrix CEditorViewportClient::BuildViewMatrix()
     ViewMatrix.M[2][1] = Up.Z;
     ViewMatrix.M[3][1] = -(Up.X * Eye.X + Up.Y * Eye.Y + Up.Z * Eye.Z);
 
-    //Z axis(Forward)
+    //Z(Forward)
     ViewMatrix.M[0][2] = Forward.X;
     ViewMatrix.M[1][2] = Forward.Y;
     ViewMatrix.M[2][2] = Forward.Z;
@@ -70,6 +70,7 @@ FMatrix CEditorViewportClient::BuildViewMatrix()
 
 FMatrix CEditorViewportClient::BuildProjectionMatrix(int32 WinWidth, int32 WinHeight)
 {
+
     FMatrix ProjMatrix;
     for (int32 i = 0; i < 4; ++i)
     {
