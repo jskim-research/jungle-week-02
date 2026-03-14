@@ -17,6 +17,9 @@ int32 Main(const TCHAR* CmdLine)
 {
     LARGE_INTEGER StartTime, EndTime, Frequency;
     double        ElapsedTime = 0.0;
+    bool          bLimitFrame = false;
+    const int32   TargetFPS = 60;
+
     GEngineLoop.Init();
 
     QueryPerformanceFrequency(&Frequency);
@@ -27,14 +30,22 @@ int32 Main(const TCHAR* CmdLine)
 
         GEngineLoop.Tick();
 
-        do
+        if (bLimitFrame)
         {
-            Sleep(0);
+            do
+            {
+                Sleep(0);
 
+                QueryPerformanceCounter(&EndTime);
+
+                ElapsedTime = (EndTime.QuadPart - StartTime.QuadPart) * 1000.0 / Frequency.QuadPart;
+            } while (ElapsedTime < 1000.0 / TargetFPS);
+        }
+        else
+        {
             QueryPerformanceCounter(&EndTime);
-
             ElapsedTime = (EndTime.QuadPart - StartTime.QuadPart) * 1000.0 / Frequency.QuadPart;
-        } while (ElapsedTime < 1000.0 / 60);
+        }
     }
 
     return 0;
