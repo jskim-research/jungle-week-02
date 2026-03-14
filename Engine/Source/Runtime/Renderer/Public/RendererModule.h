@@ -4,9 +4,9 @@
 
 #include <d3d11.h>
 #include <d3dcompiler.h>
-#include "Engine/Source/Runtime/Core/Public/Math/FVector.h"
-#include "Engine/Source/Runtime/Core/Public/Math/FVector4.h"
-#include "Engine/Source/Runtime/Core/Public/Math/FMatrix.h"
+#include "Engine/Source/Runtime/Core/Public/Math/Vector.h"
+#include "Engine/Source/Runtime/Core/Public/Math/Vector4.h"
+#include "Engine/Source/Runtime/Core/Public/Math/Matrix.h"
 #include "Engine/Source/Runtime/Engine/Public/Components.h"
 
 class FScene;

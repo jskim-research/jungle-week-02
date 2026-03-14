@@ -1,5 +1,5 @@
 #pragma once
-#include "Runtime/Core/Public/Math/FVector.h"
+#include "Runtime/Core/Public/Math/Vector.h"
 #include <cmath>
 
 struct FEditorCameraTransformState
@@ -14,9 +14,9 @@ struct FEditorCameraTransformState
     bool bUseOrbitPivot = false;
 
     /**
-     * View Matrix °è»ê¿¡ ÇÊ¿äÇÑ Forward, Right, Up º¤ÅÍ¿Í Eye À§Ä¡¸¦ ¹ÝÈ¯ÇÕ´Ï´Ù.
+     * View Matrix ê¿¡ Ê¿ Forward, Right, Up Í¿ Eye Ä¡ È¯Õ´Ï´.
      * 
-     * \param OutEye Ä«¸Þ¶óÀÇ À§Ä¡ÀÔ´Ï´Ù.
+     * \param OutEye Ä«Þ¶ Ä¡Ô´Ï´.
      * \param OutForward
      * \param OutRight
      * \param OutUp

@@ -1,7 +1,7 @@
 #include "Engine/Source/Runtime/Launch/Public/LaunchEngineLoop.h"
 #include "Engine/Source/Runtime/Core/Public/HAL/Platform.h"
-#include "Components/UStaticMeshComponent.h"
-#include "Engine/UStaticMesh.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/Source/Runtime/Engine/Public/PrimitiveSceneProxy.h"
 #include "Engine/Source/Runtime/Engine/Public/StaticMeshSceneProxy.h"
 
@@ -19,18 +19,6 @@ int32 FEngineLoop::Init()
     
     Renderer.StartupModule(hInstance);
 
-    for (int i = 0; i < 3; i++)
-    {
-        UStaticMeshComponent *StaticMeshComp = new UStaticMeshComponent();
-        StaticMeshComp->SetStaticMesh(new UStaticMesh);
-        StaticMeshComp->GetStaticMesh()->Initialize();
-        StaticMeshComp->GetStaticMesh()->RenderData->SetVertexBuffer(
-            Renderer.CreateTriangleBuffer());
-
-        FStaticMeshSceneProxy *Proxy = new FStaticMeshSceneProxy;
-        Proxy->RenderData = StaticMeshComp->GetStaticMesh()->RenderData;
-        Scene->AddPrimitive(Proxy);
-    }
     return 0;
 }
 
