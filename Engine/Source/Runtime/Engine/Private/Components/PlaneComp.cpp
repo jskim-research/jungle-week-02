@@ -1,5 +1,5 @@
-#include "Class.h"
 #include "Components/PlaneComp.h"
+#include "Class.h"
 
 UClass *UPlaneComp::StaticClass()
 {
