@@ -1,5 +1,5 @@
 #include "Containers/Array.h"
-#include "UObject.h"
+#include "Object.h"
 
 class UActorComponent;
 class USceneComponent;

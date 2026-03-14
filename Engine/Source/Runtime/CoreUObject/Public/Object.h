@@ -2,7 +2,7 @@
 
 #include "Containers/Array.h"
 #include "HAL/Platform.h"
-#include "UClass.h"
+#include "Class.h"
 
 class UObject
 {

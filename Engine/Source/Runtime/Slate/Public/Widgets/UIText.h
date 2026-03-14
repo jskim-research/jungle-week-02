@@ -1,5 +1,5 @@
 #pragma once
-#include "Runtime/Slate/Public/SUIMaster.h"
+#include "Runtime/Slate/Public/UIMaster.h"
 
 class SUIText : public SUIMaster
 {

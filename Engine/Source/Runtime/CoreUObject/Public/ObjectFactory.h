@@ -1,7 +1,7 @@
 #pragma once
 
-#include "UClass.h"
-#include "UObject.h"
+#include "Class.h"
+#include "Object.h"
 
 class FObjectFactory
 {

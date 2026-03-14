@@ -1,8 +1,8 @@
 #pragma once
 
 #include "Containers/Array.h"
-#include "Math/FVector.h"
-#include "UObject.h"
+#include "Math/Vector.h"
+#include "Object.h"
 #include "Engine/Source/Runtime/Engine/Public/StaticMeshResources.h"
 
 class UStaticMesh : public UObject

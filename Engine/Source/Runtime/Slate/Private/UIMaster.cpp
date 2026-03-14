@@ -1,4 +1,4 @@
-#include "Engine/Source/Runtime/Slate/Public/SUIMaster.h"
+#include "Engine/Source/Runtime/Slate/Public/UIMaster.h"
 
 SUIMaster::SUIMaster(FString name) : Name(name), bIsVisible(true) {}
 

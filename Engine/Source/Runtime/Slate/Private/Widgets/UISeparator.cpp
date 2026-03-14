@@ -1,4 +1,4 @@
-#include "Runtime/Slate/Public/Widgets/SUISeparator.h"
+#include "Runtime/Slate/Public/Widgets/UISeparator.h"
 #include "ThirdParty/imgui/imgui.h"
 SUISeparator::SUISeparator(const FString &name) : SUIMaster(name)
 {

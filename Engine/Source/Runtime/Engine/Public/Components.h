@@ -1,5 +1,5 @@
 #pragma once
-#include "Math/FVector.h"
+#include "Math/Vector.h"
 
 /**
  * Static Mesh 용 Vertex 구조체.

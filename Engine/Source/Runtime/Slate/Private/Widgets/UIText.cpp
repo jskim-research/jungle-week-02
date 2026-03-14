@@ -1,4 +1,4 @@
-#include "Runtime/Slate/Public/Widgets/SUIText.h"
+#include "Runtime/Slate/Public/Widgets/UIText.h"
 #include "ThirdParty/imgui/imgui.h"
 
  SUIText::SUIText(const FString name) 

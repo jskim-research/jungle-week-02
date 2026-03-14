@@ -1,6 +1,6 @@
 #pragma once
 #include "Containers/Array.h"
-#include "Components/UPrimitiveComponent.h"
+#include "Components/PrimitiveComponent.h"
 #include "Engine/Source/Runtime/Engine/Public/PrimitiveSceneProxy.h"
 
 class FScene

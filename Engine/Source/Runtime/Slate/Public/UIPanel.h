@@ -1,6 +1,6 @@
 #pragma once
 #include "Containers/Array.h"
-#include "SUIMaster.h"
+#include "UIMaster.h"
 #include "Containers/UnrealString.h"
 
 class SUIPanel : public SUIMaster
@@ -15,10 +15,10 @@ class SUIPanel : public SUIMaster
 
     void       RenderChildren();
     void      AddChild(SUIMaster *child);
-    void      RemoveChild(SUIMaster *child); // Æ÷ÀÎÅÍ ºñ±³·Î Å½»ö
+    void      RemoveChild(SUIMaster *child); //  ñ±³· Å½
     SUIMaster *GetChild(const FString &name) const;
 
-    void SetSize(float sizeX, float sizeY); // {0,0} ÀÌ¸é ImGui auto-fit
+    void SetSize(float sizeX, float sizeY); // {0,0} Ì¸ ImGui auto-fit
     void SetPadding(float padding);
 
   protected:

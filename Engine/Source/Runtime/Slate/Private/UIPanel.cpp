@@ -1,4 +1,4 @@
-#include "Engine/Source/Runtime/Slate/Public/SUIPanel.h"
+#include "Engine/Source/Runtime/Slate/Public/UIPanel.h"
 #include "ThirdParty/imgui/imgui.h"
 
  SUIPanel::SUIPanel(FString name) : SUIMaster(std::move(name))
