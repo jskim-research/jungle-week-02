@@ -154,6 +154,8 @@
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\PrimitiveSceneProxy.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\StaticMeshResources.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\StaticMeshSceneProxy.h" />
+    <ClInclude Include="Engine\Source\Runtime\Json\Public\SceneJson.h" />
+    <ClInclude Include="Engine\Source\Runtime\Json\Public\SceneRawData.h" />
     <ClInclude Include="Engine\Source\Runtime\Launch\Public\LaunchEngineLoop.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Private\ScenePrivate.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\RendererModule.h" />
@@ -181,6 +183,7 @@
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\Vector.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\Vector4.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Misc\CoreGlobals.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Json\Private\SceneJson.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Launch\Private\LaunchEngineLoop.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Launch\Private\Windows\Launch.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Renderer\Private\RendererModule.cpp" />
