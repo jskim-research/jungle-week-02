@@ -1,0 +1,14 @@
+#pragma once
+#include "PrimitiveComponent.h"
+
+class UStaticMesh;
+
+class UPlaneComp : public UPrimitiveComponent
+{
+  public:
+    static UClass *StaticClass();
+
+  public:
+    // todo: 삭제 고려 (아니면 기본값 설정)
+    FVector Extent;
+};

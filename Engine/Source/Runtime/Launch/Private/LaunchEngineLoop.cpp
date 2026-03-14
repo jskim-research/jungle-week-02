@@ -1,5 +1,4 @@
-#include "Engine/Source/Runtime/Launch/Public/LaunchEngineLoop.h"
-#include "Engine/Source/Runtime/Core/Public/HAL/Platform.h"
+#include "LaunchEngineLoop.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/Source/Runtime/Engine/Public/PrimitiveSceneProxy.h"
@@ -15,14 +14,14 @@
 #include "Runtime/Slate/Public/UIHorizontalPanel.h"
 
 
+#include "HAL/Platform.h"
+#include "PrimitiveSceneProxy.h"
+#include "Scene.h"
+#include "StaticMeshSceneProxy.h"
 
-FEngineLoop::FEngineLoop()
-{ }
+FEngineLoop::FEngineLoop() {}
 
-int32 FEngineLoop::PreInit(const TCHAR* CmdLine)
-{
-    return 0;
-}
+int32 FEngineLoop::PreInit(const TCHAR *CmdLine) { return 0; }
 
 int32 FEngineLoop::Init()
 { 
@@ -171,13 +170,16 @@ int32 FEngineLoop::Init()
 
     ConsolePanel->SetSize(1000, 300);
     SUIManager::Get().RegisterPanel(ConsolePanel);
+    // TODO
     return 0;
 }
 
 void FEngineLoop::Exit()
-{ 
-    Renderer.ShutdownModule();
+{
+    // TODO
 }
 
-void FEngineLoop::Tick() 
-{ Renderer.BeginRendering(Scene); }
+void FEngineLoop::Tick()
+{
+    // TODO
+}

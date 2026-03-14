@@ -1,16 +1,18 @@
-#pragma once
-#include <windows.h>
+﻿#pragma once
 #include "Engine/Source/Runtime/Renderer/Public/RendererModule.h"
-#include "Engine/Source/Runtime/Core/CoreGlobals.h"
-#include "Engine/Source/Editor/Public/Camera/EditorViewportClient.h"
 #include "Engine/Extras/Sphere.h"
+#include "Engine/Source/Editor/Public/Camera/CEditorViewportClient.h"
+#include "Engine/Source/Runtime/Core/CoreGlobals.h"
 #include "Engine/Source/Runtime/Engine/Public/StaticMeshSceneProxy.h"
-// Renderer 내부이므로 Private OK
-#include "Engine/Source/Runtime/Renderer/Private/ScenePrivate.h"
-#include "Runtime/SlateCore/Public/UIManager.h"
-#include "ThirdParty/ImGui/imgui.h"
+#include "Engine/Source/ThirdParty/imgui/imgui_impl_win32.h"
+#include "Scene.h"
+#include "UIManager.h"
+#include "imgui.h"
+#include <Windows.h>
 
-extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
+
+extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam,
+                                                             LPARAM lParam);
 
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -64,32 +66,41 @@ void FRendererModule::ShutdownModule()
 void FRendererModule::BeginRendering(FScene *Scene)
 {
     MSG msg;
-    //테스트
+    // 테스트
     static LARGE_INTEGER PrevTime;
-    static bool bTimeInit = false;
-    if (!bTimeInit) { QueryPerformanceCounter(&PrevTime); bTimeInit = true; }
+    static bool          bTimeInit = false;
+    if (!bTimeInit)
+    {
+        QueryPerformanceCounter(&PrevTime);
+        bTimeInit = true;
+    }
     LARGE_INTEGER CurrentTime;
     QueryPerformanceCounter(&CurrentTime);
     //
 
+    double ElapsedTime = static_cast<double>(CurrentTime.QuadPart - PrevTime.QuadPart) /
+                         static_cast<double>(Frequency.QuadPart);
 
-
-    double ElapsedTime = static_cast<double>(CurrentTime.QuadPart - PrevTime.QuadPart) / static_cast<double>(Frequency.QuadPart);
-    
-
-
-    //테스트
+    // 테스트
     PrevTime = CurrentTime;
     static CEditorViewportClient ViewportClient;
-    auto &CamInput = ViewportClient.GetMutableInput();
-    CamInput.MoveForward = 0.0f; CamInput.MoveRight = 0.0f; CamInput.MoveUpWorld = 0.0f;
+    auto                        &CamInput = ViewportClient.GetMutableInput();
+    CamInput.MoveForward = 0.0f;
+    CamInput.MoveRight = 0.0f;
+    CamInput.MoveUpWorld = 0.0f;
 
-    if (GetAsyncKeyState('W') & 0x8000) CamInput.MoveForward = 1.0f;
-    if (GetAsyncKeyState('S') & 0x8000) CamInput.MoveForward = -1.0f;
-    if (GetAsyncKeyState('A') & 0x8000) CamInput.MoveRight = -1.0f;
-    if (GetAsyncKeyState('D') & 0x8000) CamInput.MoveRight = 1.0f;
-    if (GetAsyncKeyState('Q') & 0x8000) CamInput.MoveUpWorld = -1.0f;
-    if (GetAsyncKeyState('E') & 0x8000) CamInput.MoveUpWorld = 1.0f;
+    if (GetAsyncKeyState('W') & 0x8000)
+        CamInput.MoveForward = 1.0f;
+    if (GetAsyncKeyState('S') & 0x8000)
+        CamInput.MoveForward = -1.0f;
+    if (GetAsyncKeyState('A') & 0x8000)
+        CamInput.MoveRight = -1.0f;
+    if (GetAsyncKeyState('D') & 0x8000)
+        CamInput.MoveRight = 1.0f;
+    if (GetAsyncKeyState('Q') & 0x8000)
+        CamInput.MoveUpWorld = -1.0f;
+    if (GetAsyncKeyState('E') & 0x8000)
+        CamInput.MoveUpWorld = 1.0f;
     static POINT PrevMousePos;
     static bool  bPrevMouseInit = false;
     POINT        CurMousePos;
@@ -173,7 +184,7 @@ void FRendererModule::BeginRendering(FScene *Scene)
 
     UpdateConstant(World, View.GetTranspose(), Proj.GetTranspose(), Color);
     RenderPrimitive(TestVertexBuffer, sizeof(sphere_vertices) / sizeof(sphere_vertices[0]));
-    
+
     SUIManager::Get().BeginFrame();
     SUIManager::Get().RenderAll();
     SUIManager::Get().EndFrame();

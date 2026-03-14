@@ -1,9 +1,10 @@
 #pragma once
-#include <windows.h>
+
+#include "HAL/Platform.h"
 #include <vector>
 #include "Engine/Source/Runtime/Core/Public/HAL/Platform.h"
 #include "Engine/Source/Runtime/Renderer/Public/RendererModule.h"
-#include "Engine/Source/Runtime/Renderer/Private/ScenePrivate.h"
+#include "Scene.h"
 #include <functional>
 
 class SUIPanel;
@@ -14,31 +15,38 @@ class SUIButton;
 class SUIEditableText;
 class SUICheckbox;
 class SUIHorizontalPanel;
+#include <windows.h>
+
+class FEngine;
+class FGenericApplication;
 
 class FEngineLoop
 {
-public:
-	/** Default constructor **/
-	FEngineLoop();
+  public:
+    FEngineLoop();
+    virtual ~FEngineLoop() {}
 
-	virtual ~FEngineLoop() {}
+  public:
+    /**
+     * Pre-Initialize the main loop - parse command line, sets up GIsEditor, etc.
+     *
+     * @param CmdLine The command line.
+     * @return The error level; 0 if successful, > 0 if there were errors.
+     **/
+    int32 PreInit(const TCHAR *CmdLine);
 
-public:
+    /**
+     * Initialize the main loop (the rest of the initialization).
+     *
+     * @return The error level; 0 if successful, > 0 if there were errors.
+     */
+    virtual int32 Init();
 
-	/**
-	* Pre-Initialize the main loop - parse command line, sets up GIsEditor, etc.
-	* 
-	* @param CmdLine The command line.
-	* @return The error level; 0 if successful, > 0 if there were errors.
-	**/
-	int32 PreInit(const TCHAR* CmdLine);
+    /** Performs shut down. */
+    void Exit();
 
-	/**
-	* Initialize the main loop (the rest of the initialization).
-	* 
-	* @return The error level; 0 if successful, > 0 if there were errors.
-	*/
-	virtual int32 Init();
+    /** Advances the main loop. */
+    virtual void Tick();
 
 	/** Performs shut down. */
 	void Exit();
@@ -110,4 +118,8 @@ private:
     SUIHorizontalPanel *ConsolePanel_AboveButtons;
 
 	std::function<void()> OnClicked;
+  private:
+    FGenericApplication *Application = nullptr;
+    FEngine             *Engine = nullptr;
+    bool                 bIsRunning = false;
 };

@@ -1,4 +1,4 @@
-#include "Editor/Public/Camera/EditorViewportClient.h"
+#include "Editor/Public/Camera/CEditorViewportClient.h"
 #include "Editor/Public/Camera/EditorCameraConfig.h"
 
 static FEditorCameraControllerConfig CreateDefaultConfig()

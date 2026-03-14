@@ -1,4 +1,3 @@
-#include "Object.h"
 #include "Class.h"
 
 UClass::UClass(const char *InName, const UClass *InSuperClass)
@@ -12,12 +11,20 @@ const UClass *UClass::GetSuperClass() const { return SuperClass; }
 
 bool UClass::IsChildOf(const UClass *Other) const
 {
-    for (const UClass *Current = this; Current != nullptr; Current = Current->GetSuperClass())
+    if (Other == nullptr)
+    {
+        return false;
+    }
+
+    const UClass *Current = this;
+    while (Current != nullptr)
     {
         if (Current == Other)
         {
             return true;
         }
+
+        Current = Current->GetSuperClass();
     }
 
     return false;

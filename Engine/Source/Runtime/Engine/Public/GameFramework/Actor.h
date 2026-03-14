@@ -1,12 +1,15 @@
+#pragma once
+
 #include "Containers/Array.h"
 #include "Object.h"
 
-class UActorComponent;
 class USceneComponent;
 
 class AActor : public UObject
 {
   public:
-    USceneComponent          *RootComponent;
-    TArray<UActorComponent *> Components;
+    static UClass *StaticClass();
+
+  public:
+    USceneComponent *RootComponent = nullptr;
 };
