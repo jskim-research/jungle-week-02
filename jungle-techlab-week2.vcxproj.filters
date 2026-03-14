@@ -1,88 +1,33 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Source Files">
-      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
-    </Filter>
-    <Filter Include="Header Files">
-      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
-      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
-    </Filter>
-    <Filter Include="Resource Files">
-      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
-      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
-    </Filter>
+    <ClCompile Include="Engine\Source\Editor\Private\Camera\EditorCameraController.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\Camera\EditorViewportClient.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\FMatrix.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\FVector.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\FVector4.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Core\Private\Misc\CoreGlobals.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Launch\Private\LaunchEngineLoop.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Launch\Private\Windows\Launch.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Renderer\Private\RendererModule.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraConfig.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraController.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraInput.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraTransformState.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportClient.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\ViewportViewState.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Source\Runtime\Core\Public\Math\FMatrix.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Source\Runtime\Core\Public\Math\FVector.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Source\Runtime\Core\Public\Math\FVector4.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-  </ItemGroup>
-  <ItemGroup>
-    <ClCompile Include="Engine\Source\Editor\Private\Camera\EditorViewportClient.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Engine\Source\Editor\Private\Camera\EditorCameraController.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\FMatrix.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\FVector.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\FVector4.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-  </ItemGroup>
-    <ClInclude Include="Engine\Source\Runtime\Core\Public\HAL\Platform.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Array.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\List.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Map.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Queue.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Set.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\StaticArray.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Source\Runtime\Core\Public\Templates\Tuple.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
+    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraConfig.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraController.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraInput.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraTransformState.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportClient.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Camera\ViewportViewState.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\CoreGlobals.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Array.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\List.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Map.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Queue.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Set.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\StaticArray.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\HAL\Platform.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Templates\Tuple.h" />
+    <ClInclude Include="Engine\Source\Runtime\Launch\Public\LaunchEngineLoop.h" />
+    <ClInclude Include="Engine\Source\Runtime\Renderer\Public\RendererModule.h" />
   </ItemGroup>
 </Project>
