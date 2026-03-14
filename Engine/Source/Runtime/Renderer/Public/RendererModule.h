@@ -25,7 +25,6 @@ struct FConstants
 {
     FVector Offset;
     float   Radius;
-    FColor  Color;
 };
 
 class FRendererModule
@@ -201,7 +200,7 @@ public:
         DeviceContext->Draw(numVertices, 0);
     }
 
-    void UpdateConstant(FVector Offset, float Radius, FColor InColor)
+    void UpdateConstant(FVector Offset, float Radius)
     {
         if (ConstantBuffer)
         {
@@ -213,7 +212,6 @@ public:
             {
                 constants->Offset = Offset;
                 constants->Radius = Radius;
-                constants->Color = InColor;
             }
             DeviceContext->Unmap(ConstantBuffer, 0);
         }

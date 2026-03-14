@@ -2,7 +2,6 @@ cbuffer constants : register(b0)
 {
     float3 Offset;
     float Radius;
-    float4 FixedColor;
 }
 
 // ShaderW0.hlsl
@@ -23,7 +22,7 @@ PS_INPUT mainVS(VS_INPUT input)
     PS_INPUT output;
     input.position.xyz *= Radius;
     output.position = float4(Offset, 0) + input.position;
-    output.color = input.color * FixedColor;
+    output.color = input.color;
     
     return output;
 }
@@ -31,6 +30,5 @@ PS_INPUT mainVS(VS_INPUT input)
 float4 mainPS(PS_INPUT input) : SV_TARGET
 {
     // Output the color directly
-    // return input.color;
-    return float4(1, 0, 0, 1);
+    return input.color;
 }

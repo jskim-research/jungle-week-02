@@ -1,6 +1,7 @@
 #pragma once
 #include <windows.h>
 #include "Engine/Source/Runtime/Renderer/Public/RendererModule.h"
+#include "Engine/Source/Runtime/Core/CoreGlobals.h"
 
 
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -68,14 +69,14 @@ void FRendererModule::BeginRendering()
 
         if (msg.message == WM_QUIT)
         {
-            // Exit 처리 필요 
+            GIsRequestingExit = true;
             break;
         }
     }
 
     Prepare();
     PrepareShader();
-    UpdateConstant(FVector(0, 0, 0), 1, FColor(1, 0, 0, 1));
+    UpdateConstant(FVector(0, 0, 0), 1);
     RenderPrimitive(TestVertexBuffer, 3);
     SwapBuffer();
 

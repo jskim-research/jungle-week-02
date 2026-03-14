@@ -124,6 +124,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Engine\Source\Runtime\Core\CoreGlobals.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Array.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\List.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Map.h" />
@@ -139,6 +140,7 @@
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\FMatrix.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\FVector.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\FVector4.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Core\Private\Misc\CoreGlobals.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Launch\Private\LaunchEngineLoop.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Launch\Private\Windows\Launch.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Renderer\Private\RendererModule.cpp" />

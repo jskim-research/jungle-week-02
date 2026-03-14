@@ -35,14 +35,12 @@ public:
 	/** Advances the main loop. */
 	virtual void Tick();
 
-	bool IsExit() const { return bIsExit; }
 	void   SethInstance(HINSTANCE hInInstance)
 	{ 
 		hInstance = hInInstance;
 	}
 
 private:
-     bool bIsExit;
 	 FRendererModule Renderer;
      HINSTANCE       hInstance;
 };
