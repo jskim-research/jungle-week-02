@@ -1,4 +1,5 @@
 #pragma once
+
 #include "Runtime/Core/Public/Math/Vector.h"
 
 enum class EEditorProjectionMode
@@ -16,8 +17,8 @@ struct FEditorViewportViewState
     float FarPlane = 100000.0f;
     float OrthoWidth = 2048.0f;
 
-    float GetOrbitDistance(const FVector &InPos, const FVector &InPivot) const
+    float GetOrbitDistance(const FVector &InPosition, const FVector &InPivot) const
     {
-        return (InPos - InPivot).Length();
+        return (InPosition - InPivot).Length();
     }
 };

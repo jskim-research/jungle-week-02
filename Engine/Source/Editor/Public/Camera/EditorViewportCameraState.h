@@ -1,11 +1,12 @@
 #pragma once
+
 #include "Runtime/Core/Public/Math/Vector.h"
 #include <cmath>
 
 struct FEditorViewportCameraState
 {
     FVector Position = FVector(0.0f, 0.0f, 0.0f);
-    FVector Pivot = FVector(0.f, 0.f, 0.f);
+    FVector Pivot = FVector(0.0f, 0.0f, 0.0f);
 
     float YawDegrees = 0.0f;
     float PitchDegrees = 0.0f;
@@ -13,42 +14,30 @@ struct FEditorViewportCameraState
 
     bool bUseOrbitPivot = false;
 
-    void GetViewBasis(FVector &OutEye, FVector &OutForward, FVector &OutRight, FVector &OutUp) const
-        {
-            OutEye = Position;
-
-            const float SY = std::sin(DegToRad(YawDegrees));
-            const float CY = std::cos(DegToRad(YawDegrees));
-            const float SP = std::sin(DegToRad(PitchDegrees));
-            const float CP = std::cos(DegToRad(PitchDegrees));
-            const float SR = std::sin(DegToRad(RollDegrees));
-            const float CR = std::cos(DegToRad(RollDegrees));
-
-            OutForward = FVector(CP * CY, CP * SY, SP);
-            OutRight = FVector(CY * SP * SR - SY * CR, SY * SP * SR + CY * CR, -CP * SR);
-            OutUp = FVector(CY * SP * CR + SY * SR, SY * SP * CR - CY * SR, CP * CR);
-        }
-
-  public:
-    static constexpr float DegToRad(float Degrees)
+    static constexpr float DegToRad(float InDegrees)
     {
         const float Pi = 3.14159265358979323846f;
-        return Degrees * Pi / 180.0f;
+        return InDegrees * Pi / 180.0f;
     }
 
     FVector GetEye() const { return Position; }
 
     FVector GetForward() const
     {
-        const float SY = std::sin(DegToRad(YawDegrees));
-        const float CY = std::cos(DegToRad(YawDegrees));
-        const float SP = std::sin(DegToRad(PitchDegrees));
-        const float CP = std::cos(DegToRad(PitchDegrees));
-        const float SR = std::sin(DegToRad(RollDegrees));
-        const float CR = std::cos(DegToRad(RollDegrees));
-        FVector Right(CY * SP * SR - SY * CR, SY * SP * SR + CY * CR, -CP * SR);
-        Right.Normalize(); //return 없이 값만 수정함.
-        return Right;
+        const float YawRad = DegToRad(YawDegrees);
+        const float PitchRad = DegToRad(PitchDegrees);
+
+        const float CY = std::cos(YawRad);
+        const float SY = std::sin(YawRad);
+        const float CP = std::cos(PitchRad);
+        const float SP = std::sin(PitchRad);
+
+        FVector Forward;
+        Forward.X = CP * CY;
+        Forward.Y = CP * SY;
+        Forward.Z = SP;
+        Forward.Normalize();
+        return Forward;
     }
 
     FVector GetRight() const
@@ -93,18 +82,29 @@ struct FEditorViewportCameraState
         return Up;
     }
 
-    FVector GetLookTarget(float Distance = 1000.0f) const
+    FVector GetLookTarget(float InDistance = 1000.0f) const
     {
-        return GetEye() + GetForward() * Distance;
+        if (bUseOrbitPivot)
+        {
+            return Pivot;
+        }
+
+        return GetEye() + GetForward() * InDistance;
     }
 
-    FVector GetPivotTarget() const { return Pivot; }
-
-    void GetLookAtVectors(FVector &OutEye, FVector &OutAt, FVector &OutUp,
-                          float Distance = 1000.0f) const
+    void GetViewBasis(FVector &OutEye, FVector &OutForward, FVector &OutRight, FVector &OutUp) const
     {
         OutEye = GetEye();
-        OutAt = GetLookTarget(Distance);
+        OutForward = GetForward();
+        OutRight = GetRight();
+        OutUp = GetUp();
+    }
+
+    void GetLookAtVectors(FVector &OutEye, FVector &OutAt, FVector &OutUp,
+                          float InDistance = 1000.0f) const
+    {
+        OutEye = GetEye();
+        OutAt = GetLookTarget(InDistance);
         OutUp = GetUp();
     }
 };

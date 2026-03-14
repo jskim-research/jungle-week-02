@@ -1,5 +1,13 @@
 #pragma once
 
+enum class EEditorCameraControlMode
+{
+    None,
+    MouseLook,
+    Orbit,
+    Pan,
+};
+
 struct FEditorCameraInput
 {
     float MoveForward = 0.0f;
@@ -16,11 +24,9 @@ struct FEditorCameraInput
     float PanX = 0.0f;
     float PanY = 0.0f;
 
-    bool bMouseLook = false;
-    bool bOrbit = false;
-    bool bPan = false;
+    EEditorCameraControlMode ControlMode = EEditorCameraControlMode::None;
 
-    void Reset()
+    void ResetFrameInput()
     {
         MoveForward = 0.0f;
         MoveRight = 0.0f;
@@ -35,8 +41,6 @@ struct FEditorCameraInput
         PanX = 0.0f;
         PanY = 0.0f;
 
-        bMouseLook = false;
-        bOrbit = false;
-        bPan = false;
+        ControlMode = EEditorCameraControlMode::None;
     }
 };

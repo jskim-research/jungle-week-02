@@ -9,29 +9,34 @@
 class FEditorCameraController
 {
   public:
-    FEditorCameraController(const FEditorCameraControllerConfig &InConfig);
+    explicit FEditorCameraController(const FEditorCameraControllerConfig &InConfig);
 
-    void Update(FEditorViewportCameraState &InOutTransform,
+    void Update(FEditorViewportCameraState &InOutCameraState,
                 FEditorViewportViewState &InOutViewState, const FEditorCameraInput &InInput,
                 float InDeltaTime);
 
     void ResetVelocity();
 
   private:
-    void UpdateFreeMove(FEditorViewportCameraState &InOutTransform,
+    void UpdateRotation(FEditorViewportCameraState &InOutCameraState,
                         const FEditorCameraInput &InInput, float InDeltaTime);
 
-    void UpdateOrbit(FEditorViewportCameraState     &InOutTransform,
+    void UpdateFreeMove(FEditorViewportCameraState &InOutCameraState,
+                        const FEditorCameraInput &InInput, float InDeltaTime);
+
+    void UpdateOrbit(FEditorViewportCameraState     &InOutCameraState,
                      const FEditorViewportViewState &InViewState, const FEditorCameraInput &InInput,
                      float InDeltaTime);
 
-    void UpdatePan(FEditorViewportCameraState     &InOutTransform,
+    void UpdatePan(FEditorViewportCameraState     &InOutCameraState,
                    const FEditorViewportViewState &InViewState, const FEditorCameraInput &InInput,
                    float InDeltaTime);
 
-    void UpdateZoom(FEditorViewportCameraState &InOutTransform,
+    void UpdateZoom(FEditorViewportCameraState &InOutCameraState,
                     FEditorViewportViewState &InOutViewState, const FEditorCameraInput &InInput,
                     float InDeltaTime);
+
+    static float Clamp(float InValue, float InMinValue, float InMaxValue);
 
   private:
     FEditorCameraControllerConfig Config;
