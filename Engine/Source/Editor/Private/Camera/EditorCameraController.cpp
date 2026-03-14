@@ -2,7 +2,6 @@
 #include "Editor/Public/Camera/EditorCameraConfig.h"
 #include "Editor/Public/Camera/EditorCameraInput.h"
 #include "Editor/Public/Camera/EditorCameraTransformState.h"
-#include "Editor/Public/Camera/EditorViewportClient.h"
 #include "Editor/Public/Camera/ViewportViewState.h"
 #include <algorithm>
 

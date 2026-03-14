@@ -53,7 +53,6 @@ int32 Main(const TCHAR* CmdLine)
 
 int32 LaunchWindowsStartup(HINSTANCE hInInstance, HINSTANCE hPrevInstance, char*, int32 nCmdShow, const TCHAR* CmdLine)
 {
-    GEngineLoop.SethInstance(hInInstance);
     int32 ErrorLevel = Main(CmdLine);
     return ErrorLevel;
 }
@@ -61,7 +60,7 @@ int32 LaunchWindowsStartup(HINSTANCE hInInstance, HINSTANCE hPrevInstance, char*
 
 int32 WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int32 nShowCmd)
 {
-    int32 Result = LaunchWindowsStartup(hInstance, hPrevInstance, lpCmdLine, nShowCmd, nullptr);
+    // int32 Result = LaunchWindowsStartup(hInstance, hPrevInstance, lpCmdLine, nShowCmd, nullptr);
 
     return 0;
 }

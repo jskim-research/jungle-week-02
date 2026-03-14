@@ -1,12 +1,11 @@
-#pragma once
+﻿#pragma once
 #include <windows.h>
 #include "Engine/Source/Runtime/Renderer/Public/RendererModule.h"
 #include "Engine/Source/Runtime/Core/CoreGlobals.h"
-#include "Engine/Source/Editor/Public/Camera/EditorViewportClient.h"
+#include "Engine/Source/Editor/Public/Camera/CEditorViewportClient.h"
 #include "Engine/Extras/Sphere.h"
 #include "Engine/Source/Runtime/Engine/Public/StaticMeshSceneProxy.h"
-// Renderer 내부이므로 Private OK
-#include "Engine/Source/Runtime/Renderer/Private/ScenePrivate.h"
+#include "Scene.h"
 
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {

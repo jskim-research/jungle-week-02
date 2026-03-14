@@ -2,7 +2,6 @@
 
 #include "EditorViewportClient.h"
 #include "Engine/World.h"
-#include "SceneRawData.h"
 
 class FEngine
 {
@@ -16,9 +15,6 @@ class FEngine
     void Tick(float DeltaTime);
     void Render();
 
-    bool LoadSceneFromFile(const FString &FilePath);
-    bool ApplySceneRawData(const SceneRawData &InScene);
-    bool BuildSceneRawData(SceneRawData &OutScene) const;
     void ClearWorld();
 
     UWorld       &GetWorld();
