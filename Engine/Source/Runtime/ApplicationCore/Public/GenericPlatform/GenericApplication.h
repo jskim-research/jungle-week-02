@@ -1,5 +1,6 @@
 #pragma once
 
+#include "HAL/Platform.h"
 #include <cstdint>
 
 class FGenericApplicationMessageHandler;
@@ -12,8 +13,7 @@ class FGenericApplication
     virtual void SetMessageHandler(FGenericApplicationMessageHandler *InMessageHandler) = 0;
     virtual FGenericApplicationMessageHandler *GetMessageHandler() const = 0;
 
-    virtual bool CreateApplicationWindow(const wchar_t *InTitle, int32_t InWidth,
-                                         int32_t InHeight) = 0;
+    virtual bool CreateApplicationWindow(const wchar_t *InTitle, int32 InWidth, int32 InHeight) = 0;
 
     virtual void DestroyApplicationWindow() = 0;
 

@@ -2,6 +2,7 @@
 
 #include "GenericPlatform/GenericApplication.h"
 #include "GenericPlatform/GenericApplicationMessageHandler.h"
+#include "HAL/Platform.h"
 #include "Windows/WindowsWindow.h"
 #include <Windows.h>
 #include <cstdint>
@@ -17,8 +18,8 @@ class FWindowsApplication : public FGenericApplication
     virtual void SetMessageHandler(FGenericApplicationMessageHandler *InMessageHandler) override;
     virtual FGenericApplicationMessageHandler *GetMessageHandler() const override;
 
-    virtual bool CreateApplicationWindow(const wchar_t *InTitle, int32_t InWidth,
-                                         int32_t InHeight) override;
+    virtual bool CreateApplicationWindow(const wchar_t *InTitle, int32 InWidth,
+                                         int32 InHeight) override;
 
     virtual void DestroyApplicationWindow() override;
 
@@ -56,6 +57,6 @@ class FWindowsApplication : public FGenericApplication
     FWindowsWindow                     Window;
     FGenericApplicationMessageHandler *MessageHandler = nullptr;
 
-    int32_t LastMouseX = 0;
-    int32_t LastMouseY = 0;
+    int32 LastMouseX = 0;
+    int32 LastMouseY = 0;
 };
