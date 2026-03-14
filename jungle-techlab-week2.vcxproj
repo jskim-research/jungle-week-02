@@ -125,8 +125,9 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="Engine\Extras\Sphere.h" />
     <ClInclude Include="Engine\Extras\Cube.h" />
+    <ClInclude Include="Engine\Extras\Sphere.h" />
+    <ClInclude Include="Engine\Source\Editor\FEditorViewport.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraConfig.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraController.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraInput.h" />
@@ -152,6 +153,15 @@
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Math\Vector4.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Templates\Tuple.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\ActorComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\CubeComp.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\MeshComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\PrimitiveComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\SceneComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\SphereComp.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\StaticMeshComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\StaticMesh.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\GameFramework\Actor.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\PrimitiveSceneProxy.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\StaticMeshResources.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\StaticMeshSceneProxy.h" />
