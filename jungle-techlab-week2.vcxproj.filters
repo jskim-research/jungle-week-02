@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+﻿﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <ClCompile Include="Engine\Source\Editor\Private\Camera\EditorCameraController.cpp" />
@@ -65,5 +65,19 @@
     <None Include="Engine\Source\Runtime\SlateCore\Public\dummy" />
     <None Include="Engine\Source\Runtime\Slate\Private\Widgets\dummy" />
     <None Include="Engine\Source\Runtime\Slate\Public\Widgets\dummy" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\UActorComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\UCubeComp.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\UMeshComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\UPrimitiveComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\USceneComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\USphereComp.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\UStaticMeshComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\UStaticMesh.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\GameFramework\AActor.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\FObjectFactory.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\SceneComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\UClass.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\UEngineStatics.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\UObject.h" />
   </ItemGroup>
 </Project>

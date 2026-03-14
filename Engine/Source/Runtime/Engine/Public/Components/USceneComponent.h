@@ -1,6 +1,6 @@
 #pragma once
 #include "Math/FVector.h"
-#include "Engine/Source/Runtime/CoreUObject/Public/UObject.h"
+#include "UObject.h"
 
 class USceneComponent : public UObject
 {

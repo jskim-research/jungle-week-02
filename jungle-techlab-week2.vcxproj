@@ -124,12 +124,18 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Engine\Extras\Sphere.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraConfig.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraController.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraInput.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraTransformState.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportClient.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\ViewportViewState.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\FObjectFactory.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\SceneComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\UClass.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\UEngineStatics.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\UObject.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\CoreGlobals.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Array.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\List.h" />
@@ -139,6 +145,15 @@
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\StaticArray.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\HAL\Platform.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Templates\Tuple.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\UActorComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\UCubeComp.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\UMeshComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\UPrimitiveComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\USceneComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\USphereComp.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\UStaticMeshComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\UStaticMesh.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\GameFramework\AActor.h" />
     <ClInclude Include="Engine\Source\Runtime\Launch\Public\LaunchEngineLoop.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\RendererModule.h" />
     <ClInclude Include="Engine\Source\Runtime\SlateCore\Public\SUIManager.h" />

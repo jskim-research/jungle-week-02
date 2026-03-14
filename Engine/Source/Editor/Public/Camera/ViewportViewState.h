@@ -1,5 +1,5 @@
 #pragma once
-#include "Engine/Source/Runtime/Core/Public/Math/FVector.h" //TODO: path 등록 후 수정 필요
+#include "Runtime/Core/Public/Math/FVector.h"
 
 enum class EEditorProjectionMode
 {
@@ -7,26 +7,15 @@ enum class EEditorProjectionMode
     Orthographic,
 };
 
-enum class EEditorOrthoView
-{
-    None,
-    Top,
-    Bottom,
-    Left,
-    Right,
-    Front,
-    Back,
-};
-
 struct FEditorViewportViewState
 {
     EEditorProjectionMode ProjectionMode = EEditorProjectionMode::Perspective;
-    float                 Fov = 60.0f;
-    float                 AspectRatio = 1.777f;
+    float                 VerticalFovDegrees = 60.0f;
+    
     float                 NearPlane = 1.0f;     // near clip distance
     float                 FarPlane = 100000.0f; // far clip distance
-    bool                  bOrbitMode = false;
-    bool                  bControllingActorView = false;
+    float                 OrthoWidth = 2048.0f;
+
     float                 GetOrbitDistance(const FVector &InPos, const FVector &InPivot)
     {
         return (InPos - InPivot).Length();

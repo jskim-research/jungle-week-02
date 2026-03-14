@@ -5,6 +5,8 @@
 #include <d3d11.h>
 #include <d3dcompiler.h>
 #include "Engine/Source/Runtime/Core/Public/Math/FVector.h"
+#include "Engine/Source/Runtime/Core/Public/Math/FVector4.h"
+#include "Engine/Source/Runtime/Core/Public/Math/FMatrix.h"
 
 struct FColor
 {
@@ -23,8 +25,10 @@ struct FVertexSimple
 
 struct FConstants
 {
-    FVector Offset;
-    float   Radius;
+    FMatrix  World;
+    FMatrix  View;
+    FMatrix  Projection;
+    FVector4 Color;
 };
 
 class FRendererModule
@@ -200,7 +204,8 @@ public:
         DeviceContext->Draw(numVertices, 0);
     }
 
-    void UpdateConstant(FVector Offset, float Radius)
+    void UpdateConstant(const FMatrix &World, const FMatrix &View, const FMatrix &Projection,
+                        const FVector4 Color)
     {
         if (ConstantBuffer)
         {
@@ -210,8 +215,10 @@ public:
                                &constantbufferMSR); // update constant buffer every frame
             FConstants *constants = (FConstants *)constantbufferMSR.pData;
             {
-                constants->Offset = Offset;
-                constants->Radius = Radius;
+                constants->World = World;
+                constants->View = View;
+                constants->Projection = Projection;
+                constants->Color = Color;
             }
             DeviceContext->Unmap(ConstantBuffer, 0);
         }
