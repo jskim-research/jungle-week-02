@@ -2,7 +2,7 @@
 
 #include "Containers/Array.h"
 #include "HAL/Platform.h"
-#include "UClass.h"
+#include "Class.h"
 
 class UObject
 {
@@ -12,4 +12,4 @@ class UObject
     UClass *ClassPrivate;
 };
 
-TArray<UObject *> GUObjectArray;
+extern TArray<UObject *> GUObjectArray;

@@ -1,5 +1,5 @@
 #pragma once
-#include "Runtime/Core/Public/Math/FVector.h"
+#include "Runtime/Core/Public/Math/Vector.h"
 #include "EditorCameraInput.h"
 #include "EditorCameraTransformState.h"
 #include "EditorCameraConfig.h"

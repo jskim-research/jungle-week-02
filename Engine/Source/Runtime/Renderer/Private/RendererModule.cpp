@@ -5,6 +5,9 @@
 #include "Engine/Source/Editor/Public/Camera/EditorViewportClient.h"
 #include "Engine/Extras/Sphere.h"
 #include "Engine/Extras/Cube.h"
+#include "Engine/Source/Runtime/Engine/Public/StaticMeshSceneProxy.h"
+// Renderer 내부이므로 Private OK
+#include "Engine/Source/Runtime/Renderer/Private/ScenePrivate.h"
 
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -51,7 +54,7 @@ void FRendererModule::ShutdownModule()
     Release();
 }
 
-void FRendererModule::BeginRendering()
+void FRendererModule::BeginRendering(FScene *Scene)
 {
     MSG msg;
     //테스트
@@ -136,6 +139,10 @@ void FRendererModule::BeginRendering()
         }
     }
 
+    /*
+        Rendering
+    */
+
     Prepare();
     PrepareShader();
 
@@ -158,5 +165,6 @@ void FRendererModule::BeginRendering()
 
     UpdateConstant(World, View.GetTranspose(), Proj.GetTranspose(), Color);
     RenderPrimitive(TestVertexBuffer, sizeof(sphere_vertices) / sizeof(sphere_vertices[0]));
+
     SwapBuffer();
 }

@@ -71,3 +71,5 @@ The simple graphics engine
     - 4x4 Matrix - FMatrix
 - Object와 Class의 이름은 UE를 따른다.
     - Unreal Engine - Actor, UObject
+- 클래스 이름에는 접두사를 붙이지 않는다.
+  -  UObject 클래스가 있는 파일의 이름은 "Object.h" 이다.
