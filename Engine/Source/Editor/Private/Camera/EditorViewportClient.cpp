@@ -1,4 +1,4 @@
-#include "Engine/Source/Editor/Public/Camera/EditorViewportClient.h" //TODO: path µî·Ï ÈÄ ¼öÁ¤ ÇÊ¿ä
+#include "Engine/Source/Editor/Public/Camera/EditorViewportClient.h" //TODO: path ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ê¿ï¿½
 #include "Engine/Source/Editor/Public/Camera/EditorCameraConfig.h"
 
 static FEditorCameraControllerConfig CreateDefaultConfig()
@@ -21,9 +21,9 @@ static FEditorCameraControllerConfig CreateDefaultConfig()
 CEditorViewportClient::CEditorViewportClient()
     : CameraController(CreateDefaultConfig())
 {
-    CameraTransform.Position = FVector(0.0f, -500.0f, 250.0f);
+    CameraTransform.Position = FVector(0.0f, -300.0f, 150.0f);
     CameraTransform.YawDegrees = 90.0f;
-    CameraTransform.PitchDegrees = -15.0f;
+    CameraTransform.PitchDegrees = -26.5f;
 }
 
 void CEditorViewportClient::Tick(float DeltaTime)
@@ -39,8 +39,6 @@ FMatrix CEditorViewportClient::BuildViewMatrix()
 {
     FVector Eye, Forward, Right, Up;
     CameraTransform.GetViewBasis(Eye, Forward, Right, Up);
-    //ÀÌ°Íµé·Î u,v,n º¤ÅÍ¸¦ ±¸ÇØ¼­ Çà·Ä¿¡ ÇÏ³ª¾¿ ³Ö´Â ¹æ½ÄÀÎµ¥
-    //unreal¿¡¼­ÀÇ ¸íÄªÀº °¢°¢ Right, Up, Forward(-n)ÀÔ´Ï´Ù.
     FMatrix ViewMatrix;
 
     //X(Right)

@@ -5,6 +5,7 @@
 #include <d3d11.h>
 #include <d3dcompiler.h>
 #include "Engine/Source/Runtime/Core/Public/Math/FVector.h"
+#include "Engine/Source/Runtime/Core/Public/Math/FVector4.h"
 #include "Engine/Source/Runtime/Core/Public/Math/FMatrix.h"
 
 struct FColor
@@ -24,11 +25,10 @@ struct FVertexSimple
 
 struct FConstants
 {
-    FMatrix World;
-    FMatrix View;
-    FMatrix Projection;
-    FVector Color ;
-    float   pad;
+    FMatrix  World;
+    FMatrix  View;
+    FMatrix  Projection;
+    FVector4 Color;
 };
 
 class FRendererModule
@@ -205,7 +205,7 @@ public:
     }
 
     void UpdateConstant(const FMatrix &World, const FMatrix &View, const FMatrix &Projection,
-                        const FVector Color)
+                        const FVector4 Color)
     {
         if (ConstantBuffer)
         {

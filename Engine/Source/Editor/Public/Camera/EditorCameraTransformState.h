@@ -4,7 +4,7 @@
 
 struct FEditorCameraTransformState
 {
-    FVector Position = FVector(0.f, 0.f, -5.f);
+    FVector Position = FVector(0.0f, 0.0f, 0.0f);
     FVector Pivot = FVector(0.f, 0.f, 0.f);
 
     float YawDegrees = 0.0f;
