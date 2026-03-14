@@ -2,6 +2,9 @@
 #include <windows.h>
 #include "Engine/Source/Runtime/Renderer/Public/RendererModule.h"
 #include "Engine/Source/Runtime/Core/CoreGlobals.h"
+#include "Engine/Source/Runtime/Engine/Public/StaticMeshSceneProxy.h"
+// Renderer 내부이므로 Private OK
+#include "Engine/Source/Runtime/Renderer/Private/ScenePrivate.h"
 
 
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -33,17 +36,11 @@ void FRendererModule::StartupModule(HINSTANCE hInstance)
                                 CW_USEDEFAULT, CW_USEDEFAULT, 1024, 1024, nullptr, nullptr,
                                 hInstance, nullptr);
 
-    FVertexSimple Vertices[3] = {
-        {-0.75f, -0.75f, 0.0f, 1, 0, 0, 1}, // 좌하
-        {0.0f, 0.75f, 0.0f, 0, 1, 0, 1},    // 상
-        {0.75f, -0.75f, 0.0f, 0, 0, 1, 1}   // 우하
-    };
-
     Create(hWnd);
     CreateShader();
     CreateConstantBuffer();
 
-    TestVertexBuffer = CreateVertexBuffer(Vertices, sizeof(Vertices));
+    TestVertexBuffer = CreateTriangleBuffer();
 
     QueryPerformanceFrequency(&Frequency);
 }
@@ -56,7 +53,7 @@ void FRendererModule::ShutdownModule()
     Release();
 }
 
-void FRendererModule::BeginRendering()
+void FRendererModule::BeginRendering(FScene *Scene)
 {
     MSG msg;
     double ElapsedTime = 0;
@@ -74,10 +71,19 @@ void FRendererModule::BeginRendering()
         }
     }
 
+    /*
+        Rendering
+    */
+
     Prepare();
     PrepareShader();
-    UpdateConstant(FVector(0, 0, 0), 1);
-    RenderPrimitive(TestVertexBuffer, 3);
+
+    for (int i = 0; i < Scene->Primitives.size(); i++)
+    {
+        UpdateConstant(FVector(i * 0.2, 0, 0), 1);
+        FStaticMeshSceneProxy *Proxy = static_cast<FStaticMeshSceneProxy*>(Scene->Primitives[i]);
+        RenderPrimitive(Proxy->RenderData->VertexBuffer, 3);
+    }
     SwapBuffer();
 
 }

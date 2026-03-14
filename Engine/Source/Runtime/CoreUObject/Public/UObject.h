@@ -12,4 +12,4 @@ class UObject
     UClass *ClassPrivate;
 };
 
-TArray<UObject *> GUObjectArray;
+extern TArray<UObject *> GUObjectArray;

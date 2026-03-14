@@ -154,6 +154,7 @@
   <ItemGroup>
     <ClCompile Include="Engine\Source\Editor\Private\Camera\EditorCameraController.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\Camera\EditorViewportClient.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\UObject.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\FMatrix.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\FVector.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\FVector4.cpp" />

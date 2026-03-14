@@ -10,6 +10,7 @@
     <ClCompile Include="Engine\Source\Runtime\Launch\Private\LaunchEngineLoop.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Launch\Private\Windows\Launch.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Renderer\Private\RendererModule.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\UObject.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraConfig.h" />
