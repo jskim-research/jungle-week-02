@@ -29,5 +29,14 @@
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Templates\Tuple.h" />
     <ClInclude Include="Engine\Source\Runtime\Launch\Public\LaunchEngineLoop.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\RendererModule.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\UActorComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\UCubeComp.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\UMeshComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\UPrimitiveComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\USceneComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\USphereComp.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\UStaticMeshComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\UStaticMesh.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\GameFramework\AActor.h" />
   </ItemGroup>
 </Project>
