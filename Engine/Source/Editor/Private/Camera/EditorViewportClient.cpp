@@ -1,5 +1,5 @@
-#include "Engine/Source/Editor/Public/Camera/EditorViewportClient.h" //TODO: path ��� �� ���� �ʿ�
-#include "Engine/Source/Editor/Public/Camera/EditorCameraConfig.h"
+#include "Editor/Public/Camera/EditorViewportClient.h"
+#include "Editor/Public/Camera/EditorCameraConfig.h"
 
 static FEditorCameraControllerConfig CreateDefaultConfig()
 {
