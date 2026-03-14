@@ -36,8 +36,7 @@ void FEditorCameraController::ResetVelocity()
 void FEditorCameraController::UpdateRotation(FEditorViewportCameraState &InOutCameraState,
                                              const FEditorCameraInput &InInput, float InDeltaTime)
 {
-    if (InInput.ControlMode != EEditorCameraControlMode::MouseLook &&
-        InInput.ControlMode != EEditorCameraControlMode::Orbit)
+    if (InInput.ControlMode != EEditorCameraControlMode::Rotate)
     {
         return;
     }

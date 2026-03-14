@@ -3,9 +3,9 @@
 enum class EEditorCameraControlMode
 {
     None,
-    MouseLook,
-    Orbit,
+    Rotate,
     Pan,
+    Zoom,
 };
 
 struct FEditorCameraInput

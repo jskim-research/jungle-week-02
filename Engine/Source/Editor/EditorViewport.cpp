@@ -47,17 +47,20 @@ bool FEditorViewport::OnMouseDown(const FPointerEvent &InMouseEvent)
         return true;
     }
 
-    if (bIsAltDown && InMouseEvent.MouseButton == EKey::LeftMouseButton)
+    if (InMouseEvent.MouseButton == EKey::LeftMouseButton)
     {
-        CameraInput.ControlMode = EEditorCameraControlMode::Orbit;
-    }
-    else if (InMouseEvent.MouseButton == EKey::MiddleMouseButton)
-    {
-        CameraInput.ControlMode = EEditorCameraControlMode::Pan;
+        // TODO: Perform Picking check here
+        // CurrentWorld->Pick(InMouseEvent.X, InMouseEvent.Y);
+
+        CameraInput.ControlMode = EEditorCameraControlMode::Rotate;
     }
     else if (InMouseEvent.MouseButton == EKey::RightMouseButton)
     {
-        CameraInput.ControlMode = EEditorCameraControlMode::MouseLook;
+        CameraInput.ControlMode = EEditorCameraControlMode::Pan;
+    }
+    else if (InMouseEvent.MouseButton == EKey::MiddleMouseButton)
+    {
+        CameraInput.ControlMode = EEditorCameraControlMode::Zoom;
     }
 
     return true;
@@ -73,13 +76,20 @@ bool FEditorViewport::OnMouseMove(const FPointerEvent &InMouseEvent)
 {
     if (CameraInput.ControlMode != EEditorCameraControlMode::None)
     {
-        CameraInput.YawDelta = (float)InMouseEvent.DeltaX;
-        CameraInput.PitchDelta = (float)InMouseEvent.DeltaY;
-
-        if (CameraInput.ControlMode == EEditorCameraControlMode::Pan)
+        if (CameraInput.ControlMode == EEditorCameraControlMode::Rotate)
+        {
+            CameraInput.YawDelta = (float)InMouseEvent.DeltaX;
+            CameraInput.PitchDelta = (float)InMouseEvent.DeltaY;
+        }
+        else if (CameraInput.ControlMode == EEditorCameraControlMode::Pan)
         {
             CameraInput.PanX = (float)InMouseEvent.DeltaX;
             CameraInput.PanY = (float)InMouseEvent.DeltaY;
+        }
+        else if (CameraInput.ControlMode == EEditorCameraControlMode::Zoom)
+        {
+            // "Foot Zoom" via MMB drag (inverted DeltaY for intuitive push/pull)
+            CameraInput.Zoom = -(float)InMouseEvent.DeltaY * 0.1f;
         }
     }
     return true;
