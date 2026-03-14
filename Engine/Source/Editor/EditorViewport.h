@@ -1,13 +1,9 @@
 #pragma once
-
 #include "Editor/public/Camera/EditorCameraInput.h"
-#include "GenericApplicationMessageHandler.h"
+#include "Runtime/ApplicationCore/Public/GenericPlatform/GenericApplicationMessageHandler.h"
 #include "Runtime/Core/Public/HAL/Platform.h"
 
 class FEditorViewportClient;
-struct FKeyEvent;
-struct FPointerEvent;
-struct FMouseWheelEvent;
 
 class FEditorViewport : public FGenericApplicationMessageHandler
 {
@@ -17,8 +13,8 @@ class FEditorViewport : public FGenericApplicationMessageHandler
     virtual bool OnKeyDown(const FKeyEvent &InKeyEvent) override;
     virtual bool OnKeyUp(const FKeyEvent &InKeyEvent) override;
 
-    virtual bool OnMouseButtonDown(const FPointerEvent &InMouseEvent) override;
-    virtual bool OnMouseButtonUp(const FPointerEvent &InMouseEvent) override;
+    virtual bool OnMouseDown(const FPointerEvent &InMouseEvent) override;
+    virtual bool OnMouseUp(const FPointerEvent &InMouseEvent) override;
     virtual bool OnMouseMove(const FPointerEvent &InMouseEvent) override;
     virtual bool OnMouseWheel(const FMouseWheelEvent &InWheelEvent) override;
 
@@ -32,9 +28,14 @@ class FEditorViewport : public FGenericApplicationMessageHandler
     void ResetTransientInput();
 
     bool HandleImGuiKeyDown(const FKeyEvent &InKeyEvent);
-    bool HandleImGuiMouseButtonDown(const FPointerEvent &InMouseEvent);
+    bool HandleImGuiMouseDown(const FPointerEvent &InMouseEvent);
 
   private:
     FEditorViewportClient *ViewportClient = nullptr;
     FEditorCameraInput     CameraInput;
+
+    // Track modifier state since teammate's events don't seem to have bitfields for them
+    bool bIsAltDown = false;
+    bool bIsShiftDown = false;
+    bool bIsControlDown = false;
 };

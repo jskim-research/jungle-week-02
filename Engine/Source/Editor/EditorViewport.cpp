@@ -13,65 +13,82 @@ bool FEditorViewport::OnKeyDown(const FKeyEvent &InKeyEvent)
         return true;
     }
 
-    // TODO:
-    // InKeyEvent 에서 WASD / QE / Shift 등 읽어서 CameraInput 갱신
-    // 예:
-    // CameraInput.MoveForward = 1.0f;
-    // CameraInput.MoveRight = -1.0f;
+    if (InKeyEvent.Key == EKey::W) CameraInput.MoveForward = 1.0f;
+    else if (InKeyEvent.Key == EKey::S) CameraInput.MoveForward = -1.0f;
+    else if (InKeyEvent.Key == EKey::A) CameraInput.MoveRight = -1.0f;
+    else if (InKeyEvent.Key == EKey::D) CameraInput.MoveRight = 1.0f;
+    else if (InKeyEvent.Key == EKey::E) CameraInput.MoveUpLocal = 1.0f;
+    else if (InKeyEvent.Key == EKey::Q) CameraInput.MoveUpLocal = -1.0f;
 
-    return false;
+    if (InKeyEvent.Key == EKey::LeftAlt || InKeyEvent.Key == EKey::RightAlt) bIsAltDown = true;
+    if (InKeyEvent.Key == EKey::LeftShift || InKeyEvent.Key == EKey::RightShift) bIsShiftDown = true;
+    if (InKeyEvent.Key == EKey::LeftControl || InKeyEvent.Key == EKey::RightControl) bIsControlDown = true;
+
+    return true;
 }
 
 bool FEditorViewport::OnKeyUp(const FKeyEvent &InKeyEvent)
 {
-    (void)InKeyEvent;
+    if (InKeyEvent.Key == EKey::W || InKeyEvent.Key == EKey::S) CameraInput.MoveForward = 0.0f;
+    else if (InKeyEvent.Key == EKey::A || InKeyEvent.Key == EKey::D) CameraInput.MoveRight = 0.0f;
+    else if (InKeyEvent.Key == EKey::E || InKeyEvent.Key == EKey::Q) CameraInput.MoveUpLocal = 0.0f;
 
-    // TODO:
-    // 눌림 해제 반영
-    return false;
+    if (InKeyEvent.Key == EKey::LeftAlt || InKeyEvent.Key == EKey::RightAlt) bIsAltDown = false;
+    if (InKeyEvent.Key == EKey::LeftShift || InKeyEvent.Key == EKey::RightShift) bIsShiftDown = false;
+    if (InKeyEvent.Key == EKey::LeftControl || InKeyEvent.Key == EKey::RightControl) bIsControlDown = false;
+
+    return true;
 }
 
-bool FEditorViewport::OnMouseButtonDown(const FPointerEvent &InMouseEvent)
+bool FEditorViewport::OnMouseDown(const FPointerEvent &InMouseEvent)
 {
-    if (HandleImGuiMouseButtonDown(InMouseEvent))
+    if (HandleImGuiMouseDown(InMouseEvent))
     {
         return true;
     }
 
-    // TODO:
-    // Alt + LMB -> Orbit
-    // MMB -> Pan
-    // RMB -> MouseLook
-    // CameraInput.ControlMode 설정
+    if (bIsAltDown && InMouseEvent.MouseButton == EKey::LeftMouseButton)
+    {
+        CameraInput.ControlMode = EEditorCameraControlMode::Orbit;
+    }
+    else if (InMouseEvent.MouseButton == EKey::MiddleMouseButton)
+    {
+        CameraInput.ControlMode = EEditorCameraControlMode::Pan;
+    }
+    else if (InMouseEvent.MouseButton == EKey::RightMouseButton)
+    {
+        CameraInput.ControlMode = EEditorCameraControlMode::MouseLook;
+    }
 
-    return false;
+    return true;
 }
 
-bool FEditorViewport::OnMouseButtonUp(const FPointerEvent &InMouseEvent)
+bool FEditorViewport::OnMouseUp(const FPointerEvent &InMouseEvent)
 {
-    (void)InMouseEvent;
-
     CameraInput.ControlMode = EEditorCameraControlMode::None;
-    return false;
+    return true;
 }
 
 bool FEditorViewport::OnMouseMove(const FPointerEvent &InMouseEvent)
 {
-    (void)InMouseEvent;
+    if (CameraInput.ControlMode != EEditorCameraControlMode::None)
+    {
+        CameraInput.YawDelta = (float)InMouseEvent.DeltaX;
+        CameraInput.PitchDelta = (float)InMouseEvent.DeltaY;
 
-    // TODO:
-    // 마우스 델타를 읽어서
-    // CameraInput.YawDelta / PitchDelta / PanX / PanY 갱신
-    return false;
+        if (CameraInput.ControlMode == EEditorCameraControlMode::Pan)
+        {
+            CameraInput.PanX = (float)InMouseEvent.DeltaX;
+            CameraInput.PanY = (float)InMouseEvent.DeltaY;
+        }
+    }
+    return true;
 }
 
 bool FEditorViewport::OnMouseWheel(const FMouseWheelEvent &InWheelEvent)
 {
-    (void)InWheelEvent;
-
-    // TODO:
-    // CameraInput.Zoom 갱신
-    return false;
+    CameraInput.Zoom = InWheelEvent.WheelDelta;
+    return true;
 }
 
 void FEditorViewport::Tick(float InDeltaTime)
@@ -119,7 +136,7 @@ bool FEditorViewport::HandleImGuiKeyDown(const FKeyEvent &InKeyEvent)
     return false;
 }
 
-bool FEditorViewport::HandleImGuiMouseButtonDown(const FPointerEvent &InMouseEvent)
+bool FEditorViewport::HandleImGuiMouseDown(const FPointerEvent &InMouseEvent)
 {
     (void)InMouseEvent;
     return false;

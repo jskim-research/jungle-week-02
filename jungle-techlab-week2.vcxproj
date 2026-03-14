@@ -128,7 +128,6 @@
     <ClInclude Include="Engine\Extras\Cube.h" />
     <ClInclude Include="Engine\Extras\Sphere.h" />
     <ClInclude Include="Engine\Source\Editor\EditorViewport.h" />
-    <ClInclude Include="Engine\Source\Editor\GenericApplicationMessageHandler.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraConfig.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraController.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraInput.h" />
@@ -199,7 +198,6 @@
     <ClCompile Include="Engine\Source\Editor\EditorViewport.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\Camera\EditorCameraController.cpp" />
     <ClCompile Include="Engine\Source\Editor\EditorViewportClient.cpp" />
-    <ClCompile Include="Engine\Source\Editor\Private\Camera\EditorViewportClient.cpp" />
     <ClCompile Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsApplication.cpp" />
     <ClCompile Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsWindow.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\Class.cpp" />
