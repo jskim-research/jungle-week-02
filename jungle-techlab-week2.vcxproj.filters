@@ -14,7 +14,20 @@
     <ClCompile Include="Engine\Source\ThirdParty\imgui\imgui_impl_win32.cpp" />
     <ClCompile Include="Engine\Source\ThirdParty\imgui\imgui_tables.cpp" />
     <ClCompile Include="Engine\Source\ThirdParty\imgui\imgui_widgets.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\Object.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\Matrix.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\Vector.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\Vector4.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Json\Private\SceneJson.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\SlateCore\Private\UIManager.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Slate\Private\UIMaster.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Slate\Private\UIPanel.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UICombo.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UISeparator.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UIText.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsApplication.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\ObjectArray.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\Class.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsWindow.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Extras\Sphere.h" />
@@ -58,5 +71,33 @@
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\StaticMeshResources.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\StaticMeshSceneProxy.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Private\ScenePrivate.h" />
+    <ClInclude Include="Engine\Source\Runtime\Json\Public\SceneJson.h" />
+    <ClInclude Include="Engine\Source\Runtime\Json\Public\SceneRawData.h" />
+    <ClInclude Include="Engine\Source\Runtime\SlateCore\Public\UIManager.h" />
+    <ClInclude Include="Engine\Source\Runtime\Slate\Public\UIMaster.h" />
+    <ClInclude Include="Engine\Source\Runtime\Slate\Public\UIPanel.h" />
+    <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\UICombo.h" />
+    <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\UISeparator.h" />
+    <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\UIText.h" />
+    <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsApplicationImpl.h" />
+    <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\GenericPlatform\GenericApplication.h" />
+    <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\GenericPlatform\GenericApplicationMessageHandler.h" />
+    <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\Input\InputCoreTypes.h" />
+    <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\Input\InputEvents.h" />
+    <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\Windows\WindowsApplication.h" />
+    <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\Windows\WindowsWindow.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\ObjectArray.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\ActorComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\CubeComp.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\MeshComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\PrimitiveComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\SceneComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\SphereComp.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\StaticMeshComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\StaticMesh.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\GameFramework\Actor.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Engine\Source\Runtime\Core\Private\Misc\dummy" />
   </ItemGroup>
 </Project>

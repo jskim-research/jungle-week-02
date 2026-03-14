@@ -132,9 +132,17 @@
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraTransformState.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportClient.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\ViewportViewState.h" />
+    <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsApplicationImpl.h" />
+    <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\GenericPlatform\GenericApplication.h" />
+    <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\GenericPlatform\GenericApplicationMessageHandler.h" />
+    <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\Input\InputCoreTypes.h" />
+    <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\Input\InputEvents.h" />
+    <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\Windows\WindowsApplication.h" />
+    <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\Windows\WindowsWindow.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\Class.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\EngineStatics.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\Object.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\ObjectArray.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\ObjectFactory.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\SceneComponent.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\CoreGlobals.h" />
@@ -151,6 +159,15 @@
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Math\Vector4.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Templates\Tuple.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\ActorComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\CubeComp.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\MeshComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\PrimitiveComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\SceneComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\SphereComp.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\StaticMeshComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\StaticMesh.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\GameFramework\Actor.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\PrimitiveSceneProxy.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\StaticMeshResources.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\StaticMeshSceneProxy.h" />
@@ -178,7 +195,10 @@
   <ItemGroup>
     <ClCompile Include="Engine\Source\Editor\Private\Camera\EditorCameraController.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\Camera\EditorViewportClient.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\Object.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsApplication.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsWindow.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\Class.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\ObjectArray.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\Matrix.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\Vector.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\Vector4.cpp" />
@@ -200,6 +220,9 @@
     <ClCompile Include="Engine\Source\ThirdParty\imgui\imgui_impl_win32.cpp" />
     <ClCompile Include="Engine\Source\ThirdParty\imgui\imgui_tables.cpp" />
     <ClCompile Include="Engine\Source\ThirdParty\imgui\imgui_widgets.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Engine\Source\Runtime\Core\Private\Misc\dummy" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
