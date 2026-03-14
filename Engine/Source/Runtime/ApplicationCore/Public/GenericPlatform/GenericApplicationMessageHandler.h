@@ -1,7 +1,9 @@
 #pragma once
 
+#include "HAL/Platform.h"
 #include "Input/InputEvents.h"
 #include <cstdint>
+
 
 class FGenericApplicationMessageHandler
 {
@@ -17,7 +19,7 @@ class FGenericApplicationMessageHandler
     virtual bool OnMouseMove(const FPointerEvent &InMouseEvent) { return false; }
     virtual bool OnMouseWheel(const FMouseWheelEvent &InWheelEvent) { return false; }
 
-    virtual bool OnWindowResized(int32_t InWidth, int32_t InHeight) { return false; }
+    virtual bool OnWindowResized(int32 InWidth, int32 InHeight) { return false; }
     virtual bool OnWindowClose() { return false; }
     virtual bool OnWindowActivated() { return false; }
     virtual bool OnWindowDeactivated() { return false; }

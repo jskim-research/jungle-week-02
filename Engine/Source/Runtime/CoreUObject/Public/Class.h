@@ -1,10 +1,20 @@
 #pragma once
 
+#include <cstdint>
+
+class UObject;
+
 class UClass
 {
   public:
-    UClass *SuperClass;
+    UClass(const char *InName, const UClass *InSuperClass);
 
-public:
-    UClass* GetSuperClass() const;
+    const char   *GetName() const;
+    const UClass *GetSuperClass() const;
+
+    bool     IsChildOf(const UClass *Other) const;
+
+  private:
+    const char   *Name;
+    const UClass *SuperClass;
 };
