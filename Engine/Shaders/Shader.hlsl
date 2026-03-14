@@ -1,7 +1,9 @@
 cbuffer constants : register(b0)
 {
-    float3 Offset;
-    float Radius;
+    matrix World;
+    matrix View;
+    matrix Projection;
+    float4 Color;
 }
 
 // ShaderW0.hlsl
@@ -20,10 +22,10 @@ struct PS_INPUT
 PS_INPUT mainVS(VS_INPUT input)
 {
     PS_INPUT output;
-    input.position.xyz *= Radius;
-    output.position = float4(Offset, 0) + input.position;
-    output.color = input.color;
-    
+    float Worldpos = mul(input.position, World);
+    float Viewpos = mul(Worldpos, View);
+    output.position = mul(Viewpos, Projection);
+    output.color = input.color * Color;
     return output;
 }
 
