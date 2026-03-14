@@ -221,9 +221,6 @@
     <ClCompile Include="Engine\Source\ThirdParty\imgui\imgui_tables.cpp" />
     <ClCompile Include="Engine\Source\ThirdParty\imgui\imgui_widgets.cpp" />
   </ItemGroup>
-  <ItemGroup>
-    <None Include="Engine\Source\Runtime\Core\Private\Misc\dummy" />
-  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

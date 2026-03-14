@@ -97,7 +97,4 @@
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\StaticMesh.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\GameFramework\Actor.h" />
   </ItemGroup>
-  <ItemGroup>
-    <None Include="Engine\Source\Runtime\Core\Private\Misc\dummy" />
-  </ItemGroup>
 </Project>
