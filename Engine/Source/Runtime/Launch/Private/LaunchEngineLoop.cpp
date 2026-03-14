@@ -12,6 +12,8 @@
 #include "Runtime/Slate/Public/Widgets/UIButton.h"
 #include "Runtime/Slate/Public/Widgets/UIEditableText.h"
 #include "Runtime/Slate/Public/Widgets/UICheckbox.h"
+#include "Runtime/Slate/Public/UIHorizontalPanel.h"
+
 
 
 FEngineLoop::FEngineLoop()
@@ -32,6 +34,7 @@ int32 FEngineLoop::Init()
         Control Panel
     */
     ControlPanel = new SUIPanel("Jungle Control Panel");
+    SpawnHorizontalPanel = new SUIHorizontalPanel("SpawnHorizontalPanel");
     HelloText = new SUIText("");
     FPSText = new SUIText("FPS");
     Separator = new SUISeparator("");
@@ -45,12 +48,24 @@ int32 FEngineLoop::Init()
     LoadSceneButton = new SUIButton("");
     OrthogonalCheckbox = new SUICheckbox("Orthogonal");
 
-    CameraLocXEditText = new SUIEditableText("Camera Location X");
-    CameraLocYEditText = new SUIEditableText("Camera Location Y");
-    CameraLocZEditText = new SUIEditableText("Camera Location Z");
-    CameraRotXEditText = new SUIEditableText("Camera Rotation X");
-    CameraRotYEditText = new SUIEditableText("Camera Rotation Y");
-    CameraRotZEditText = new SUIEditableText("Camera Rotation Z");
+    FOVEditText = new SUIEditableText("FOV");
+    CameraLocHorizontalPanel = new SUIHorizontalPanel("CameraLocHorizontalPanel");
+    CameraRotHorizontalPanel = new SUIHorizontalPanel("CameraRotHorizontalPanel");
+    CameraLocXEditText = new SUIEditableText("##CameraLocXEditText");
+    CameraLocYEditText = new SUIEditableText("##CameraLocYEditText");
+    CameraLocZEditText = new SUIEditableText("Camera Location");
+    CameraRotXEditText = new SUIEditableText("##CameraRotXEditText");
+    CameraRotYEditText = new SUIEditableText("##CameraRotYEditText");
+    CameraRotZEditText = new SUIEditableText("Camera Rotation");
+
+    SceneNameEditText->SetSize(300);
+
+    CameraLocHorizontalPanel->AddChild(CameraLocXEditText);
+    CameraLocHorizontalPanel->AddChild(CameraLocYEditText);
+    CameraLocHorizontalPanel->AddChild(CameraLocZEditText);
+    CameraRotHorizontalPanel->AddChild(CameraRotXEditText);
+    CameraRotHorizontalPanel->AddChild(CameraRotYEditText);
+    CameraRotHorizontalPanel->AddChild(CameraRotZEditText);    
 
     NewSceneButton->SetText("New scene");
     SaveSceneButton->SetText("Save scene");
@@ -64,12 +79,14 @@ int32 FEngineLoop::Init()
     
     HelloText->SetText("Hello jungle World!");
 
+    SpawnHorizontalPanel->AddChild(SpawnButton);
+    SpawnHorizontalPanel->AddChild(SpawnNumEditText);
+
     ControlPanel->AddChild(HelloText);
     ControlPanel->AddChild(FPSText);
     ControlPanel->AddChild(Separator);
     ControlPanel->AddChild(PrimitiveCombo);
-    ControlPanel->AddChild(SpawnButton);
-    ControlPanel->AddChild(SpawnNumEditText);
+    ControlPanel->AddChild(SpawnHorizontalPanel);
     ControlPanel->AddChild(Separator);
     ControlPanel->AddChild(SceneNameEditText);
     ControlPanel->AddChild(NewSceneButton);
@@ -78,14 +95,11 @@ int32 FEngineLoop::Init()
     ControlPanel->AddChild(Separator);
     ControlPanel->AddChild(OrthogonalCheckbox);
 
-    ControlPanel->AddChild(CameraLocXEditText);
-    ControlPanel->AddChild(CameraLocYEditText);
-    ControlPanel->AddChild(CameraLocZEditText);
-    ControlPanel->AddChild(CameraRotXEditText);
-    ControlPanel->AddChild(CameraRotYEditText);
-    ControlPanel->AddChild(CameraRotZEditText);
-    
-    ControlPanel->SetSize(600, 600);
+    ControlPanel->AddChild(FOVEditText);
+    ControlPanel->AddChild(CameraLocHorizontalPanel);
+    ControlPanel->AddChild(CameraRotHorizontalPanel);
+
+    ControlPanel->SetSize(600, 400);
     SUIManager::Get().RegisterPanel(ControlPanel);
 
     /*
@@ -93,27 +107,35 @@ int32 FEngineLoop::Init()
     */
     PropertyPanel = new SUIPanel("Jungle Property Window");
 
-    TranslationXEditText = new SUIEditableText("Translation X");
-    TranslationYEditText = new SUIEditableText("Translation Y");
-    TranslationZEditText = new SUIEditableText("Translation Z");
-    RotationXEditText = new SUIEditableText("Rotation X");
-    RotationYEditText = new SUIEditableText("Rotation Y");
-    RotationZEditText = new SUIEditableText("Rotation Z");
-    ScaleXEditText = new SUIEditableText("Scale X");
-    ScaleYEditText = new SUIEditableText("Scale Y");
-    ScaleZEditText = new SUIEditableText("Scale Z");
+    TranslationXEditText = new SUIEditableText("##Translation X");
+    TranslationYEditText = new SUIEditableText("##Translation Y");
+    TranslationZEditText = new SUIEditableText("Translation");
+    RotationXEditText = new SUIEditableText("##Rotation X");
+    RotationYEditText = new SUIEditableText("##Rotation Y");
+    RotationZEditText = new SUIEditableText("Rotation");
+    ScaleXEditText = new SUIEditableText("##Scale X");
+    ScaleYEditText = new SUIEditableText("##Scale Y");
+    ScaleZEditText = new SUIEditableText("Scale");
 
-    PropertyPanel->AddChild(TranslationXEditText);
-    PropertyPanel->AddChild(TranslationYEditText);
-    PropertyPanel->AddChild(TranslationZEditText);
-    PropertyPanel->AddChild(RotationXEditText);
-    PropertyPanel->AddChild(RotationYEditText);
-    PropertyPanel->AddChild(RotationZEditText);
-    PropertyPanel->AddChild(ScaleXEditText);
-    PropertyPanel->AddChild(ScaleYEditText);
-    PropertyPanel->AddChild(ScaleZEditText);
+    TranslationHorizontalPanel = new SUIHorizontalPanel("TranslationHorizontalPanel");
+    RotationHorizontalPanel = new SUIHorizontalPanel("RotationHorizontalPanel");
+    ScaleHorizontalPanel = new SUIHorizontalPanel("ScaleHorizontalPanel");
 
-    PropertyPanel->SetSize(500, 300);
+    TranslationHorizontalPanel->AddChild(TranslationXEditText);
+    TranslationHorizontalPanel->AddChild(TranslationYEditText);
+    TranslationHorizontalPanel->AddChild(TranslationZEditText);
+    RotationHorizontalPanel->AddChild(RotationXEditText);
+    RotationHorizontalPanel->AddChild(RotationYEditText);
+    RotationHorizontalPanel->AddChild(RotationZEditText);
+    ScaleHorizontalPanel->AddChild(ScaleXEditText);
+    ScaleHorizontalPanel->AddChild(ScaleYEditText);
+    ScaleHorizontalPanel->AddChild(ScaleZEditText);
+
+    PropertyPanel->AddChild(TranslationHorizontalPanel);
+    PropertyPanel->AddChild(RotationHorizontalPanel);
+    PropertyPanel->AddChild(ScaleHorizontalPanel);
+
+    PropertyPanel->SetSize(300, 200);
     SUIManager::Get().RegisterPanel(PropertyPanel);
 
     /*
@@ -122,23 +144,30 @@ int32 FEngineLoop::Init()
     ConsolePanel = new SUIPanel("Console");
     ConsoleDescText = new SUIText("ConsoleDescText");
     ConsoleDescHelpText = new SUIText("ConsoleDescHelpText");
-    AddDebugTestButton = new SUIButton("AddDebugTestButton");
+    AddDebugTextButton = new SUIButton("AddDebugTestButton");
     AddDebugErrorButton = new SUIButton("AddDebugErrorButton");
     ClearButton = new SUIButton("ClearButton");
     CopyButton = new SUIButton("CopyButton");
     OptionsButton = new SUIButton("OptionsButton");
     OptionsText = new SUIEditableText("OptionsText");
     ConsoleBelowText = new SUIText("ConsoleBelowText");
+    ConsolePanel_AboveButtons = new SUIHorizontalPanel("ConsolePanel_AboveButtons");
+
+    ConsoleDescText->SetText("This is our Console");
+
+    ConsolePanel_AboveButtons->AddChild(AddDebugTextButton);
+    ConsolePanel_AboveButtons->AddChild(AddDebugErrorButton);
+    ConsolePanel_AboveButtons->AddChild(ClearButton);
+    ConsolePanel_AboveButtons->AddChild(CopyButton);
 
     ConsolePanel->AddChild(ConsoleDescText);
     ConsolePanel->AddChild(ConsoleDescHelpText);
-    ConsolePanel->AddChild(AddDebugTestButton);
-    ConsolePanel->AddChild(AddDebugErrorButton);
-    ConsolePanel->AddChild(ClearButton);
-    ConsolePanel->AddChild(CopyButton);
+    ConsolePanel->AddChild(ConsolePanel_AboveButtons);
+    ConsolePanel->AddChild(Separator);
     ConsolePanel->AddChild(OptionsButton);
     ConsolePanel->AddChild(OptionsText);
     ConsolePanel->AddChild(ConsoleBelowText);
+    ConsolePanel->AddChild(Separator);
 
     ConsolePanel->SetSize(1000, 300);
     SUIManager::Get().RegisterPanel(ConsolePanel);

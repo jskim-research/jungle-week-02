@@ -32,6 +32,8 @@ void SUIEditableText::Render()
     // ImGui ID 충돌 방지
     std::string inputID = Name + "##InputText";
 
+    ImGui::SetNextItemWidth(Size);
+
     if (ImGui::InputText(inputID.c_str(), Buffer, sizeof(Buffer),
                          ImGuiInputTextFlags_EnterReturnsTrue))
     {

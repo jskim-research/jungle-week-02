@@ -13,8 +13,10 @@ class SUIEditableText : public SUIMaster
     const FString &GetText() const { return Text; }
 
     void Render() override;
+    void SetSize(float InSize) { Size = InSize; }
 
   private:
     FString Text;
     char    Buffer[1024]; // ImGui 입력용 버퍼
+    float   Size = 50.f;
 };

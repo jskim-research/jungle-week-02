@@ -188,6 +188,7 @@
     <ClCompile Include="Engine\Source\Runtime\Launch\Private\Windows\Launch.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Renderer\Private\RendererModule.cpp" />
     <ClCompile Include="Engine\Source\Runtime\SlateCore\Private\UIManager.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Slate\Private\UIHorizontalPanel.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\UIMaster.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\UIPanel.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UICheckbox.cpp" />
@@ -196,6 +197,7 @@
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UICombo.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UISeparator.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UIText.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Slate\Public\UIHorizontalPanel.h" />
     <ClCompile Include="Engine\Source\ThirdParty\imgui\imgui.cpp" />
     <ClCompile Include="Engine\Source\ThirdParty\imgui\imgui_demo.cpp" />
     <ClCompile Include="Engine\Source\ThirdParty\imgui\imgui_draw.cpp" />

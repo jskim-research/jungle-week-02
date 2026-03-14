@@ -13,6 +13,7 @@ class SUICombo;
 class SUIButton;
 class SUIEditableText;
 class SUICheckbox;
+class SUIHorizontalPanel;
 
 class FEngineLoop
 {
@@ -58,6 +59,7 @@ private:
 
 	// 테스트용 UI (상태 관리가 필요. 나중에 객체로 수정)
     SUIPanel     *ControlPanel;
+
     SUIText      *HelloText;
     SUIText      *FPSText;
     SUISeparator *Separator;
@@ -75,7 +77,10 @@ private:
     SUIEditableText *CameraLocZEditText;
     SUIEditableText *CameraRotXEditText;
     SUIEditableText *CameraRotYEditText;
-    SUIEditableText *CameraRotZEditText;
+    SUIEditableText    *CameraRotZEditText;
+    SUIHorizontalPanel *SpawnHorizontalPanel;
+    SUIHorizontalPanel *CameraLocHorizontalPanel;
+    SUIHorizontalPanel *CameraRotHorizontalPanel;
 	
 	SUIPanel *PropertyPanel;
     SUIEditableText *TranslationXEditText;
@@ -86,12 +91,15 @@ private:
     SUIEditableText *RotationZEditText;
     SUIEditableText *ScaleXEditText;
     SUIEditableText *ScaleYEditText;
-    SUIEditableText *ScaleZEditText;
+    SUIEditableText    *ScaleZEditText;
+    SUIHorizontalPanel *TranslationHorizontalPanel;
+    SUIHorizontalPanel *RotationHorizontalPanel;
+    SUIHorizontalPanel *ScaleHorizontalPanel;
 
 	SUIPanel *ConsolePanel;
     SUIText  *ConsoleDescText;
     SUIText  *ConsoleDescHelpText;
-    SUIButton    *AddDebugTestButton;
+    SUIButton    *AddDebugTextButton;
     SUIButton    *AddDebugErrorButton;
     SUIButton    *ClearButton;
     SUIButton    *CopyButton;
@@ -99,6 +107,7 @@ private:
     SUIEditableText *OptionsText;
     SUIText         *ConsoleBelowText;
 
+    SUIHorizontalPanel *ConsolePanel_AboveButtons;
 
 	std::function<void()> OnClicked;
 };
