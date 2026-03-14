@@ -19,11 +19,6 @@ void FEditorCameraController::Update(FEditorViewportCameraState &InOutCameraStat
         UpdatePan(InOutCameraState, InOutViewState, InInput, InDeltaTime);
     }
 
-    if (InInput.ControlMode == EEditorCameraControlMode::Orbit)
-    {
-        UpdateOrbit(InOutCameraState, InOutViewState, InInput, InDeltaTime);
-    }
-
     UpdateZoom(InOutCameraState, InOutViewState, InInput, InDeltaTime);
 }
 
