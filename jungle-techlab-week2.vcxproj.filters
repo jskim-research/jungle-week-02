@@ -1,18 +1,12 @@
-﻿﻿<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <ClCompile Include="Engine\Source\Editor\Private\Camera\EditorCameraController.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\Camera\EditorViewportClient.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\FMatrix.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\FVector.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\FVector4.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Misc\CoreGlobals.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Launch\Private\LaunchEngineLoop.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Launch\Private\Windows\Launch.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Renderer\Private\RendererModule.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\SlateCore\Private\SUIManager.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Slate\Private\SUIMaster.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Slate\Private\SUIPanel.cpp" />
     <ClCompile Include="Engine\Source\ThirdParty\imgui\imgui.cpp" />
     <ClCompile Include="Engine\Source\ThirdParty\imgui\imgui_demo.cpp" />
     <ClCompile Include="Engine\Source\ThirdParty\imgui\imgui_draw.cpp" />
@@ -20,18 +14,17 @@
     <ClCompile Include="Engine\Source\ThirdParty\imgui\imgui_impl_win32.cpp" />
     <ClCompile Include="Engine\Source\ThirdParty\imgui\imgui_tables.cpp" />
     <ClCompile Include="Engine\Source\ThirdParty\imgui\imgui_widgets.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\SUIText.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\SUISeparator.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\SUICombo.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\UObject.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\Object.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Engine\Extras\Sphere.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraConfig.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraController.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraInput.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraTransformState.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportClient.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\ViewportViewState.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\SceneComponent.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\CoreGlobals.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Array.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\List.h" />
@@ -43,10 +36,6 @@
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Templates\Tuple.h" />
     <ClInclude Include="Engine\Source\Runtime\Launch\Public\LaunchEngineLoop.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\RendererModule.h" />
-    <ClInclude Include="Engine\Source\Runtime\SlateCore\Public\SUIManager.h" />
-    <ClInclude Include="Engine\Source\Runtime\Slate\Public\SUIMaster.h" />
-    <ClInclude Include="Engine\Source\Runtime\Slate\Public\SUIPanel.h" />
-    <ClInclude Include="Engine\Source\ThirdParty\imgui\imstb_truetype.h" />
     <ClInclude Include="Engine\Source\ThirdParty\imgui\imconfig.h" />
     <ClInclude Include="Engine\Source\ThirdParty\imgui\imgui.h" />
     <ClInclude Include="Engine\Source\ThirdParty\imgui\imgui_impl_dx11.h" />
@@ -54,31 +43,20 @@
     <ClInclude Include="Engine\Source\ThirdParty\imgui\imgui_internal.h" />
     <ClInclude Include="Engine\Source\ThirdParty\imgui\imstb_rectpack.h" />
     <ClInclude Include="Engine\Source\ThirdParty\imgui\imstb_textedit.h" />
+    <ClInclude Include="Engine\Source\ThirdParty\imgui\imstb_truetype.h" />
     <ClInclude Include="Engine\Source\ThirdParty\nlohmann\json.hpp" />
-    <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\SUIText.h" />
-    <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\SUISeparator.h" />
-    <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\SUICombo.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Engine\Source\Runtime\SlateCore\Private\dummy" />
-    <None Include="Engine\Source\Runtime\Slate\Public\dummy" />
-    <None Include="Engine\Source\Runtime\Slate\Private\dummy" />
-    <None Include="Engine\Source\Runtime\SlateCore\Public\dummy" />
-    <None Include="Engine\Source\Runtime\Slate\Private\Widgets\dummy" />
-    <None Include="Engine\Source\Runtime\Slate\Public\Widgets\dummy" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\UActorComponent.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\UCubeComp.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\UMeshComponent.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\UPrimitiveComponent.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\USceneComponent.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\USphereComp.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\UStaticMeshComponent.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\UStaticMesh.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\GameFramework\AActor.h" />
-    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\FObjectFactory.h" />
-    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\SceneComponent.h" />
-    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\UClass.h" />
-    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\UEngineStatics.h" />
-    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\UObject.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\UnrealString.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Math\Matrix.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Math\Vector.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Math\Vector4.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\ObjectFactory.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\Class.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\EngineStatics.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\Object.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\PrimitiveSceneProxy.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\StaticMeshResources.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\StaticMeshSceneProxy.h" />
+    <ClInclude Include="Engine\Source\Runtime\Renderer\Private\ScenePrivate.h" />
   </ItemGroup>
 </Project>
