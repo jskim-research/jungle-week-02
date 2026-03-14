@@ -1,5 +1,5 @@
 #pragma once
-#include "PrimitiveComponent.h"
+#include "UPrimitiveComponent.h"
 
 class UMeshComponent : public UPrimitiveComponent
 {

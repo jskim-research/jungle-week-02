@@ -1,5 +1,5 @@
 #pragma once
-#include "Components/PrimitiveComponent.h"
+#include "UPrimitiveComponent.h"
 
 class USphereComp : public UPrimitiveComponent
 {

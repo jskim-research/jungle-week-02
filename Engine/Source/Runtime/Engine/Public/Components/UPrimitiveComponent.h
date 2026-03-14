@@ -1,5 +1,5 @@
 #pragma once
-#include "SceneComponent.h"
+#include "USceneComponent.h"
 
 class UPrimitiveComponent : public USceneComponent
 {
