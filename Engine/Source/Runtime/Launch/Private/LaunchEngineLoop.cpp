@@ -1,8 +1,6 @@
 #include "LaunchEngineLoop.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
-#include "Engine/Source/Runtime/Engine/Public/PrimitiveSceneProxy.h"
-#include "Engine/Source/Runtime/Engine/Public/StaticMeshSceneProxy.h"
 #include "Runtime/SlateCore/Public/UIManager.h"
 #include "Runtime/Slate/Public/UIPanel.h"
 #include "Runtime/Slate/Public/Widgets/UIText.h"
@@ -12,12 +10,12 @@
 #include "Runtime/Slate/Public/Widgets/UIEditableText.h"
 #include "Runtime/Slate/Public/Widgets/UICheckbox.h"
 #include "Runtime/Slate/Public/UIHorizontalPanel.h"
-
-
 #include "HAL/Platform.h"
 #include "PrimitiveSceneProxy.h"
 #include "Scene.h"
 #include "StaticMeshSceneProxy.h"
+#include "Runtime/ApplicationCore/Public/Windows/WindowsApplication.h"
+#include "Engine/Source/Runtime/Core/CoreGlobals.h"
 
 FEngineLoop::FEngineLoop() {}
 
@@ -25,9 +23,19 @@ int32 FEngineLoop::PreInit(const TCHAR *CmdLine) { return 0; }
 
 int32 FEngineLoop::Init()
 { 
+    bool bResult;
+
+    Application = FWindowsApplication::Create();
+    bResult = Application->CreateApplicationWindow(L"Test", 1024, 1024);
+    if (!bResult)
+        return 1;
+
+    Application->ShowWindow();
+
+    Renderer = new FRendererModule;
+    Renderer->StartupModule((HWND)Application->GetNativeWindowHandle());
+
     Scene = new FScene();
-    
-    Renderer.StartupModule(hInstance);
 
     /*
         Control Panel
@@ -170,16 +178,17 @@ int32 FEngineLoop::Init()
 
     ConsolePanel->SetSize(1000, 300);
     SUIManager::Get().RegisterPanel(ConsolePanel);
-    // TODO
+
     return 0;
 }
 
 void FEngineLoop::Exit()
 {
-    // TODO
+    Application->DestroyApplicationWindow();
 }
 
 void FEngineLoop::Tick()
 {
-    // TODO
+    Application->PumpMessages();
+    Renderer->BeginRendering(Scene);
 }

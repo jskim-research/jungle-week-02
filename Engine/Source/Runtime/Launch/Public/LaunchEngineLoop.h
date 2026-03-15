@@ -48,15 +48,8 @@ class FEngineLoop
     /** Advances the main loop. */
     virtual void Tick();
 
-
-	void   SethInstance(HINSTANCE hInInstance)
-	{ 
-		hInstance = hInInstance;
-	}
-
 private:
-	 FRendererModule Renderer;
-     HINSTANCE       hInstance;
+	 FRendererModule* Renderer;
 	 // 테스트용 (실제론 UWorld 밑으로 가야함)
          FScene         *Scene;
 

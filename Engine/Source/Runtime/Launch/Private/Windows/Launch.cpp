@@ -48,6 +48,8 @@ int32 Main(const TCHAR* CmdLine)
         }
     }
 
+    GEngineLoop.Exit();
+
     return 0;
 }
 
@@ -60,7 +62,7 @@ int32 LaunchWindowsStartup(HINSTANCE hInInstance, HINSTANCE hPrevInstance, char*
 
 int32 WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int32 nShowCmd)
 {
-    // int32 Result = LaunchWindowsStartup(hInstance, hPrevInstance, lpCmdLine, nShowCmd, nullptr);
+    int32 Result = LaunchWindowsStartup(hInstance, hPrevInstance, lpCmdLine, nShowCmd, nullptr);
 
-    return 0;
+    return Result;
 }
