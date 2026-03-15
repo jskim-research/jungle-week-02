@@ -120,7 +120,7 @@
     <ClInclude Include="Engine\Extras\Cube.h" />
     <ClInclude Include="Engine\Source\Editor\Public\EditorViewport.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportCameraState.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\EditorViewportClient.h" />
+    <ClInclude Include="Engine\Source\Editor\Private\EditorViewportClient.h" />
     <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\UICheckbox.h" />
     <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\UIEditableText.h" />
     <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\UIButton.h" />

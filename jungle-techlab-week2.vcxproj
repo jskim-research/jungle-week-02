@@ -132,7 +132,7 @@
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraController.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraInput.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportCameraState.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\EditorViewportClient.h" />
+    <ClInclude Include="Engine\Source\Editor\Private\EditorViewportClient.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraTransformState.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\ViewportViewState.h" />
     <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsApplicationImpl.h" />
