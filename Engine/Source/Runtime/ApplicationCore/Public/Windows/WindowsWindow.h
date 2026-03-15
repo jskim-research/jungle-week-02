@@ -4,7 +4,6 @@
 #include <Windows.h>
 #include <cstdint>
 
-
 class FWindowsWindow
 {
   public:

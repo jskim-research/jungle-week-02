@@ -300,7 +300,7 @@ struct ImGuiDemoWindowData
     // Examples Apps (accessible from the "Examples" menu)
     bool ShowMainMenuBar = false;
     bool ShowAppAssetsBrowser = false;
-    bool ShowAppConsole = false;
+    bool ShowAppConsole = true;
     bool ShowAppCustomRendering = false;
     bool ShowAppDocuments = false;
     bool ShowAppLog = false;

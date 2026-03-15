@@ -15,7 +15,7 @@
 
     ImGuiWindowFlags flags = ImGuiWindowFlags_NoCollapse;
     if (SizeX > 0.f && SizeY > 0.f)
-        ImGui::SetNextWindowSize(ImVec2(SizeX, SizeY), ImGuiCond_FirstUseEver);
+        ImGui::SetNextWindowSize(ImVec2(SizeX, SizeY), ImGuiCond_Always);
 
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(Padding, Padding));
 

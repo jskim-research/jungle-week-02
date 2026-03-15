@@ -1,5 +1,5 @@
 #include "Engine/Source/Runtime/SlateCore/Public/UIManager.h"
-#include "../Slate/Public/UIPanel.h"
+#include "UIPanel.h"
 #include "Engine/Source/ThirdParty/imgui/imgui.h"
 #include "Engine/Source/ThirdParty/imgui/imgui_impl_dx11.h"
 #include "Engine/Source/ThirdParty/imgui/imgui_impl_win32.h"

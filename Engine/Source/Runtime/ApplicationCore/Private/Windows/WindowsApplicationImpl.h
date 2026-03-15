@@ -5,6 +5,7 @@
 #include "Windows/WindowsWindow.h"
 #include <Windows.h>
 #include <Windowsx.h>
+#include "Runtime/Core/CoreGlobals.h"
 
 class FWindowsApplicationImpl
 {
@@ -111,6 +112,7 @@ class FWindowsApplicationImpl
         {
         case WM_CLOSE:
         {
+            GIsRequestingExit = true;
             const bool bHandled =
                 (MessageHandler != nullptr) ? MessageHandler->OnWindowClose() : false;
             if (!bHandled)
@@ -214,6 +216,10 @@ class FWindowsApplicationImpl
             }
             break;
         }
+
+        case WM_QUIT:
+            GIsRequestingExit = true;
+            break;
 
         default:
             break;

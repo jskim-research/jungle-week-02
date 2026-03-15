@@ -1,13 +1,21 @@
 #pragma once
 
 #include "Class.h"
-#include "Containers/Array.h"
 #include "HAL/Platform.h"
 
 class UObject
 {
   public:
-    uint32  UUID;
-    uint32  InternalIndex; // Index of GUObjectArray
-    UClass *ClassPrivate;
+    UObject();
+    static UClass *StaticClass();
+
+    UClass *GetClass() const { return ClassPrivate; }
+    void    SetClass(UClass *InClass) { ClassPrivate = InClass; }
+
+  public:
+    uint32 UUID = 0;
+    uint32 InternalIndex = 0;
+
+  private:
+    UClass *ClassPrivate = nullptr;
 };

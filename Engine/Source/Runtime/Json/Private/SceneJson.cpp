@@ -1,7 +1,9 @@
 #include "SceneJson.h"
+#include "Engine/PrimitiveType.h"
 #include "json.hpp"
 #include <fstream>
 #include <iomanip>
+#include <limits>
 #include <string>
 #include <unordered_set>
 
@@ -31,11 +33,6 @@ namespace
 
         return true;
     }
-
-    bool IsValidActorType(const FString &Type)
-    {
-        return Type == "Sphere" || Type == "Cube" || Type == "Triangle";
-    }
 } // namespace
 
 namespace SceneJson
@@ -50,7 +47,13 @@ namespace SceneJson
 
         for (const ActorRawData &Actor : Scene.Actors)
         {
-            if (!IsValidActorType(Actor.Type))
+            if (!PrimitiveType::IsValid(Actor.Type))
+            {
+                return false;
+            }
+
+            const char *TypeString = PrimitiveType::ToJsonString(Actor.Type);
+            if (TypeString == nullptr)
             {
                 return false;
             }
@@ -59,7 +62,7 @@ namespace SceneJson
             ActorJson["Location"] = FVectorToJson(Actor.Location);
             ActorJson["Rotation"] = FVectorToJson(Actor.Rotation);
             ActorJson["Scale"] = FVectorToJson(Actor.Scale);
-            ActorJson["Type"] = Actor.Type;
+            ActorJson["Type"] = TypeString;
 
             ActorsJson[std::to_string(Actor.UUID)] = ActorJson;
         }
@@ -73,7 +76,7 @@ namespace SceneJson
         }
 
         File << std::setw(2) << Root;
-        return true;
+        return File.good();
     }
 
     bool LoadScene(const FString &FilePath, SceneRawData &OutScene)
@@ -126,8 +129,8 @@ namespace SceneJson
 
             for (auto It = ActorsJson.begin(); It != ActorsJson.end(); ++It)
             {
-                const FString &UUIDString = It.key();
-                const json    &ActorJson = It.value();
+                const std::string UUIDString = It.key();
+                const json       &ActorJson = It.value();
 
                 if (!ActorJson.is_object())
                 {
@@ -152,7 +155,8 @@ namespace SceneJson
                         return false;
                     }
 
-                    if (ParsedValue > static_cast<unsigned long>(UINT32_MAX))
+                    if (ParsedValue >
+                        static_cast<unsigned long>(std::numeric_limits<uint32>::max()))
                     {
                         return false;
                     }
@@ -171,22 +175,36 @@ namespace SceneJson
                 UUIDSet.insert(Actor.UUID);
 
                 if (!JsonToFVector(ActorJson.at("Location"), Actor.Location))
+                {
                     return false;
-                if (!JsonToFVector(ActorJson.at("Rotation"), Actor.Rotation))
-                    return false;
-                if (!JsonToFVector(ActorJson.at("Scale"), Actor.Scale))
-                    return false;
+                }
 
+                if (!JsonToFVector(ActorJson.at("Rotation"), Actor.Rotation))
+                {
+                    return false;
+                }
+
+                if (!JsonToFVector(ActorJson.at("Scale"), Actor.Scale))
+                {
+                    return false;
+                }
+
+                FString TypeString;
                 try
                 {
-                    Actor.Type = ActorJson.at("Type").get<FString>();
+                    TypeString = ActorJson.at("Type").get<std::string>().c_str();
                 }
                 catch (...)
                 {
                     return false;
                 }
 
-                if (!IsValidActorType(Actor.Type))
+                if (!PrimitiveType::FromJsonString(TypeString, Actor.Type))
+                {
+                    return false;
+                }
+
+                if (!PrimitiveType::IsValid(Actor.Type))
                 {
                     return false;
                 }
