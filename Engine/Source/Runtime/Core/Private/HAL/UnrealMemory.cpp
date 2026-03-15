@@ -23,6 +23,15 @@ void operator delete(void *Ptr) noexcept
 	FMemory::Free(Ptr); 
 }
 
-void *operator new[](size_t Size) { return FMemory::Malloc(Size); }
+void *operator new[](size_t Size) 
+{
+    if (GMalloc)
+        FMemory::Malloc(Size);
 
-void operator delete[](void *Ptr) noexcept { FMemory::Free(Ptr); }
+	return std::malloc(Size);
+}
+
+void operator delete[](void *Ptr) noexcept 
+{ 
+	FMemory::Free(Ptr); 
+}
