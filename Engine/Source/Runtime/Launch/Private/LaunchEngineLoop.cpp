@@ -16,6 +16,9 @@
 #include "StaticMeshSceneProxy.h"
 #include "Runtime/ApplicationCore/Public/Windows/WindowsApplication.h"
 #include "Engine/Source/Runtime/Core/CoreGlobals.h"
+#include "Engine/Source/Editor/Public/SOutputLog.h"
+#include "Engine/Source/Runtime/Core/Public/Logging/LogOutputDevice.h"
+#include "Logging/LogMacros.h"
 
 FEngineLoop::FEngineLoop() {}
 
@@ -31,6 +34,7 @@ int32 FEngineLoop::Init()
         return 1;
 
     Application->ShowWindow();
+    //Application->SetMessageHandler(&EditorViewport);
 
     Renderer = new FRendererModule;
     Renderer->StartupModule((HWND)Application->GetNativeWindowHandle());
@@ -146,44 +150,24 @@ int32 FEngineLoop::Init()
     SUIManager::Get().RegisterPanel(PropertyPanel);
 
     /*
-        Console Panel
+        Output Log
     */
-    ConsolePanel = new SUIPanel("Console");
-    ConsoleDescText = new SUIText("ConsoleDescText");
-    ConsoleDescHelpText = new SUIText("ConsoleDescHelpText");
-    AddDebugTextButton = new SUIButton("AddDebugTestButton");
-    AddDebugErrorButton = new SUIButton("AddDebugErrorButton");
-    ClearButton = new SUIButton("ClearButton");
-    CopyButton = new SUIButton("CopyButton");
-    OptionsButton = new SUIButton("OptionsButton");
-    OptionsText = new SUIEditableText("OptionsText");
-    ConsoleBelowText = new SUIText("ConsoleBelowText");
-    ConsolePanel_AboveButtons = new SUIHorizontalPanel("ConsolePanel_AboveButtons");
+    SOutputLog* OutputLog = new SOutputLog("Output Log");
+    OutputLog->SetSize(1000, 300);
+    OutputLog->SetPosition(12, 720);
+    SUIManager::Get().RegisterPanel(OutputLog);
+    GLog = OutputLog;
 
-    ConsoleDescText->SetText("This is our Console");
-
-    ConsolePanel_AboveButtons->AddChild(AddDebugTextButton);
-    ConsolePanel_AboveButtons->AddChild(AddDebugErrorButton);
-    ConsolePanel_AboveButtons->AddChild(ClearButton);
-    ConsolePanel_AboveButtons->AddChild(CopyButton);
-
-    ConsolePanel->AddChild(ConsoleDescText);
-    ConsolePanel->AddChild(ConsoleDescHelpText);
-    ConsolePanel->AddChild(ConsolePanel_AboveButtons);
-    ConsolePanel->AddChild(Separator);
-    ConsolePanel->AddChild(OptionsButton);
-    ConsolePanel->AddChild(OptionsText);
-    ConsolePanel->AddChild(ConsoleBelowText);
-    ConsolePanel->AddChild(Separator);
-
-    ConsolePanel->SetSize(1000, 300);
-    SUIManager::Get().RegisterPanel(ConsolePanel);
+    UE_LOG(LogTemp, Log, "Hello Jungle %d! This is Log Verbosity", 2026);
+    UE_LOG(LogTemp, Warning, "Hello Jungle %d! This is Warning Verbosity", 2026);
+    UE_LOG(LogTemp, Error, "Hello Jungle %d! This is Error Verbosity", 2026);
 
     return 0;
 }
 
 void FEngineLoop::Exit()
 {
+    
     Application->DestroyApplicationWindow();
 }
 

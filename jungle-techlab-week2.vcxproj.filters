@@ -41,6 +41,11 @@
     <ClCompile Include="Engine\Source\Editor\Private\EditorViewportClient.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\EditorViewport.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\Camera\CEditorViewportClient.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Slate\Private\UIHorizontalPanel.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UICheckbox.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UIEditableText.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UIButton.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Slate\Public\UIHorizontalPanel.h" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Extras\Sphere.h" />
@@ -116,5 +121,13 @@
     <ClInclude Include="Engine\Source\Editor\Public\EditorViewport.h" />
     <ClInclude Include="Engine\Source\Editor\Public\EditorViewportClient.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\CEditorViewportClient.h" />
+    <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\UICheckbox.h" />
+    <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\UIEditableText.h" />
+    <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\UIButton.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Logging\LogMacros.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Engine\Source\Runtime\Core\Public\Logging\dummy" />
+    <None Include="Engine\Source\Runtime\Core\Private\Logging\dummy" />
   </ItemGroup>
 </Project>

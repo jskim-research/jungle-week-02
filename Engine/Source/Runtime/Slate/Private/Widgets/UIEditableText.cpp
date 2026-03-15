@@ -1,4 +1,5 @@
 #include "Runtime/Slate/Public/Widgets/UIEditableText.h"
+#include "Runtime/Core/Public/HAL/Platform.h"
 #include "ThirdParty/imgui/imgui.h"
 #include <cstdarg>
 #include <cstdio>
@@ -30,7 +31,7 @@ void SUIEditableText::Render()
         return;
 
     // ImGui ID 충돌 방지
-    std::string inputID = Name + "##InputText";
+    FString inputID = Name + "##InputText";
 
     ImGui::SetNextItemWidth(Size);
 

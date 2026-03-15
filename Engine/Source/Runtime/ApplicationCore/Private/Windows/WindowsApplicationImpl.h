@@ -7,6 +7,8 @@
 #include <Windowsx.h>
 #include "Runtime/Core/CoreGlobals.h"
 
+extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
+
 class FWindowsApplicationImpl
 {
   public:
@@ -240,6 +242,11 @@ class FWindowsApplicationImpl
      */
     static LRESULT CALLBACK AppWndProc(HWND HWnd, UINT Message, WPARAM WParam, LPARAM LParam)
     {
+        if (ImGui_ImplWin32_WndProcHandler(HWnd, Message, WParam, LParam))
+        {
+            return true;
+        }
+
         if (GApplication != nullptr)
         {
             return GApplication->ProcessMessage(HWnd, Message, WParam, LParam);
