@@ -1,7 +1,8 @@
 ﻿#pragma once
 #include "Engine/Source/Runtime/Renderer/Public/RendererModule.h"
+#include "Engine/Extras/Cube.h"
 #include "Engine/Extras/Sphere.h"
-#include "Engine/Source/Editor/Public/Camera/CEditorViewportClient.h"
+#include "Engine/Source/Editor/public/EditorViewport.h"
 #include "Engine/Source/Runtime/Core/CoreGlobals.h"
 #include "Engine/Source/Runtime/Engine/Public/StaticMeshSceneProxy.h"
 #include "Engine/Source/ThirdParty/imgui/imgui_impl_win32.h"
@@ -9,6 +10,8 @@
 #include "UIManager.h"
 #include "imgui.h"
 #include <Windows.h>
+//Test
+#include "Runtime/Engine/Public/EngineGlobals.h"
 
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam,
@@ -38,7 +41,7 @@ void FRendererModule::StartupModule(HWND hWnd)
     CreateShader();
     CreateConstantBuffer();
     SUIManager::Get().Initialize(hWnd, Device, DeviceContext);
-    TestVertexBuffer = CreateVertexBuffer(sphere_vertices, sizeof(sphere_vertices));
+    TestVertexBuffer = CreateVertexBuffer(cube_vertices, sizeof(cube_vertices));
     QueryPerformanceFrequency(&Frequency);
 }
 
@@ -64,76 +67,6 @@ void FRendererModule::BeginRendering(FScene *Scene)
     }
     LARGE_INTEGER CurrentTime;
     QueryPerformanceCounter(&CurrentTime);
-    //
-
-    double ElapsedTime = static_cast<double>(CurrentTime.QuadPart - PrevTime.QuadPart) /
-                         static_cast<double>(Frequency.QuadPart);
-
-    // 테스트
-    PrevTime = CurrentTime;
-    static CEditorViewportClient ViewportClient;
-    auto                        &CamInput = ViewportClient.GetMutableInput();
-    CamInput.MoveForward = 0.0f;
-    CamInput.MoveRight = 0.0f;
-    CamInput.MoveUpWorld = 0.0f;
-
-    if (GetAsyncKeyState('W') & 0x8000)
-        CamInput.MoveForward = 1.0f;
-    if (GetAsyncKeyState('S') & 0x8000)
-        CamInput.MoveForward = -1.0f;
-    if (GetAsyncKeyState('A') & 0x8000)
-        CamInput.MoveRight = -1.0f;
-    if (GetAsyncKeyState('D') & 0x8000)
-        CamInput.MoveRight = 1.0f;
-    if (GetAsyncKeyState('Q') & 0x8000)
-        CamInput.MoveUpWorld = -1.0f;
-    if (GetAsyncKeyState('E') & 0x8000)
-        CamInput.MoveUpWorld = 1.0f;
-    static POINT PrevMousePos;
-    static bool  bPrevMouseInit = false;
-    POINT        CurMousePos;
-    if (!GetCursorPos(&CurMousePos))
-    {
-        CurMousePos.x = CurMousePos.y = 0;
-    }
-    if (!bPrevMouseInit)
-    {
-        PrevMousePos = CurMousePos;
-        bPrevMouseInit = true;
-    }
-
-    if (GetAsyncKeyState(VK_MBUTTON) & 0x8000)
-    {
-        CamInput.bPan = true;
-        const float MousePanSensitivity = 0.1f;
-        CamInput.PanX = static_cast<float>(CurMousePos.x - PrevMousePos.x) * MousePanSensitivity;
-        CamInput.PanY = static_cast<float>(CurMousePos.y - PrevMousePos.y) * MousePanSensitivity;
-    }
-    else
-    {
-        CamInput.bPan = false;
-        CamInput.PanX = 0.0f;
-        CamInput.PanY = 0.0f;
-    }
-    if (GetAsyncKeyState(VK_RBUTTON) & 0x8000)
-    {
-        CamInput.bMouseLook = true;
-        const float MouseLookSensitivity = 0.25f;
-        CamInput.YawDelta =
-            static_cast<float>(CurMousePos.x - PrevMousePos.x) * MouseLookSensitivity;
-        CamInput.PitchDelta =
-            static_cast<float>(CurMousePos.y - PrevMousePos.y) * MouseLookSensitivity;
-    }
-    else
-    {
-        CamInput.bMouseLook = false;
-        CamInput.YawDelta = 0.0f;
-        CamInput.PitchDelta = 0.0f;
-    }
-    PrevMousePos = CurMousePos;
-
-    ViewportClient.Tick(static_cast<float>(ElapsedTime));
-    //
 
     while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
     {
@@ -152,26 +85,30 @@ void FRendererModule::BeginRendering(FScene *Scene)
 
     Prepare();
     PrepareShader();
+    /* TEST : CUBE */
+    FMatrix m = FMatrix::Identity;
+    m.M[0][0] = 10.0f;
+    m.M[1][1] = 10.0f;
+    m.M[2][2] = 10.0f;
 
-    // 테스트
-    static float TotalTime = 0.0f;
-    TotalTime += static_cast<float>(ElapsedTime);
+    FMatrix v = FMatrix::Identity;
+    FMatrix p = FMatrix::Identity;
+    FVector4 Color(1.0f, 1.0f, 1.0f, 1.0f);
+    //상훈
+    
+    if (GEngine && GEngine->GetEditorViewport() && GEngine->GetEditorViewport()->GetViewportClient())
+    {
+        GEngine->GetEditorViewport()->GetViewportClient()->Draw(ViewportInfo.Width, ViewportInfo.Height);
+    }
+    
+    if (GSceneView)
+    {
+        v = GSceneView->GetViewMatrix();
+        p = GSceneView->GetProjectionMatrix();
 
-    FMatrix World;
-    World.SetIdentity();
-    float Scale = 200.0f;
-    World.M[0][0] = Scale;
-    World.M[1][1] = Scale;
-    World.M[2][2] = Scale;
-    World.M[3][3] = 1.0f;
-
-    FMatrix  View = ViewportClient.BuildViewMatrix();
-    FMatrix  Proj = ViewportClient.BuildProjectionMatrix(1024, 1024);
-    FVector4 Color = FVector4(1.0f, 1.0f, 1.0f, 1.0f);
-    //
-
-    UpdateConstant(World, View.GetTranspose(), Proj.GetTranspose(), Color);
-    RenderPrimitive(TestVertexBuffer, sizeof(sphere_vertices) / sizeof(sphere_vertices[0]));
+        UpdateConstant(m.GetTranspose(), v.GetTranspose(), p.GetTranspose(), Color);
+        RenderPrimitive(TestVertexBuffer, sizeof(cube_vertices) / sizeof(cube_vertices[0]));
+    }
 
     SUIManager::Get().BeginFrame();
     SUIManager::Get().RenderAll();
@@ -454,4 +391,30 @@ void FRendererModule::ReleaseConstantBuffer()
         ConstantBuffer->Release();
         ConstantBuffer = nullptr;
     }
+}
+
+void FRendererModule::OnWindowResized(int32 InWidth, int32 InHeight)
+{
+    if (InWidth == 0 || InHeight == 0)
+    {
+        return;
+    }
+
+    if (SwapChain == nullptr)
+    {
+        return;
+    }
+
+    ReleaseFrameBuffer();
+
+    HRESULT hr = SwapChain->ResizeBuffers(0, (UINT)InWidth, (UINT)InHeight, DXGI_FORMAT_UNKNOWN, 0);
+    if (FAILED(hr))
+    {
+        return;
+    }
+
+    CreateFrameBuffer();
+
+    ViewportInfo.Width = (float)InWidth;
+    ViewportInfo.Height = (float)InHeight;
 }

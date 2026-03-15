@@ -125,19 +125,21 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Engine\Extras\Cube.h" />
     <ClInclude Include="Engine\Extras\Sphere.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\CEditorViewportClient.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Camera\ComputedView.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Camera\ViewportViewBuilder.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\EditorViewport.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraConfig.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraController.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraInput.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraTransformState.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\ViewportViewState.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\EditorViewport.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportCameraState.h" />
     <ClInclude Include="Engine\Source\Editor\Public\EditorViewportClient.h" />
     <ClInclude Include="Engine\Source\Editor\Public\LevelEditor\ControlPanel.h" />
     <ClInclude Include="Engine\Source\Editor\Public\LevelEditor\LevelEditor.h" />
     <ClInclude Include="Engine\Source\Editor\Public\LevelEditor\PropertyPanel.h" />
     <ClInclude Include="Engine\Source\Editor\Public\OutputLog.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportViewState.h" />
     <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsApplicationImpl.h" />
     <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\GenericPlatform\GenericApplication.h" />
     <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\GenericPlatform\GenericApplicationMessageHandler.h" />
@@ -196,6 +198,7 @@
     <ClInclude Include="Engine\Source\Runtime\Launch\Public\LaunchEngineLoop.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\RendererModule.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\Scene.h" />
+    <ClInclude Include="Engine\Source\Runtime\Renderer\Public\SceneView.h" />
     <ClInclude Include="Engine\Source\Runtime\SlateCore\Public\UIManager.h" />
     <ClInclude Include="Engine\Source\Runtime\Slate\Public\UIMaster.h" />
     <ClInclude Include="Engine\Source\Runtime\Slate\Public\UIPanel.h" />
@@ -217,14 +220,14 @@
     <ClInclude Include="Engine\Source\ThirdParty\nlohmann\json.hpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Engine\Source\Editor\Private\Camera\CEditorViewportClient.cpp" />
-    <ClCompile Include="Engine\Source\Editor\Private\Camera\EditorCameraController.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\EditorViewport.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\Camera\EditorCameraController.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\EditorViewportClient.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\LevelEditor\ControlPanel.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\LevelEditor\LevelEditor.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\OutputLog.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\LevelEditor\PropertyPanel.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\Camera\ViewportViewBuilder.cpp" />
     <ClCompile Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsApplication.cpp" />
     <ClCompile Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsWindow.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\Class.cpp" />

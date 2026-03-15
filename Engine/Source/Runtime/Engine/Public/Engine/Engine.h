@@ -1,7 +1,8 @@
 #pragma once
 
-#include "EditorViewportClient.h"
 #include "Engine/World.h"
+
+class FEditorViewport;
 
 class FEngine
 {
@@ -20,10 +21,10 @@ class FEngine
     UWorld       &GetWorld();
     const UWorld &GetWorld() const;
 
-    FEditorViewportClient       &GetEditorViewportClient();
-    const FEditorViewportClient &GetEditorViewportClient() const;
+    FEditorViewport       *GetEditorViewport();
+    const FEditorViewport *GetEditorViewport() const;
 
   private:
     UWorld                World;
-    FEditorViewportClient EditorViewportClient;
+    FEditorViewport      *EditorViewport = nullptr;
 };

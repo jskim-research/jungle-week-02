@@ -38,9 +38,8 @@
     <ClCompile Include="Engine\Source\Runtime\Engine\Private\Engine\SceneIO.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Engine\Private\Engine\World.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Engine\Private\GameFramework\Actor.cpp" />
-    <ClCompile Include="Engine\Source\Editor\Private\EditorViewportClient.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\EditorViewport.cpp" />
-    <ClCompile Include="Engine\Source\Editor\Private\Camera\CEditorViewportClient.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\EditorViewportClient.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\UIHorizontalPanel.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UICheckbox.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UIEditableText.cpp" />
@@ -64,7 +63,7 @@
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraController.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraInput.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraTransformState.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\ViewportViewState.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportViewState.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\SceneComponent.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\CoreGlobals.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Array.h" />
@@ -129,9 +128,10 @@
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\SceneIO.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\World.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\Scene.h" />
+    <ClInclude Include="Engine\Extras\Cube.h" />
     <ClInclude Include="Engine\Source\Editor\Public\EditorViewport.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportCameraState.h" />
     <ClInclude Include="Engine\Source\Editor\Public\EditorViewportClient.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\CEditorViewportClient.h" />
     <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\UICheckbox.h" />
     <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\UIEditableText.h" />
     <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\UIButton.h" />

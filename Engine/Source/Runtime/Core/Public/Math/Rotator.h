@@ -4,7 +4,7 @@
  * Pitch: rotation around Y axis
  * Yaw  : rotation around Z axis
  * Roll : rotation around X axis
- * Composition order: Roll -> Pitch -> Yaw
+ * Composition order: Yaw -> Pitch -> Roll
  */
 struct FRotator
 {

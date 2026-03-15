@@ -1,6 +1,12 @@
 #pragma once
-#include "EditorCameraTransformState.h"
-#include "ViewportViewState.h"
+
+enum class EEditorCameraControlMode
+{
+    None,
+    Rotate,
+    Pan,
+    Zoom,
+};
 
 struct FEditorCameraInput
 {
@@ -18,7 +24,23 @@ struct FEditorCameraInput
     float PanX = 0.0f;
     float PanY = 0.0f;
 
-    bool bMouseLook = false;
-    bool bOrbit = false;
-    bool bPan = false;
+    EEditorCameraControlMode ControlMode = EEditorCameraControlMode::None;
+
+    void ResetFrameInput()
+    {
+        MoveForward = 0.0f;
+        MoveRight = 0.0f;
+        MoveUpLocal = 0.0f;
+        MoveUpWorld = 0.0f;
+
+        YawDelta = 0.0f;
+        PitchDelta = 0.0f;
+        RollDelta = 0.0f;
+
+        Zoom = 0.0f;
+        PanX = 0.0f;
+        PanY = 0.0f;
+
+        ControlMode = EEditorCameraControlMode::None;
+    }
 };

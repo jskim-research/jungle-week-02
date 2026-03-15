@@ -22,13 +22,17 @@
 #include "Runtime/SlateCore/Public/UIManager.h"
 #include "Scene.h"
 #include "StaticMeshSceneProxy.h"
+#include "Runtime/Core/Public/HAL/MemoryBase.h"
+#include "Runtime/Engine/Public/EngineGlobals.h"
+#include "Engine/Source/Editor/public/EditorViewport.h"
 
 FEngineLoop::FEngineLoop() {}
 
-int32 FEngineLoop::PreInit(const TCHAR *CmdLine)
-{
+int32 FEngineLoop::PreInit(const TCHAR *CmdLine) 
+{ 
     GEngine = new FEngine;
-    return 0;
+    GSceneView = new FSceneView;
+    return 0; 
 }
 
 int32 FEngineLoop::Init()
@@ -41,11 +45,13 @@ int32 FEngineLoop::Init()
         return 1;
 
     Application->ShowWindow();
-    // Application->SetMessageHandler(&EditorViewport);
-
+    
     GEngine->Init();
 
+    Application->SetMessageHandler(GEngine->GetEditorViewport());
+
     Renderer = new FRendererModule;
+    GRenderer = Renderer;
     Renderer->StartupModule((HWND)Application->GetNativeWindowHandle());
 
     Scene = new FScene();
@@ -59,10 +65,11 @@ int32 FEngineLoop::Init()
     return 0;
 }
 
-void FEngineLoop::Exit()
-{
-    Application->DestroyApplicationWindow();
-    LevelEditor->Exit();
+void FEngineLoop::Exit() 
+{ 
+    Application->DestroyApplicationWindow(); 
+    delete GSceneView;
+    GSceneView = nullptr;
 }
 
 void FEngineLoop::Tick()
