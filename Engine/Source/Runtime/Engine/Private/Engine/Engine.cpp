@@ -1,10 +1,7 @@
 #include "Engine/Engine.h"
 #include "Editor/public/EditorViewport.h"
 
-FEngine::FEngine() : World()
-{
-    EditorViewport = new FEditorViewport();
-}
+FEngine::FEngine() : World() { }
 
 FEngine::~FEngine()
 {
@@ -14,10 +11,8 @@ FEngine::~FEngine()
 
 bool FEngine::Init()
 {
-    if (EditorViewport)
-    {
-        EditorViewport->SetWorld(&World);
-    }
+    EditorViewport = new FEditorViewport();
+    EditorViewport->SetWorld(&World);
     return true;
 }
 
