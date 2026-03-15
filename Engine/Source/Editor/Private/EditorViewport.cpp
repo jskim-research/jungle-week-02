@@ -1,5 +1,6 @@
 #include "Editor/public/EditorViewport.h"
 #include "Editor/public/EditorViewportClient.h"
+#include "Runtime/Engine/Public/EngineGlobals.h"
 
 FEditorViewport::FEditorViewport()
     : ViewportClient(new FEditorViewportClient())
@@ -93,7 +94,7 @@ bool FEditorViewport::OnMouseMove(const FPointerEvent &InMouseEvent)
         if (CameraInput.ControlMode == EEditorCameraControlMode::Rotate)
         {
             CameraInput.YawDelta = (float)InMouseEvent.DeltaX;
-            CameraInput.PitchDelta = (float)InMouseEvent.DeltaY;
+            CameraInput.PitchDelta = -(float)InMouseEvent.DeltaY;
         }
         else if (CameraInput.ControlMode == EEditorCameraControlMode::Pan)
         {
@@ -112,6 +113,15 @@ bool FEditorViewport::OnMouseMove(const FPointerEvent &InMouseEvent)
 bool FEditorViewport::OnMouseWheel(const FMouseWheelEvent &InWheelEvent)
 {
     CameraInput.Zoom = InWheelEvent.WheelDelta;
+    return true;
+}
+
+bool FEditorViewport::OnWindowResized(int32 InWidth, int32 InHeight)
+{
+    if (GRenderer != nullptr)
+    {
+        GRenderer->OnWindowResized(InWidth, InHeight);
+    }
     return true;
 }
 

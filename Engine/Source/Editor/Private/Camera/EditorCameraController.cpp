@@ -16,7 +16,11 @@ void FEditorCameraController::Update(FEditorViewportCameraState &InOutCameraStat
                                      const FEditorCameraInput &InInput, float InDeltaTime)
 {
     UpdateRotation(InOutCameraState, InInput, InDeltaTime);
-    UpdateFreeMove(InOutCameraState, InInput, InDeltaTime);
+
+    if (InInput.ControlMode != EEditorCameraControlMode::Rotate)
+    {
+        UpdateFreeMove(InOutCameraState, InInput, InDeltaTime);
+    }
 
     if (InInput.ControlMode == EEditorCameraControlMode::Pan)
     {
@@ -41,12 +45,14 @@ void FEditorCameraController::UpdateRotation(FEditorViewportCameraState &InOutCa
     }
 
     const float RotationScale = Config.RotationSpeed;
+
     InOutCameraState.YawDegrees += InInput.YawDelta * RotationScale;
     InOutCameraState.PitchDegrees += InInput.PitchDelta * RotationScale;
-    InOutCameraState.RollDegrees += InInput.RollDelta * RotationScale;
 
     InOutCameraState.PitchDegrees =
         Clamp(InOutCameraState.PitchDegrees, Config.MinPitchDegrees, Config.MaxPitchDegrees);
+
+    InOutCameraState.RollDegrees = 0.0f;
 }
 
 void FEditorCameraController::UpdateFreeMove(FEditorViewportCameraState &InOutCameraState,
@@ -98,7 +104,7 @@ void FEditorCameraController::UpdatePan(FEditorViewportCameraState     &InOutCam
 {
     (void)InViewState;
 
-    const float   PanScale = Config.PanSpeed * InDeltaTime;
+    const float   PanScale = Config.PanSpeed;
     const FVector RightOffset = InOutCameraState.GetRight() * (-InInput.PanX * PanScale);
     const FVector UpOffset = InOutCameraState.GetUp() * (InInput.PanY * PanScale);
     const FVector Delta = RightOffset + UpOffset;

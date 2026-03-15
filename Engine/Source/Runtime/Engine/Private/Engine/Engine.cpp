@@ -1,5 +1,6 @@
 #include "Engine/Engine.h"
 #include "Editor/public/EditorViewport.h"
+#include "Runtime/Engine/Public/EngineGlobals.h"
 
 FEngine::FEngine() : World() { }
 
@@ -13,6 +14,7 @@ bool FEngine::Init()
 {
     EditorViewport = new FEditorViewport();
     EditorViewport->SetWorld(&World);
+    EditorViewport->GetViewportClient()->SetScreenView(GSceneView);
     return true;
 }
 

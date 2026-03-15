@@ -21,12 +21,14 @@
 #include "StaticMeshSceneProxy.h"
 #include "Runtime/Core/Public/HAL/MemoryBase.h"
 #include "Runtime/Engine/Public/EngineGlobals.h"
+#include "Engine/Source/Editor/public/EditorViewport.h"
 
 FEngineLoop::FEngineLoop() {}
 
 int32 FEngineLoop::PreInit(const TCHAR *CmdLine) 
 { 
-    GEngine = new FEngine;    
+    GEngine = new FEngine;
+    GSceneView = new FSceneView;
     return 0; 
 }
 
@@ -40,11 +42,13 @@ int32 FEngineLoop::Init()
         return 1;
 
     Application->ShowWindow();
-    // Application->SetMessageHandler(&EditorViewport);
-
+    
     GEngine->Init();
 
+    Application->SetMessageHandler(GEngine->GetEditorViewport());
+
     Renderer = new FRendererModule;
+    GRenderer = Renderer;
     Renderer->StartupModule((HWND)Application->GetNativeWindowHandle());
 
     Scene = new FScene();
@@ -173,7 +177,12 @@ int32 FEngineLoop::Init()
     return 0;
 }
 
-void FEngineLoop::Exit() { Application->DestroyApplicationWindow(); }
+void FEngineLoop::Exit() 
+{ 
+    Application->DestroyApplicationWindow(); 
+    delete GSceneView;
+    GSceneView = nullptr;
+}
 
 void FEngineLoop::Tick()
 {

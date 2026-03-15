@@ -5,7 +5,7 @@ struct FEditorCameraControllerConfig
     float TranslationAcceleration = 2500.0f;
     float TranslationDamping = 10.0f;
 
-    float RotationSpeed = 0.15f;
+    float RotationSpeed = 0.1f;
     float RotationDamping = 10.0f;
 
     float ZoomSpeed = 2000.0f;
@@ -14,7 +14,7 @@ struct FEditorCameraControllerConfig
     float MinPitchDegrees = -89.0f;
     float MaxPitchDegrees = 89.0f;
 
-    float PanSpeed = 1.0f;
+    float PanSpeed = 0.3f;
     float OrbitRotationSpeed = 1.0f;
     float ZoomTranslationScale = 1.0f;
 };

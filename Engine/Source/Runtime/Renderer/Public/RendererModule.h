@@ -83,6 +83,8 @@ public:
 
     void ReleaseConstantBuffer();
 
+    void OnWindowResized(int32 InWidth, int32 InHeight);
+
 
 private:
     // Graphics Infrastructure

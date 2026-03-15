@@ -21,6 +21,8 @@ class FEditorViewport : public FGenericApplicationMessageHandler
     virtual bool OnMouseMove(const FPointerEvent &InMouseEvent) override;
     virtual bool OnMouseWheel(const FMouseWheelEvent &InWheelEvent) override;
 
+    virtual bool OnWindowResized(int32 InWidth, int32 InHeight) override;
+
     void Tick(float InDeltaTime);
     void Draw(int32 InWindowWidth, int32 InWindowHeight);
 

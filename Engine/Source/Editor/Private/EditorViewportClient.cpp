@@ -10,9 +10,9 @@ static FEditorCameraControllerConfig CreateDefaultConfig()
 
 FEditorViewportClient::FEditorViewportClient() : CameraController(CreateDefaultConfig())
 {
-    CameraState.Position = FVector(0.0f, -300.0f, 150.0f);
+    CameraState.Position = FVector(0.0f, -50.0f, 0.0f);
     CameraState.YawDegrees = 90.0f;
-    CameraState.PitchDegrees = -26.5f;
+    CameraState.PitchDegrees = 0.0f;
 }
 
 void FEditorViewportClient::Tick(float InDeltaTime) { (void)InDeltaTime; }

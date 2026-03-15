@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "Engine/Source/Runtime/Renderer/Public/RendererModule.h"
+#include "Engine/Extras/Cube.h"
 #include "Engine/Extras/Sphere.h"
 #include "Engine/Source/Editor/public/EditorViewport.h"
 #include "Engine/Source/Runtime/Core/CoreGlobals.h"
@@ -9,6 +10,8 @@
 #include "UIManager.h"
 #include "imgui.h"
 #include <Windows.h>
+//Test
+#include "Runtime/Engine/Public/EngineGlobals.h"
 
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam,
@@ -38,7 +41,7 @@ void FRendererModule::StartupModule(HWND hWnd)
     CreateShader();
     CreateConstantBuffer();
     SUIManager::Get().Initialize(hWnd, Device, DeviceContext);
-    TestVertexBuffer = CreateVertexBuffer(sphere_vertices, sizeof(sphere_vertices));
+    TestVertexBuffer = CreateVertexBuffer(cube_vertices, sizeof(cube_vertices));
     QueryPerformanceFrequency(&Frequency);
 }
 
@@ -82,9 +85,30 @@ void FRendererModule::BeginRendering(FScene *Scene)
 
     Prepare();
     PrepareShader();
+    /* TEST : CUBE */
+    FMatrix m = FMatrix::Identity;
+    m.M[0][0] = 10.0f;
+    m.M[1][1] = 10.0f;
+    m.M[2][2] = 10.0f;
 
-    //UpdateConstant(World, View.GetTranspose(), Proj.GetTranspose(), Color);
-    RenderPrimitive(TestVertexBuffer, sizeof(sphere_vertices) / sizeof(sphere_vertices[0]));
+    FMatrix v = FMatrix::Identity;
+    FMatrix p = FMatrix::Identity;
+    FVector4 Color(1.0f, 1.0f, 1.0f, 1.0f);
+    //상훈
+    
+    if (GEngine && GEngine->GetEditorViewport() && GEngine->GetEditorViewport()->GetViewportClient())
+    {
+        GEngine->GetEditorViewport()->GetViewportClient()->Draw(ViewportInfo.Width, ViewportInfo.Height);
+    }
+    
+    if (GSceneView)
+    {
+        v = GSceneView->GetViewMatrix();
+        p = GSceneView->GetProjectionMatrix();
+
+        UpdateConstant(m.GetTranspose(), v.GetTranspose(), p.GetTranspose(), Color);
+        RenderPrimitive(TestVertexBuffer, sizeof(cube_vertices) / sizeof(cube_vertices[0]));
+    }
 
     SUIManager::Get().BeginFrame();
     SUIManager::Get().RenderAll();
@@ -367,4 +391,30 @@ void FRendererModule::ReleaseConstantBuffer()
         ConstantBuffer->Release();
         ConstantBuffer = nullptr;
     }
+}
+
+void FRendererModule::OnWindowResized(int32 InWidth, int32 InHeight)
+{
+    if (InWidth == 0 || InHeight == 0)
+    {
+        return;
+    }
+
+    if (SwapChain == nullptr)
+    {
+        return;
+    }
+
+    ReleaseFrameBuffer();
+
+    HRESULT hr = SwapChain->ResizeBuffers(0, (UINT)InWidth, (UINT)InHeight, DXGI_FORMAT_UNKNOWN, 0);
+    if (FAILED(hr))
+    {
+        return;
+    }
+
+    CreateFrameBuffer();
+
+    ViewportInfo.Width = (float)InWidth;
+    ViewportInfo.Height = (float)InHeight;
 }

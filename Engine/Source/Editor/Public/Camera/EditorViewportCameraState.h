@@ -14,13 +14,13 @@ struct FEditorViewportCameraState
 
     bool bUseOrbitPivot = false;
 
-    static constexpr float DegToRad(float InDegrees)
-    {
-        const float Pi = 3.14159265358979323846f;
-        return InDegrees * Pi / 180.0f;
-    }
+    static constexpr float Pi = 3.14159265358979323846f;
+
+    static float DegToRad(float InDegrees) { return InDegrees * Pi / 180.0f; }
 
     FVector GetEye() const { return Position; }
+
+    FVector GetWorldUp() const { return FVector(0.0f, 0.0f, 1.0f); }
 
     FVector GetForward() const
     {
@@ -32,52 +32,39 @@ struct FEditorViewportCameraState
         const float CP = std::cos(PitchRad);
         const float SP = std::sin(PitchRad);
 
-        FVector Forward;
-        Forward.X = CP * CY;
-        Forward.Y = CP * SY;
-        Forward.Z = SP;
+        FVector Forward(CP * CY, CP * SY, SP);
         Forward.Normalize();
         return Forward;
     }
 
     FVector GetRight() const
     {
-        const float YawRad = DegToRad(YawDegrees);
-        const float PitchRad = DegToRad(PitchDegrees);
-        const float RollRad = DegToRad(RollDegrees);
+        FVector WorldUp = GetWorldUp();
+        FVector Forward = GetForward();
 
-        const float CY = std::cos(YawRad);
-        const float SY = std::sin(YawRad);
-        const float CP = std::cos(PitchRad);
-        const float SP = std::sin(PitchRad);
-        const float CR = std::cos(RollRad);
-        const float SR = std::sin(RollRad);
+        FVector Right = WorldUp.Cross(Forward);
 
-        FVector Right;
-        Right.X = CY * SP * SR - SY * CR;
-        Right.Y = SY * SP * SR + CY * CR;
-        Right.Z = -CP * SR;
+        if (Right.LengthSquare() <= 0.000001f)
+        {
+            Right = FVector(0.0f, 1.0f, 0.0f);
+        }
+
         Right.Normalize();
         return Right;
     }
 
     FVector GetUp() const
     {
-        const float YawRad = DegToRad(YawDegrees);
-        const float PitchRad = DegToRad(PitchDegrees);
-        const float RollRad = DegToRad(RollDegrees);
+        FVector Forward = GetForward();
+        FVector Right = GetRight();
 
-        const float CY = std::cos(YawRad);
-        const float SY = std::sin(YawRad);
-        const float CP = std::cos(PitchRad);
-        const float SP = std::sin(PitchRad);
-        const float CR = std::cos(RollRad);
-        const float SR = std::sin(RollRad);
+        FVector Up = Forward.Cross(Right);
 
-        FVector Up;
-        Up.X = CY * SP * CR + SY * SR;
-        Up.Y = SY * SP * CR - CY * SR;
-        Up.Z = CP * CR;
+        if (Up.LengthSquare() <= 0.000001f)
+        {
+            Up = GetWorldUp();
+        }
+
         Up.Normalize();
         return Up;
     }
