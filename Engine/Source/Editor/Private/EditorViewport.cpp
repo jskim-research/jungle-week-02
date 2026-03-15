@@ -130,7 +130,7 @@ void FEditorViewport::Draw(int32 InWindowWidth, int32 InWindowHeight)
 {
     if (ViewportClient != nullptr)
     {
-        ViewportClient->Draw();
+        ViewportClient->Draw(InWindowWidth, InWindowHeight);
     }
 }
 

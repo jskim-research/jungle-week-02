@@ -4,11 +4,14 @@
 #include "Editor/public/Camera/EditorCameraInput.h"
 #include "Editor/public/Camera/EditorViewportCameraState.h"
 #include "Editor/public/Camera/EditorViewportViewState.h"
+#include "Editor/public/Camera/ComputedView.h"
+#include "Editor/public/Camera/ViewportViewBuilder.h"
 #include "Runtime/Core/Public/Math/Vector.h"
 #include "Engine/Source/Runtime/Core/Public/HAL/Platform.h"
+#include "Engine/Source/Runtime/Renderer/public/SceneView.h"
 #include "Math/Rotator.h"
 
-class FScreenView;
+class FSceneView;
 class UWorld;
 class FEditorViewportClient
 {
@@ -31,9 +34,9 @@ class FEditorViewportClient
     void SetCameraRotation(float InYawDegrees, float InPitchDegrees, float InRollDegrees = 0.0f);
     void SetCameraFov(float InVerticalFovDegrees);
 
-    void SetScreenView(FScreenView *InScreenView);
+    void SetScreenView(FSceneView *InScreenView);
 
-    void Draw();
+    void Draw(float InViewportWidth, float InViewportHeight);
 
     //void InputKey();
     //void InputAxis();
@@ -46,5 +49,5 @@ class FEditorViewportClient
     FEditorViewportCameraState CameraState;
     FEditorViewportViewState   ViewState;
     FEditorCameraController    CameraController;
-    FScreenView               *ScreenView = nullptr;
+    FSceneView                *ScreenView = nullptr;
 };

@@ -1,4 +1,5 @@
 #pragma once
+#include "Editor/public/EditorViewportClient.h"
 #include "Editor/public/Camera/EditorCameraInput.h"
 #include "Runtime/ApplicationCore/Public/GenericPlatform/GenericApplicationMessageHandler.h"
 #include "Runtime/Core/Public/HAL/Platform.h"
