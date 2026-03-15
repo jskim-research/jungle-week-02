@@ -148,6 +148,7 @@
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\ObjectArray.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\ObjectFactory.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\SceneComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\UObject\UObjectGlobals.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\CoreGlobals.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Array.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\List.h" />
@@ -222,6 +223,7 @@
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\Class.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\Object.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\ObjectArray.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\UObject\UObjectGlobals.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Logging\LogOutputDevice.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\GenericPlatform\GenericPlatformMemory.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\HAL\MemoryBase.cpp" />

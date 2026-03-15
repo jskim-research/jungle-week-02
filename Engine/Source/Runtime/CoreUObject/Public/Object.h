@@ -7,6 +7,10 @@ class UObject
 {
   public:
     UObject();
+    virtual ~UObject();
+
+    virtual int Test() { return 1; }
+
     static UClass *StaticClass();
 
     UClass *GetClass() const { return ClassPrivate; }

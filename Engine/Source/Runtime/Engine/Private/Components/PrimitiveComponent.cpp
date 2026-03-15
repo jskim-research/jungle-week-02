@@ -3,6 +3,6 @@
 
 UClass *UPrimitiveComponent::StaticClass()
 {
-    static UClass StaticCls("UPrimitiveComponent", USceneComponent::StaticClass());
+    static UClass StaticCls("UPrimitiveComponent", USceneComponent::StaticClass(), sizeof(UPrimitiveComponent));
     return &StaticCls;
 }

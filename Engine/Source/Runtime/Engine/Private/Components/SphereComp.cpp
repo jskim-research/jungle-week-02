@@ -3,6 +3,6 @@
 
 UClass *USphereComp::StaticClass()
 {
-    static UClass StaticCls("USphereComp", UPrimitiveComponent::StaticClass());
+    static UClass StaticCls("USphereComp", UPrimitiveComponent::StaticClass(), sizeof(USphereComp));
     return &StaticCls;
 }

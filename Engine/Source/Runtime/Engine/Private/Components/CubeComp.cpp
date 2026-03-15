@@ -3,6 +3,6 @@
 
 UClass *UCubeComp::StaticClass()
 {
-    static UClass StaticCls("UCubeComp", UPrimitiveComponent::StaticClass());
+    static UClass StaticCls("UCubeComp", UPrimitiveComponent::StaticClass(), sizeof(UCubeComp));
     return &StaticCls;
 }

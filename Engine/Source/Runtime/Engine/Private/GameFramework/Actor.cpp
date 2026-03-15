@@ -4,6 +4,6 @@
 
 UClass *AActor::StaticClass()
 {
-    static UClass ActorClass("AActor", UObject::StaticClass());
+    static UClass ActorClass("AActor", UObject::StaticClass(), sizeof(AActor));
     return &ActorClass;
 }

@@ -3,6 +3,6 @@
 
 UClass *UPlaneComp::StaticClass()
 {
-    static UClass StaticCls("UPlaneComp", UPrimitiveComponent::StaticClass());
+    static UClass StaticCls("UPlaneComp", UPrimitiveComponent::StaticClass(), sizeof(UPlaneComp));
     return &StaticCls;
 }

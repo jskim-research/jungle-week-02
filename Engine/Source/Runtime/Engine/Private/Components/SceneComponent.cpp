@@ -3,6 +3,6 @@
 
 UClass *USceneComponent::StaticClass()
 {
-    static UClass StaticCls("USceneComponent", nullptr);
+    static UClass StaticCls("USceneComponent", nullptr, sizeof(USceneComponent));
     return &StaticCls;
 }

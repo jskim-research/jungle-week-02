@@ -1,13 +1,15 @@
 #include "Class.h"
 
-UClass::UClass(const char *InName, const UClass *InSuperClass)
-    : Name(InName), SuperClass(InSuperClass)
+UClass::UClass(const char *InName, const UClass *InSuperClass, SIZE_T InClassSize)
+    : Name(InName), SuperClass(InSuperClass), ClassSize(InClassSize)
 {
 }
 
 const char *UClass::GetName() const { return Name; }
 
 const UClass *UClass::GetSuperClass() const { return SuperClass; }
+
+SIZE_T UClass::GetClassSize() const { return ClassSize; }
 
 bool UClass::IsChildOf(const UClass *Other) const
 {

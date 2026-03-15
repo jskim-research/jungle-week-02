@@ -5,6 +5,7 @@
 #include "Runtime/Core/Public/HAL/UnrealMemory.h"
 #include "Runtime/Core/Public/HAL/MemoryBase.h"
 #include "Runtime/Core/CoreGlobals.h"
+#include "Runtime/CoreUObject/Public/UObject/UObjectGlobals.h"
 
 #pragma comment(lib, "user32")
 #pragma comment(lib, "d3d11")
@@ -13,6 +14,9 @@
 #include <d3d11.h>
 #include <d3dcompiler.h>
 #include <vector>
+
+#include "Runtime/CoreUObject/Public/Object.h"
+#include "Runtime/Engine/Public/GameFramework/Actor.h"
 
 FEngineLoop GEngineLoop;
 
