@@ -19,6 +19,12 @@
 #include "Runtime/SlateCore/Public/UIManager.h"
 #include "Scene.h"
 #include "StaticMeshSceneProxy.h"
+#include "Runtime/ApplicationCore/Public/Windows/WindowsApplication.h"
+#include "Engine/Source/Runtime/Core/CoreGlobals.h"
+#include "Engine/Source/Editor/Public/SOutputLog.h"
+#include "Engine/Source/Runtime/Core/Public/Logging/LogOutputDevice.h"
+#include "Logging/LogMacros.h"
+#include "Runtime/Core/Public/HAL/MemoryBase.h"
 
 FEngineLoop::FEngineLoop() {}
 
@@ -171,4 +177,6 @@ void FEngineLoop::Tick()
 {
     Application->PumpMessages();
     Renderer->BeginRendering(Scene);
+
+    HelloText->SetText("Allocation Num: %d, Bytes: %d", GMalloc->MallocStats.CurrentAllocationCount, GMalloc->MallocStats.CurrentAllocationBytes);
 }
