@@ -45,7 +45,7 @@
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UICheckbox.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UIEditableText.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UIButton.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Slate\Public\UIHorizontalPanel.h" />
+    <ClInclude Include="Engine\Source\Runtime\Slate\Public\UIHorizontalPanel.h" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Extras\Sphere.h" />
