@@ -75,7 +75,7 @@ void SControlPanel::Render()
     }
     if (ImGui::Button("Save Scene"))
     {
-        // TODO: Save Scene (¿ì¼± ½ºÅµ)
+        // TODO: Save Scene
     }
     if (ImGui::Button("Load Scene"))
     {
