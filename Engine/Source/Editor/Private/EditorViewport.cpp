@@ -1,5 +1,5 @@
 #include "Editor/public/EditorViewport.h"
-#include "Editor/private/EditorViewportClient.h"
+#include "Editor/public/EditorViewportClient.h"
 
 FEditorViewport::FEditorViewport()
     : ViewportClient(new FEditorViewportClient())

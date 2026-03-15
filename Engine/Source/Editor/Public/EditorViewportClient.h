@@ -3,7 +3,7 @@
 #include "Editor/public/Camera/EditorCameraController.h"
 #include "Editor/public/Camera/EditorCameraInput.h"
 #include "Editor/public/Camera/EditorViewportCameraState.h"
-#include "Editor/public/Camera/ViewportViewState.h"
+#include "Editor/public/Camera/EditorViewportViewState.h"
 #include "Runtime/Core/Public/Math/Vector.h"
 #include "Engine/Source/Runtime/Core/Public/HAL/Platform.h"
 #include "Math/Rotator.h"

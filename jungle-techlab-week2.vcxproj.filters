@@ -52,7 +52,7 @@
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraController.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraInput.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraTransformState.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\ViewportViewState.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportViewState.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\SceneComponent.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\CoreGlobals.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Array.h" />

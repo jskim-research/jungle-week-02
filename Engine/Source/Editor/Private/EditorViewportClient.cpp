@@ -53,18 +53,9 @@ void FEditorViewportClient::Draw()
 
     const float AspectRatio = (float)1024 / (float)1024;
 
-    // 1. Calculate View Matrix
     FVector Eye, Forward, Right, Up;
     CameraState.GetViewBasis(Eye, Forward, Right, Up);
 
-    // View Matrix (LookAt)
-    // Foward = (Target - Eye).GetSafeNormal()
-    // Right = Cross(Forward, WorldUp).GetSafeNormal()
-    // Up = Cross(Right, Forward)
-    // Row 0: R.x, R.y, R.z, -dot(R, Eye)
-    // Row 1: U.x, U.y, U.z, -dot(U, Eye)
-    // Row 2: F.x, F.y, F.z, -dot(F, Eye)
-    // Row 3: 0, 0, 0, 1
     FMatrix ViewMatrix(
         Right.X, Right.Y, Right.Z, -Right.Dot(Eye),
         Up.X, Up.Y, Up.Z, -Up.Dot(Eye),

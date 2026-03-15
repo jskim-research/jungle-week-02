@@ -4,7 +4,7 @@
 #include "EditorCameraInput.h"
 #include "EditorViewportCameraState.h"
 #include "Runtime/Core/Public/Math/Vector.h"
-#include "ViewportViewState.h"
+#include "EditorViewportViewState.h"
 
 class FEditorCameraController
 {
