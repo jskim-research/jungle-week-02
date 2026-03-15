@@ -19,16 +19,16 @@
 #include "Runtime/SlateCore/Public/UIManager.h"
 #include "Scene.h"
 #include "StaticMeshSceneProxy.h"
-#include "Runtime/ApplicationCore/Public/Windows/WindowsApplication.h"
-#include "Engine/Source/Runtime/Core/CoreGlobals.h"
-#include "Engine/Source/Editor/Public/SOutputLog.h"
-#include "Engine/Source/Runtime/Core/Public/Logging/LogOutputDevice.h"
-#include "Logging/LogMacros.h"
 #include "Runtime/Core/Public/HAL/MemoryBase.h"
+#include "Runtime/Engine/Public/EngineGlobals.h"
 
 FEngineLoop::FEngineLoop() {}
 
-int32 FEngineLoop::PreInit(const TCHAR *CmdLine) { return 0; }
+int32 FEngineLoop::PreInit(const TCHAR *CmdLine) 
+{ 
+    GEngine = new FEngine;    
+    return 0; 
+}
 
 int32 FEngineLoop::Init()
 {
@@ -41,6 +41,8 @@ int32 FEngineLoop::Init()
 
     Application->ShowWindow();
     // Application->SetMessageHandler(&EditorViewport);
+
+    GEngine->Init();
 
     Renderer = new FRendererModule;
     Renderer->StartupModule((HWND)Application->GetNativeWindowHandle());
@@ -175,7 +177,11 @@ void FEngineLoop::Exit() { Application->DestroyApplicationWindow(); }
 
 void FEngineLoop::Tick()
 {
+    // Platform Message 처리 (우선 실행 필요)
     Application->PumpMessages();
+
+    GEngine->Tick(GetDeltaTime());
+
     Renderer->BeginRendering(Scene);
 
     HelloText->SetText("Allocation Num: %d, Bytes: %d", GMalloc->MallocStats.CurrentAllocationCount, GMalloc->MallocStats.CurrentAllocationBytes);

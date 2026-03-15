@@ -48,6 +48,14 @@ class FEngineLoop
     /** Advances the main loop. */
     virtual void Tick();
 
+    /**
+     * Set DeltaTime.
+     * 
+     * \param InDeltaTime : unit is second
+     */
+    void SetDeltaTime(double InDeltaTime) { DeltaTime = InDeltaTime; }
+    double GetDeltaTime() const { return DeltaTime; }
+
 private:
 	 FRendererModule* Renderer;
 	 // 테스트용 (실제론 UWorld 밑으로 가야함)
@@ -98,4 +106,7 @@ private:
     FGenericApplication *Application = nullptr;
     FEngine             *Engine = nullptr;
     bool                 bIsRunning = false;
+
+    /** 원래는 FApp 에서 관리하는데, 임시로 여기에 둠 */
+    double DeltaTime = 0.0;
 };

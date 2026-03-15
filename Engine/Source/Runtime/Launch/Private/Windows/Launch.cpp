@@ -26,6 +26,7 @@ int32 Main(const TCHAR* CmdLine)
     int *a = new int[4];
     printf("%d\n", GMalloc->MallocStats.CurrentAllocationBytes);
 
+    GEngineLoop.PreInit(CmdLine);
     GEngineLoop.Init();
 
     QueryPerformanceFrequency(&Frequency);
@@ -34,6 +35,7 @@ int32 Main(const TCHAR* CmdLine)
     {
         QueryPerformanceCounter(&StartTime);
 
+        GEngineLoop.SetDeltaTime(ElapsedTime / 1000.0);
         GEngineLoop.Tick();
 
         if (bLimitFrame)
