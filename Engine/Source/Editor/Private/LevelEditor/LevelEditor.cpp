@@ -8,7 +8,7 @@
 void FLevelEditor::Init()
 {
     ControlPanel = new SControlPanel("Jungle Control Panel");
-    ControlPanel->SetSize(600, 400);
+    ControlPanel->SetSize(530, 330);
     ControlPanel->SetPosition(7, 7);
 
     PropertyPanel = new SPropertyPanel("Jungle Property Window");

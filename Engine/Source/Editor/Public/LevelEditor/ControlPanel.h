@@ -10,37 +10,25 @@ class SUIEditableText;
 class SUICheckbox;
 class SUIHorizontalPanel;
 
-
 class SControlPanel : public SUIPanel
 {
   public:
     SControlPanel(FString name);
     ~SControlPanel();
 
+    void Render() override;
+
     void Update(float deltaTime) override;
 
   private:
-    SUIText            *HelloText;
-    SUIText            *FPSText;
-    SUISeparator       *Separator;
-    SUICombo           *PrimitiveCombo;
-    SUIButton          *SpawnButton;
-    SUIEditableText    *SpawnNumEditText;
-    SUIEditableText    *SceneNameEditText;
-    SUIButton          *NewSceneButton;
-    SUIButton          *SaveSceneButton;
-    SUIButton          *LoadSceneButton;
-    SUICheckbox        *OrthogonalCheckbox;
-    SUIEditableText    *FOVEditText;
-    SUIEditableText    *CameraLocXEditText;
-    SUIEditableText    *CameraLocYEditText;
-    SUIEditableText    *CameraLocZEditText;
-    SUIEditableText    *CameraRotXEditText;
-    SUIEditableText    *CameraRotYEditText;
-    SUIEditableText    *CameraRotZEditText;
-    SUIHorizontalPanel *SpawnHorizontalPanel;
-    SUIHorizontalPanel *CameraLocHorizontalPanel;
-    SUIHorizontalPanel *CameraRotHorizontalPanel;
+    FString SceneName = "Default";
+    bool    bIsOrthogonal = false;
+    const float  FOVMin = 0.f;
+    const float  FOVMax = 180.f;
 
-    std::function<void()> OnClicked;
+    // Temp Value, Get FOV info from camera
+    float        FOV = 60.f; 
+    // Temp Code, Get Location, rotation info from camera,
+    float camPos[3] = {0.479f, 2.618f, -4.136f};
+    float camRot[3] = {0.350f, -0.150f, 0.000f};
 };

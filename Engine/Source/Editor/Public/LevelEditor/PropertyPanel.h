@@ -11,10 +11,11 @@ class SPropertyPanel : public SUIPanel
     SPropertyPanel(FString name);
     ~SPropertyPanel();
 
+    void Render() override;
     void Update(float deltaTime) override;
 
   private:
-    SUIEditableText    *TranslationXEditText;
+    /*SUIEditableText    *TranslationXEditText;
     SUIEditableText    *TranslationYEditText;
     SUIEditableText    *TranslationZEditText;
     SUIEditableText    *RotationXEditText;
@@ -25,5 +26,5 @@ class SPropertyPanel : public SUIPanel
     SUIEditableText    *ScaleZEditText;
     SUIHorizontalPanel *TranslationHorizontalPanel;
     SUIHorizontalPanel *RotationHorizontalPanel;
-    SUIHorizontalPanel *ScaleHorizontalPanel;
+    SUIHorizontalPanel *ScaleHorizontalPanel;*/
 };

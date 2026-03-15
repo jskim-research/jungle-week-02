@@ -1,84 +1,104 @@
 #include "LevelEditor/ControlPanel.h"
+#include "EngineGlobals.h"
+#include "HAL/Platform.h"
+#include "Logging/LogMacros.h"
+#include "Runtime/Core/CoreGlobals.h"
 #include "UIHorizontalPanel.h"
-#include "Widgets/UIText.h"
-#include "Widgets/UISeparator.h"
-#include "Widgets/UICombo.h"
-#include "Widgets/UIButton.h"
-#include "Widgets/UIEditableText.h"
-#include "Widgets/UICheckbox.h"
-#include <Runtime/Core/CoreGlobals.h>
+#include <imgui.h>
+#include <imgui_stdlib.h>
+#include "SceneJson.h"
 
-SControlPanel::SControlPanel(FString name) : SUIPanel(std::move(name)) 
+SControlPanel::SControlPanel(FString name) : SUIPanel(std::move(name)) {}
+
+SControlPanel::~SControlPanel() {}
+
+void SControlPanel::Render()
 {
-    SpawnHorizontalPanel = new SUIHorizontalPanel("SpawnHorizontalPanel");
-    HelloText = new SUIText("");
-    FPSText = new SUIText("FPS");
-    Separator = new SUISeparator("");
-    PrimitiveCombo = new SUICombo("Primitive", {"Sphere", "Cube", "Plane"});
-    SpawnButton = new SUIButton("");
-    SpawnNumEditText = new SUIEditableText("Number of spawn");
-    SceneNameEditText = new SUIEditableText("Scene Name");
+    if (!bIsVisible)
+        return;
 
-    NewSceneButton = new SUIButton("");
-    SaveSceneButton = new SUIButton("");
-    LoadSceneButton = new SUIButton("");
-    OrthogonalCheckbox = new SUICheckbox("Orthogonal");
+    ImGuiWindowFlags flags = ImGuiWindowFlags_NoCollapse;
 
-    FOVEditText = new SUIEditableText("FOV");
-    CameraLocHorizontalPanel = new SUIHorizontalPanel("CameraLocHorizontalPanel");
-    CameraRotHorizontalPanel = new SUIHorizontalPanel("CameraRotHorizontalPanel");
-    CameraLocXEditText = new SUIEditableText("##CameraLocXEditText");
-    CameraLocYEditText = new SUIEditableText("##CameraLocYEditText");
-    CameraLocZEditText = new SUIEditableText("Camera Location");
-    CameraRotXEditText = new SUIEditableText("##CameraRotXEditText");
-    CameraRotYEditText = new SUIEditableText("##CameraRotYEditText");
-    CameraRotZEditText = new SUIEditableText("Camera Rotation");
+    if (PosX > 0.f || PosY > 0.f)
+        ImGui::SetNextWindowPos(ImVec2(PosX, PosY), ImGuiCond_Always);
+    if (SizeX > 0.f && SizeY > 0.f)
+        ImGui::SetNextWindowSize(ImVec2(SizeX, SizeY), ImGuiCond_Always);
 
-    SceneNameEditText->SetSize(300);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(Padding, Padding));
 
-    CameraLocHorizontalPanel->AddChild(CameraLocXEditText);
-    CameraLocHorizontalPanel->AddChild(CameraLocYEditText);
-    CameraLocHorizontalPanel->AddChild(CameraLocZEditText);
-    CameraRotHorizontalPanel->AddChild(CameraRotXEditText);
-    CameraRotHorizontalPanel->AddChild(CameraRotYEditText);
-    CameraRotHorizontalPanel->AddChild(CameraRotZEditText);
+    if (!ImGui::Begin(Name.c_str(), nullptr, flags))
+    {
+        ImGui::End();
+        return;
+    }
 
-    NewSceneButton->SetText("New scene");
-    SaveSceneButton->SetText("Save scene");
-    LoadSceneButton->SetText("Load scene");
+    ImGui::Text("Hello Jungle World!");
+    ImGuiIO io = ImGui::GetIO();
+    ImGui::Text("FPS %.0f (%.0f ms) ", io.Framerate, 1000.f / io.Framerate);
+    ImGui::Separator();
 
-    FPSText->SetText("FPS");
+    const char *items[] = {"Sphere", "Cube", "Plane"};
+    static int  item_current = 0;
+    ImGui::Combo("Primitive", &item_current, items, IM_COUNTOF(items));
+    switch (item_current)
+    {
+    case 0:
+        break;
+    case 1:
+        break;
+    case 2:
+        break;
+    }
 
-    SpawnButton->SetText("Spawn");
-    OnClicked = [this]() { this->FPSText->SetText("Button Clicked"); };
-    SpawnButton->OnClicked = OnClicked;
+    if (ImGui::Button("Spawn"))
+    {
+        // Actor Spawn
+    }
 
-    HelloText->SetText("Hello jungle World!");
+    ImGui::SameLine();
 
-    SpawnHorizontalPanel->AddChild(SpawnButton);
-    SpawnHorizontalPanel->AddChild(SpawnNumEditText);
+    int32       num = 1;
+    const float drag_speed = 0.2f;
+    const int32 Min = 0;
+    const int32 Max = 50;
+    ImGui::DragScalar("Number of spawn", ImGuiDataType_S32, &num, drag_speed, &Min, &Max);
 
-    AddChild(HelloText);
-    AddChild(FPSText);
-    AddChild(Separator);
-    AddChild(PrimitiveCombo);
-    AddChild(SpawnHorizontalPanel);
-    AddChild(Separator);
-    AddChild(SceneNameEditText);
-    AddChild(NewSceneButton);
-    AddChild(SaveSceneButton);
-    AddChild(LoadSceneButton);
-    AddChild(Separator);
-    AddChild(OrthogonalCheckbox);
+    if (ImGui::InputText("Scene Name", &SceneName,
+                         ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsNoBlank))
+    {
+        UE_LOG(LogControlPanel, Log, "SceneName : %s", SceneName.c_str());
+    }
 
-    AddChild(FOVEditText);
-    AddChild(CameraLocHorizontalPanel);
-    AddChild(CameraRotHorizontalPanel);
+    if (ImGui::Button("New Scene"))
+    {
+        // TODO : New Scene
+    }
+    if (ImGui::Button("Save Scene"))
+    {
+        // TODO: Save Scene (¿ì¼± ½ºÅµ)
+    }
+    if (ImGui::Button("Load Scene"))
+    {
+        // TODO: Load Scene
+    }
+    ImGui::Separator();
 
-    SetSize(600, 400);
+    if (ImGui::Checkbox("Orthogonal", &bIsOrthogonal))
+    {
+        if (bIsOrthogonal)
+        {
+        }
+        else
+        {
+        }
+    }
+    ImGui::DragScalar("FOV", ImGuiDataType_Float, &FOV, drag_speed, &FOVMin, &FOVMax);
+
+    ImGui::InputFloat3("Camera Location", camPos, "%.3f");
+    ImGui::InputFloat3("Camera Rotation", camRot, "%.3f");
+
+    ImGui::End();
+    ImGui::PopStyleVar();
 }
-
-SControlPanel::~SControlPanel() 
-{}
 
 void SControlPanel::Update(float deltaTime) {}

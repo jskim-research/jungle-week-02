@@ -5,7 +5,7 @@
 
 SPropertyPanel::SPropertyPanel(FString name) : SUIPanel(std::move(name)) 
 {
-    TranslationXEditText = new SUIEditableText("##Translation X");
+    /*TranslationXEditText = new SUIEditableText("##Translation X");
     TranslationYEditText = new SUIEditableText("##Translation Y");
     TranslationZEditText = new SUIEditableText("Translation");
     RotationXEditText = new SUIEditableText("##Rotation X");
@@ -33,9 +33,17 @@ SPropertyPanel::SPropertyPanel(FString name) : SUIPanel(std::move(name))
     AddChild(RotationHorizontalPanel);
     AddChild(ScaleHorizontalPanel);
 
-    SetSize(300, 200);
+    SetSize(300, 200);*/
 }
 
 SPropertyPanel::~SPropertyPanel() {}
 
-void SPropertyPanel::Update(float deltaTime) {}
+void SPropertyPanel::Render() 
+{
+
+}
+
+void SPropertyPanel::Update(float deltaTime) 
+{
+
+}

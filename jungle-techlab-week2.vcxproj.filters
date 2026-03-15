@@ -46,6 +46,17 @@
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UIEditableText.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UIButton.cpp" />
     <ClInclude Include="Engine\Source\Runtime\Slate\Public\UIHorizontalPanel.h" />
+    <ClCompile Include="Engine\Source\Editor\Private\LevelEditor\ControlPanel.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\LevelEditor\LevelEditor.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\OutputLog.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\LevelEditor\PropertyPanel.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Core\Private\Logging\LogOutputDevice.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Core\Private\GenericPlatform\GenericPlatformMemory.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Core\Private\HAL\MemoryBase.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Core\Private\HAL\UnrealMemory.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Core\Private\Windows\WindowsPlatformMemory.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Engine\Private\EngineGlobals.cpp" />
+    <ClCompile Include="Engine\Source\ThirdParty\imgui\imgui_stdlib.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Extras\Sphere.h" />
@@ -125,9 +136,17 @@
     <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\UIEditableText.h" />
     <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\UIButton.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Logging\LogMacros.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Engine\Source\Runtime\Core\Public\Logging\dummy" />
-    <None Include="Engine\Source\Runtime\Core\Private\Logging\dummy" />
+    <ClInclude Include="Engine\Source\Editor\Public\LevelEditor\ControlPanel.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\LevelEditor\LevelEditor.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\LevelEditor\PropertyPanel.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\OutputLog.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\GenericPlatform\GenericPlatformMemory.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\HAL\MemoryBase.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Logging\LogOutputDevice.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\HAL\PlatformMemory.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\HAL\UnrealMemory.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Windows\WindowsPlatformMemory.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\EngineGlobals.h" />
+    <ClInclude Include="Engine\Source\ThirdParty\imgui\imgui_stdlib.h" />
   </ItemGroup>
 </Project>
