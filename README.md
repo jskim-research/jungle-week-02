@@ -49,6 +49,7 @@ The simple graphics engine
 - 회전 단위: Degree
 - 면 노말 벡터 구하는 기준: CCW
 - NDC 범위: [-1, -1, 0] ~ [1, 1, 1]
+- 오일러 각의 적용 및 연산 순서: Yaw → Pitch → Roll
 
 ### Code
 
