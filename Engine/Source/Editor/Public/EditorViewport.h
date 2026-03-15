@@ -4,11 +4,13 @@
 #include "Runtime/Core/Public/HAL/Platform.h"
 
 class FEditorViewportClient;
+class UWorld;
 
 class FEditorViewport : public FGenericApplicationMessageHandler
 {
   public:
-    explicit FEditorViewport(FEditorViewportClient *InViewportClient);
+    FEditorViewport();
+    virtual ~FEditorViewport();
 
     virtual bool OnKeyDown(const FKeyEvent &InKeyEvent) override;
     virtual bool OnKeyUp(const FKeyEvent &InKeyEvent) override;
@@ -20,6 +22,8 @@ class FEditorViewport : public FGenericApplicationMessageHandler
 
     void Tick(float InDeltaTime);
     void Draw(int32 InWindowWidth, int32 InWindowHeight);
+
+    void SetWorld(UWorld *InWorld);
 
     FEditorViewportClient *GetViewportClient() const { return ViewportClient; }
 

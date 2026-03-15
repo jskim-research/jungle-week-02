@@ -1,20 +1,44 @@
 #include "Engine/Engine.h"
+#include "Editor/public/EditorViewport.h"
 
-FEngine::FEngine() : World(), EditorViewportClient() {}
+FEngine::FEngine() : World()
+{
+    EditorViewport = new FEditorViewport();
+}
 
-FEngine::~FEngine() = default;
+FEngine::~FEngine()
+{
+    delete EditorViewport;
+    EditorViewport = nullptr;
+}
 
 bool FEngine::Init()
 {
-    EditorViewportClient.SetWorld(&World);
+    if (EditorViewport)
+    {
+        EditorViewport->SetWorld(&World);
+    }
     return true;
 }
 
 void FEngine::Shutdown() { ClearWorld(); }
 
-void FEngine::Tick(float DeltaTime) { EditorViewportClient.Tick(DeltaTime); }
+void FEngine::Tick(float DeltaTime)
+{
+    if (EditorViewport)
+    {
+        EditorViewport->Tick(DeltaTime);
+    }
+}
 
-void FEngine::Render() { EditorViewportClient.Draw(); }
+void FEngine::Render()
+{
+    if (EditorViewport)
+    {
+        // TODO: Pass actual window dimensions
+        EditorViewport->Draw(0, 0);
+    }
+}
 
 void FEngine::ClearWorld()
 {
@@ -26,9 +50,9 @@ UWorld &FEngine::GetWorld() { return World; }
 
 const UWorld &FEngine::GetWorld() const { return World; }
 
-FEditorViewportClient &FEngine::GetEditorViewportClient() { return EditorViewportClient; }
+FEditorViewport *FEngine::GetEditorViewport() { return EditorViewport; }
 
-const FEditorViewportClient &FEngine::GetEditorViewportClient() const
+const FEditorViewport *FEngine::GetEditorViewport() const
 {
-    return EditorViewportClient;
+    return EditorViewport;
 }

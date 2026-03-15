@@ -1,9 +1,23 @@
 #include "Editor/public/EditorViewport.h"
 #include "Editor/public/EditorViewportClient.h"
 
-FEditorViewport::FEditorViewport(FEditorViewportClient *InViewportClient)
-    : ViewportClient(InViewportClient)
+FEditorViewport::FEditorViewport()
+    : ViewportClient(new FEditorViewportClient())
 {
+}
+
+FEditorViewport::~FEditorViewport()
+{
+    delete ViewportClient;
+    ViewportClient = nullptr;
+}
+
+void FEditorViewport::SetWorld(UWorld *InWorld)
+{
+    if (ViewportClient != nullptr)
+    {
+        ViewportClient->SetWorld(InWorld);
+    }
 }
 
 bool FEditorViewport::OnKeyDown(const FKeyEvent &InKeyEvent)

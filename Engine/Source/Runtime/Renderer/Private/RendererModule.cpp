@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include "Engine/Source/Runtime/Renderer/Public/RendererModule.h"
 #include "Engine/Extras/Sphere.h"
-#include "Engine/Source/Editor/public/EditorViewportClient.h"
+#include "Engine/Source/Editor/public/EditorViewport.h"
 #include "Engine/Source/Runtime/Core/CoreGlobals.h"
 #include "Engine/Source/Runtime/Engine/Public/StaticMeshSceneProxy.h"
 #include "Engine/Source/ThirdParty/imgui/imgui_impl_win32.h"
