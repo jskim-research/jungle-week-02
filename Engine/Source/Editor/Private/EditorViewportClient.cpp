@@ -28,6 +28,8 @@ void FEditorViewportClient::SetCameraLocation(const FVector &InLocation)
     CameraController.ResetVelocity();
 }
 
+FVector FEditorViewportClient::GetCameraLocation() const { return CameraState.Position; }
+
 void FEditorViewportClient::SetCameraRotation(float InYawDegrees, float InPitchDegrees,
                                               float InRollDegrees)
 {
@@ -37,9 +39,22 @@ void FEditorViewportClient::SetCameraRotation(float InYawDegrees, float InPitchD
     CameraController.ResetVelocity();
 }
 
+void FEditorViewportClient::GetCameraRotation(float &OutYawDegrees, float &OutPitchDegrees,
+                                              float &OutRollDegrees) const
+{
+    OutYawDegrees = CameraState.YawDegrees;
+    OutPitchDegrees = CameraState.PitchDegrees;
+    OutRollDegrees = CameraState.RollDegrees;
+}
+
 void FEditorViewportClient::SetCameraFov(float InVerticalFovDegrees)
 {
     ViewState.VerticalFovDegrees = Clamp(InVerticalFovDegrees, 5.0f, 170.0f);
+}
+
+float FEditorViewportClient::GetCameraFov() const
+{
+    return ViewState.VerticalFovDegrees;
 }
 
 void FEditorViewportClient::SetScreenView(FSceneView *InScreenView) { ScreenView = InScreenView; }
