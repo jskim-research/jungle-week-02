@@ -92,18 +92,6 @@ private:
     SUIHorizontalPanel *RotationHorizontalPanel;
     SUIHorizontalPanel *ScaleHorizontalPanel;
 
-	SUIPanel *ConsolePanel;
-    SUIText  *ConsoleDescText;
-    SUIText  *ConsoleDescHelpText;
-    SUIButton    *AddDebugTextButton;
-    SUIButton    *AddDebugErrorButton;
-    SUIButton    *ClearButton;
-    SUIButton    *CopyButton;
-    SUIButton    *OptionsButton;
-    SUIEditableText *OptionsText;
-    SUIText         *ConsoleBelowText;
-
-    SUIHorizontalPanel *ConsolePanel_AboveButtons;
 
 	std::function<void()> OnClicked;
   private:
