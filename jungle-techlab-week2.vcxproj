@@ -177,6 +177,7 @@
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\SceneComponent.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\SphereComp.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\StaticMeshComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\EngineGlobals.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\Engine.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\PrimitiveType.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\SceneIO.h" />
@@ -235,6 +236,7 @@
     <ClCompile Include="Engine\Source\Runtime\Engine\Private\Components\PrimitiveComponent.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Engine\Private\Components\SceneComponent.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Engine\Private\Components\SphereComp.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Engine\Private\EngineGlobals.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Engine\Private\Engine\Engine.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Engine\Private\Engine\PrimitiveType.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Engine\Private\Engine\SceneIO.cpp" />
