@@ -1,4 +1,4 @@
-#include "Engine/Source/Editor/Public/SOutputLog.h"
+#include "OutputLog.h"
 #include "ThirdParty/imgui/imgui.h"
 
 SOutputLog::SOutputLog(FString name) : SUIPanel(std::move(name)) {}
@@ -7,7 +7,9 @@ void SOutputLog::Log(ELogVerbosity Verbosity, const char *Message)
 {
     // TODO: Change Deque
     if (LogEntries.size() >= 100)
+    {
         LogEntries.erase(LogEntries.begin());
+    }
 
     LogEntries.push_back({Verbosity, FString(Message)});
     bScrollToBottom = true;
