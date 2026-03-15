@@ -1,31 +1,31 @@
 #include "LaunchEngineLoop.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/Source/Editor/Public/SOutputLog.h"
+#include "Engine/Source/Runtime/Core/CoreGlobals.h"
+#include "Engine/Source/Runtime/Core/Public/Logging/LogOutputDevice.h"
 #include "Engine/StaticMesh.h"
-#include "Runtime/SlateCore/Public/UIManager.h"
-#include "Runtime/Slate/Public/UIPanel.h"
-#include "Runtime/Slate/Public/Widgets/UIText.h"
-#include "Runtime/Slate/Public/Widgets/UISeparator.h"
-#include "Runtime/Slate/Public/Widgets/UICombo.h"
-#include "Runtime/Slate/Public/Widgets/UIButton.h"
-#include "Runtime/Slate/Public/Widgets/UIEditableText.h"
-#include "Runtime/Slate/Public/Widgets/UICheckbox.h"
-#include "Runtime/Slate/Public/UIHorizontalPanel.h"
 #include "HAL/Platform.h"
+#include "Logging/LogMacros.h"
 #include "PrimitiveSceneProxy.h"
+#include "Runtime/ApplicationCore/Public/Windows/WindowsApplication.h"
+#include "Runtime/Slate/Public/UIHorizontalPanel.h"
+#include "Runtime/Slate/Public/UIPanel.h"
+#include "Runtime/Slate/Public/Widgets/UIButton.h"
+#include "Runtime/Slate/Public/Widgets/UICheckbox.h"
+#include "Runtime/Slate/Public/Widgets/UICombo.h"
+#include "Runtime/Slate/Public/Widgets/UIEditableText.h"
+#include "Runtime/Slate/Public/Widgets/UISeparator.h"
+#include "Runtime/Slate/Public/Widgets/UIText.h"
+#include "Runtime/SlateCore/Public/UIManager.h"
 #include "Scene.h"
 #include "StaticMeshSceneProxy.h"
-#include "Runtime/ApplicationCore/Public/Windows/WindowsApplication.h"
-#include "Engine/Source/Runtime/Core/CoreGlobals.h"
-#include "Engine/Source/Editor/Public/SOutputLog.h"
-#include "Engine/Source/Runtime/Core/Public/Logging/LogOutputDevice.h"
-#include "Logging/LogMacros.h"
 
 FEngineLoop::FEngineLoop() {}
 
 int32 FEngineLoop::PreInit(const TCHAR *CmdLine) { return 0; }
 
 int32 FEngineLoop::Init()
-{ 
+{
     bool bResult;
 
     Application = FWindowsApplication::Create();
@@ -34,7 +34,7 @@ int32 FEngineLoop::Init()
         return 1;
 
     Application->ShowWindow();
-    //Application->SetMessageHandler(&EditorViewport);
+    // Application->SetMessageHandler(&EditorViewport);
 
     Renderer = new FRendererModule;
     Renderer->StartupModule((HWND)Application->GetNativeWindowHandle());
@@ -76,7 +76,7 @@ int32 FEngineLoop::Init()
     CameraLocHorizontalPanel->AddChild(CameraLocZEditText);
     CameraRotHorizontalPanel->AddChild(CameraRotXEditText);
     CameraRotHorizontalPanel->AddChild(CameraRotYEditText);
-    CameraRotHorizontalPanel->AddChild(CameraRotZEditText);    
+    CameraRotHorizontalPanel->AddChild(CameraRotZEditText);
 
     NewSceneButton->SetText("New scene");
     SaveSceneButton->SetText("Save scene");
@@ -85,9 +85,9 @@ int32 FEngineLoop::Init()
     FPSText->SetText("FPS");
 
     SpawnButton->SetText("Spawn");
-    OnClicked = [this]() { this->FPSText->SetText("Button Clicked");};
+    OnClicked = [this]() { this->FPSText->SetText("Button Clicked"); };
     SpawnButton->OnClicked = OnClicked;
-    
+
     HelloText->SetText("Hello jungle World!");
 
     SpawnHorizontalPanel->AddChild(SpawnButton);
@@ -114,7 +114,7 @@ int32 FEngineLoop::Init()
     SUIManager::Get().RegisterPanel(ControlPanel);
 
     /*
-        Property Window    
+        Property Window
     */
     PropertyPanel = new SUIPanel("Jungle Property Window");
 
@@ -152,7 +152,7 @@ int32 FEngineLoop::Init()
     /*
         Output Log
     */
-    SOutputLog* OutputLog = new SOutputLog("Output Log");
+    SOutputLog *OutputLog = new SOutputLog("Output Log");
     OutputLog->SetSize(1000, 300);
     OutputLog->SetPosition(12, 720);
     SUIManager::Get().RegisterPanel(OutputLog);
@@ -165,11 +165,7 @@ int32 FEngineLoop::Init()
     return 0;
 }
 
-void FEngineLoop::Exit()
-{
-    
-    Application->DestroyApplicationWindow();
-}
+void FEngineLoop::Exit() { Application->DestroyApplicationWindow(); }
 
 void FEngineLoop::Tick()
 {

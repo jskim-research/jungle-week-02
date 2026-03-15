@@ -9,9 +9,7 @@ enum class ELogVerbosity
 
 class FLogOutputDevice
 {
-public:
+  public:
     virtual ~FLogOutputDevice() = default;
-    virtual void Log(ELogVerbosity Verbosity, const char* Message) = 0;
+    virtual void Log(ELogVerbosity Verbosity, const char *Message) = 0;
 };
-
-extern FLogOutputDevice* GLog;
