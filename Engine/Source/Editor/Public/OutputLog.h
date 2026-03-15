@@ -1,10 +1,10 @@
 #pragma once
 
-#include "Engine/Source/Runtime/Core/Public/Containers/Array.h"
-#include "Engine/Source/Runtime/Core/Public/Containers/UnrealString.h"
-#include "Engine/Source/Runtime/Core/Public/Logging/LogOutputDevice.h"
-#include "Engine/Source/Runtime/Slate/Public/UIPanel.h"
-#include "Runtime/Core/Public/HAL/Platform.h"
+#include "Containers/Array.h"
+#include "Containers/UnrealString.h"
+#include "Logging/LogOutputDevice.h"
+#include "UIPanel.h"
+#include "HAL/Platform.h"
 
 class SUIButton;
 

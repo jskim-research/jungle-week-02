@@ -1,21 +1,12 @@
 ﻿#pragma once
 
-#include "HAL/Platform.h"
-#include <vector>
 #include "Engine/Source/Runtime/Core/Public/HAL/Platform.h"
 #include "Engine/Source/Runtime/Renderer/Public/RendererModule.h"
+#include "HAL/Platform.h"
 #include "Scene.h"
-#include <functional>
-
-class SUIPanel;
-class SUIText;
-class SUISeparator;
-class SUICombo;
-class SUIButton;
-class SUIEditableText;
-class SUICheckbox;
-class SUIHorizontalPanel;
+#include <vector>
 #include <windows.h>
+#include "LevelEditor/LevelEditor.h"
 
 class FEngine;
 class FGenericApplication;
@@ -50,61 +41,21 @@ class FEngineLoop
 
     /**
      * Set DeltaTime.
-     * 
+     *
      * \param InDeltaTime : unit is second
      */
-    void SetDeltaTime(double InDeltaTime) { DeltaTime = InDeltaTime; }
+    void   SetDeltaTime(double InDeltaTime) { DeltaTime = InDeltaTime; }
     double GetDeltaTime() const { return DeltaTime; }
 
-private:
-	 FRendererModule* Renderer;
-	 // 테스트용 (실제론 UWorld 밑으로 가야함)
-         FScene         *Scene;
+  private:
+    FRendererModule *Renderer;
+    // 테스트용 (실제론 UWorld 밑으로 가야함)
+    FScene *Scene;
 
-	// 테스트용 UI (상태 관리가 필요. 나중에 객체로 수정)
-    SUIPanel     *ControlPanel;
-
-    SUIText      *HelloText;
-    SUIText      *FPSText;
-    SUISeparator *Separator;
-    SUICombo     *PrimitiveCombo;
-    SUIButton    *SpawnButton;
-    SUIEditableText *SpawnNumEditText;
-    SUIEditableText *SceneNameEditText;
-    SUIButton       *NewSceneButton;
-    SUIButton       *SaveSceneButton;
-    SUIButton       *LoadSceneButton;
-    SUICheckbox     *OrthogonalCheckbox;
-    SUIEditableText *FOVEditText;
-    SUIEditableText *CameraLocXEditText;
-    SUIEditableText *CameraLocYEditText;
-    SUIEditableText *CameraLocZEditText;
-    SUIEditableText *CameraRotXEditText;
-    SUIEditableText *CameraRotYEditText;
-    SUIEditableText    *CameraRotZEditText;
-    SUIHorizontalPanel *SpawnHorizontalPanel;
-    SUIHorizontalPanel *CameraLocHorizontalPanel;
-    SUIHorizontalPanel *CameraRotHorizontalPanel;
-	
-	SUIPanel *PropertyPanel;
-    SUIEditableText *TranslationXEditText;
-    SUIEditableText *TranslationYEditText;
-    SUIEditableText *TranslationZEditText;
-    SUIEditableText *RotationXEditText;
-    SUIEditableText *RotationYEditText;
-    SUIEditableText *RotationZEditText;
-    SUIEditableText *ScaleXEditText;
-    SUIEditableText *ScaleYEditText;
-    SUIEditableText    *ScaleZEditText;
-    SUIHorizontalPanel *TranslationHorizontalPanel;
-    SUIHorizontalPanel *RotationHorizontalPanel;
-    SUIHorizontalPanel *ScaleHorizontalPanel;
-
-
-	std::function<void()> OnClicked;
   private:
     FGenericApplication *Application = nullptr;
     FEngine             *Engine = nullptr;
+    FLevelEditor        *LevelEditor = nullptr;
     bool                 bIsRunning = false;
 
     /** 원래는 FApp 에서 관리하는데, 임시로 여기에 둠 */
