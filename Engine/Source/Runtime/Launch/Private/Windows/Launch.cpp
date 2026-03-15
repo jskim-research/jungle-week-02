@@ -1,7 +1,10 @@
 #include <windows.h>
-#include "Engine/Source/Runtime/Launch/Public/LaunchEngineLoop.h"
-#include "Engine/Source/Runtime/Core/Public/HAL/Platform.h"
-#include "Engine/Source/Runtime/Core/CoreGlobals.h"
+#include "Runtime/Launch/Public/LaunchEngineLoop.h"
+#include "Runtime/Core/Public/HAL/Platform.h"
+#include "Runtime/Core/Public/HAL/PlatformMemory.h"
+#include "Runtime/Core/Public/HAL/UnrealMemory.h"
+#include "Runtime/Core/Public/HAL/MemoryBase.h"
+#include "Runtime/Core/CoreGlobals.h"
 
 #pragma comment(lib, "user32")
 #pragma comment(lib, "d3d11")
@@ -20,6 +23,10 @@ int32 Main(const TCHAR* CmdLine)
     bool          bLimitFrame = false;
     const int32   TargetFPS = 60;
 
+    int *a = new int[4];
+    printf("%d\n", GMalloc->MallocStats.CurrentAllocationBytes);
+
+    GEngineLoop.PreInit(CmdLine);
     GEngineLoop.Init();
 
     QueryPerformanceFrequency(&Frequency);
@@ -28,6 +35,7 @@ int32 Main(const TCHAR* CmdLine)
     {
         QueryPerformanceCounter(&StartTime);
 
+        GEngineLoop.SetDeltaTime(ElapsedTime / 1000.0);
         GEngineLoop.Tick();
 
         if (bLimitFrame)
@@ -55,6 +63,10 @@ int32 Main(const TCHAR* CmdLine)
 
 int32 LaunchWindowsStartup(HINSTANCE hInInstance, HINSTANCE hPrevInstance, char*, int32 nCmdShow, const TCHAR* CmdLine)
 {
+    // 환경 세팅
+    FPlatformMemory::Init();
+    GMalloc = new FMalloc;
+
     int32 ErrorLevel = Main(CmdLine);
     return ErrorLevel;
 }
