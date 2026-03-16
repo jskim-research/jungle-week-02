@@ -236,6 +236,7 @@
     <ClCompile Include="Engine\Source\Runtime\Core\Private\HAL\MemoryBase.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\HAL\UnrealMemory.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\Matrix.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\Rotator.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\Vector.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\Vector4.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Misc\CoreGlobals.cpp" />
