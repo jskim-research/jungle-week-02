@@ -18,6 +18,10 @@
 #include "Runtime/CoreUObject/Public/Object.h"
 #include "GameFramework/Actor.h"
 
+#include "Logging/LogMacros.h"
+#include "Runtime/Core/CoreGlobals.h"
+
+
 FEngineLoop GEngineLoop;
 
 int32 Main(const TCHAR* CmdLine)

@@ -1,9 +1,9 @@
 #include "Engine/World.h"
+#include "Components/SceneComponent.h"
 #include "GameFramework/Actor.h"
 #include "Logging/LogMacros.h"
 #include "Runtime/Core/CoreGlobals.h"
-#include "Runtime/CoreUObject/Public/UObject/UObjectGlobals.h"
-#include "Runtime/Engine/Public/Components/SceneComponent.h"
+#include "UObject/UObjectGlobals.h"
 
 UWorld::UWorld() = default;
 
@@ -54,7 +54,20 @@ void UWorld::ClearActors()
     Actors.clear();
 }
 
-void UWorld::ClearPrimitives() { Scene->Primitives.clear(); }
+void UWorld::ClearPrimitives()
+{
+    if (Scene == nullptr)
+    {
+        return;
+    }
+
+    for (FPrimitiveSceneProxy *Primitive : Scene->Primitives)
+    {
+        delete Primitive;
+    }
+
+    Scene->Primitives.clear();
+}
 
 void UWorld::ClearAll()
 {
@@ -62,7 +75,15 @@ void UWorld::ClearAll()
     ClearPrimitives();
 }
 
-void UWorld::AddPrimitive(FPrimitiveSceneProxy *InPrimitive) {}
+void UWorld::AddPrimitive(FPrimitiveSceneProxy *InPrimitive)
+{
+    if (Scene == nullptr || InPrimitive == nullptr)
+    {
+        return;
+    }
+
+    Scene->AddPrimitive(InPrimitive);
+}
 
 TArray<AActor *> &UWorld::GetActors() { return Actors; }
 

@@ -68,7 +68,7 @@ void SPropertyPanel::Render()
 
 void SPropertyPanel::Update(float deltaTime) {}
 
-void SPropertyPanel::SetViewportClient(FEditorViewportClient *InEditorViewportClient) 
+void SPropertyPanel::SetCameraportClient(FEditorViewportClient *InEditorViewportClient)
 {
     EditorViewportClient = InEditorViewportClient;
 }

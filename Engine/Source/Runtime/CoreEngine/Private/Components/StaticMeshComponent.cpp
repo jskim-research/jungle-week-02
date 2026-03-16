@@ -1,7 +1,7 @@
-#include "Runtime/Engine/Public/Components/StaticMeshComponent.h"
-#include "Runtime/Engine/Public/Engine/World.h"
-#include "Runtime/Engine/Public/GameFramework/Actor.h"
-#include "Runtime/Engine/Public/StaticMeshSceneProxy.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/World.h"
+#include "GameFramework/Actor.h"
+#include "StaticMeshSceneProxy.h"
 
 void UStaticMeshComponent::OnRegister()
 {

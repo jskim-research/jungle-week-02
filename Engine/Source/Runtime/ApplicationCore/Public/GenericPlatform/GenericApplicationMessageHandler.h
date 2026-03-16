@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Input/InputEvent.h"
 #include "HAL/Platform.h"
+#include "Input/InputEvent.h"
 #include <cstdint>
 
 
@@ -22,4 +22,5 @@ class FGenericApplicationMessageHandler
     virtual bool OnMouseWheel(float Delta, int32 X, int32 Y) = 0;
 
     virtual bool OnSizeChanged(int32 Width, int32 Height) = 0;
+    virtual void OnFocusLost() = 0;
 };

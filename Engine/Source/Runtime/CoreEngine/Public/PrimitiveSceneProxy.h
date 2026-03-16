@@ -2,11 +2,15 @@
 
 #include "Math/Matrix.h"
 
+class UPrimitiveComponent;
+
 class FPrimitiveSceneProxy
 {
   public:
-    virtual ~FPrimitiveSceneProxy() = default;
+    FPrimitiveSceneProxy(UPrimitiveComponent *InComponent);
 
-  public:
+    const FMatrix &GetModelMatrix() const { return ModelMatrix; }
+
+  protected:
     FMatrix ModelMatrix = FMatrix::Identity;
 };

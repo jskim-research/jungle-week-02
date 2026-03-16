@@ -12,7 +12,7 @@ struct FEditorComputedView
     float   ViewWidth = 1.0f;
     float   ViewHeight = 1.0f;
 
-    static FEditorComputedView BuildPerspective(const FVector  &ViewLocation,
+    static FEditorComputedView BuildPerspective(const FVector  &CaemeraLocation,
                                                 const FRotator &ViewRotation, float InViewWidth,
                                                 float InViewHeight, float VerticalFovDegrees,
                                                 float NearPlane, float FarPlane);

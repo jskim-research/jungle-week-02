@@ -11,10 +11,16 @@ void FRendererModule::StartupModule(HWND hWnd)
     RHI.Initialize(hWnd);
     MeshRenderer.Initialize(&RHI);
     EditorOverlayRenderer.Initialize(&RHI, &MeshRenderer);
+
+    if (Scene == nullptr)
+    {
+        Scene = new FScene();
+    }
 }
 
 void FRendererModule::ShutdownModule()
 {
+    delete Scene;
     Scene = nullptr;
 
     EditorOverlayRenderer.Shutdown();
@@ -65,7 +71,7 @@ void FRendererModule::RenderWorld(const FSceneView *InSceneView, const FVector4 
         return;
     }
 
-    const FMatrix &View = InSceneView->GetViewMatrix();
+    const FMatrix &View = InSceneView->GetCameraMatrix();
     const FMatrix &Projection = InSceneView->GetProjectionMatrix();
 
     MeshRenderer.PrepareShader();
@@ -87,7 +93,7 @@ void FRendererModule::RenderWorld(const FSceneView *InSceneView, const FVector4 
             continue;
         }
 
-        MeshRenderer.UpdateConstant(PrimitiveSceneProxy->ModelMatrix.GetTranspose(),
+        MeshRenderer.UpdateConstant(PrimitiveSceneProxy->GetModelMatrix().GetTranspose(),
                                     View.GetTranspose(), Projection.GetTranspose(), Color);
 
         MeshRenderer.RenderPrimitive(

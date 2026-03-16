@@ -2,7 +2,7 @@
 
 #include "Containers/Array.h"
 #include "Math/Vector.h"
-#include "Runtime/Engine/Public/PrimitiveSceneProxy.h"
+#include "PrimitiveSceneProxy.h"
 #include "Runtime/Renderer/Public/Scene.h"
 
 class AActor;

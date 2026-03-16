@@ -1,32 +1,30 @@
 #include "Editor/Editor.h"
 #include "Editor/ControlPanel.h"
 #include "Editor/PropertyPanel.h"
-#include "Editor/EditorViewport.h"
+#include "EditorViewport.h"
 #include "EditorViewportClient.h"
-#include "EngineGlobals.h"
 #include "OutputLog.h"
 #include <Runtime/Core/CoreGlobals.h>
 #include <UIManager.h>
+#include "EngineGlobals.h"
+
 
 void FEditor::Init()
 {
-    EditorViewport = new FEditorViewport;
-    FEditorViewportClient* ViewportClient = new FEditorViewportClient();
-    
-    EditorViewport->SetEditorViewportClient(ViewportClient);
-    ViewportClient->SetScreenView(GSceneView);
+    EditorViewport = new FEditorViewport();
+    EditorViewportClient = new FEditorViewportClient();
 
-    FEditorViewportClient *ViewportClient = new FEditorViewportClient();
-    ViewportClient->SetWorld(&GEngine->GetWorld());
-    EditorViewport->SetEditorViewportClient(ViewportClient);
+    EditorViewportClient->SetSceneView(GSceneView);
+    EditorViewportClient->SetWorld(&GEngine->GetWorld());
+    EditorViewport->SetEditorViewportClient(EditorViewportClient);
 
     ControlPanel = new SControlPanel("Jungle Control Panel");
-    ControlPanel->SetViewportClient(ViewportClient);
+    ControlPanel->SetViewportClient(EditorViewportClient);
     ControlPanel->SetSize(530, 330);
     ControlPanel->SetPosition(7, 7);
 
     PropertyPanel = new SPropertyPanel("Jungle Property Window");
-    PropertyPanel->SetViewportClient(ViewportClient);
+    PropertyPanel->SetCameraportClient(EditorViewportClient);
     PropertyPanel->SetPosition(636, 7);
     PropertyPanel->SetSize(300, 200);
 
@@ -43,11 +41,13 @@ void FEditor::Init()
 
 void FEditor::Tick(float deltaTime, int32 Width, int32 Height)
 {
+    (void)Width;
+    (void)Height;
+
     if (EditorViewport && EditorViewport->GetEditorViewportClient())
     {
-        FEditorViewportClient* Client = EditorViewport->GetEditorViewportClient();
-        Client->Update(deltaTime);
-        Client->Draw(static_cast<float>(Width), static_cast<float>(Height));
+        FEditorViewportClient *Client = EditorViewport->GetEditorViewportClient();
+        Client->Tick(deltaTime);
     }
 }
 
@@ -75,7 +75,4 @@ void FEditor::Exit()
 
 FEditorViewport *FEditor::GetEditorViewport() { return EditorViewport; }
 
-FEditorViewportClient *FEditor::GetEditorViewportClient()
-{
-    return EditorViewport ? EditorViewport->GetEditorViewportClient() : nullptr;
-}
+FEditorViewportClient *FEditor::GetEditorViewportClient() { return EditorViewportClient; }

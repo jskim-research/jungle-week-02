@@ -10,12 +10,12 @@ class FSceneView
   public:
     void SetComputedView(const FEditorComputedView &InComputedView);
 
-    const FMatrix &GetViewMatrix() const { return ViewMatrix; }
+    const FMatrix &GetCameraMatrix() const { return ViewMatrix; }
     const FMatrix &GetProjectionMatrix() const { return ProjectionMatrix; }
     const FVector &GetEyePosition() const { return EyePosition; }
 
-    float GetViewWidth() const { return ViewWidth; }
-    float GetViewHeight() const { return ViewHeight; }
+    float GetCameraWidth() const { return ViewWidth; }
+    float GetCameraHeight() const { return ViewHeight; }
 
   private:
     FMatrix ViewMatrix;

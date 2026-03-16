@@ -6,8 +6,8 @@
 #include "Components/SphereComp.h"
 #include "Engine/PrimitiveType.h"
 #include "Engine/World.h"
+#include "EngineGlobals.h"
 #include "GameFramework/Actor.h"
-#include "Runtime/Engine/Public/EngineGlobals.h"
 #include "SceneJson.h"
 #include "SceneRawData.h"
 #include <EngineStatics.h>
@@ -48,7 +48,6 @@ namespace
             if (SphereComp != nullptr)
             {
                 SphereComp->SetClass(USphereComp::StaticClass());
-                SphereComp->Radius = 50.0f;
             }
             return SphereComp;
         }
@@ -92,7 +91,7 @@ namespace
             delete NewActor;
             return nullptr;
         }
-        //NewActor->SetWorld(&GEngine->GetWorld());
+        // NewActor->SetWorld(&GEngine->GetWorld());
         ApplyTransformToSceneComponent(NewRootComponent, InRawData);
         NewActor->SetRootComponent(NewRootComponent);
 
@@ -212,7 +211,7 @@ bool FSceneIO::ApplySceneRawData(const SceneRawData &InScene, UWorld &OutWorld)
         }
     }
 
-    UEngineStatics::SetNextUUID(InScene.NextUUID); //Set UUID
+    UEngineStatics::SetNextUUID(InScene.NextUUID); // Set UUID
     return true;
 }
 

@@ -17,6 +17,4 @@ void UActorComponent::RegisterComponent()
 	}
 }
 
-void UActorComponent::OnRegister() {}
-
 bool UActorComponent::IsRegistered() const { return bRegistered; }

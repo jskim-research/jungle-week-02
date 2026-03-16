@@ -2,15 +2,16 @@
 #include "Editor/Public/SceneIO.h"
 #include "EditorViewportClient.h"
 #include "EngineGlobals.h"
+#include "GameFramework/Actor.h"
 #include "HAL/Platform.h"
 #include "Logging/LogMacros.h"
 #include "Math/Rotator.h"
 #include "Runtime/Core/CoreGlobals.h"
 #include "SceneJson.h"
+#include <Components/SphereComp.h>
 #include <imgui.h>
 #include <imgui_stdlib.h>
 #include <random>
-#include <Components/SphereComp.h>
 
 SControlPanel::SControlPanel(FString name) : SUIPanel(std::move(name)) {}
 
@@ -53,15 +54,15 @@ void SControlPanel::Render()
     // TODO: after fix Cube, Plane, SphereComp
     if (bSpawnActor)
     {
-        //switch (CurrentItem)
+        // switch (CurrentItem)
         //{
-        //case 0: // Sphere
-        //    
-        //    break;
-        //case 1: // Cube
+        // case 0: // Sphere
+        //
+        //     break;
+        // case 1: // Cube
 
         //    break;
-        //case 2: // Plane
+        // case 2: // Plane
 
         //    break;
         //}
@@ -95,6 +96,11 @@ void SControlPanel::Render()
      */
     if (ImGui::Button("New Scene"))
     {
+        if (EditorViewportClient)
+        {
+            EditorViewportClient->SetSelectedActor(nullptr);
+        }
+
         GEngine->GetWorld().ClearAll();
     }
     if (ImGui::Button("Save Scene"))
@@ -104,13 +110,18 @@ void SControlPanel::Render()
         {
             UE_LOG(LogFile, Log, "Save File Success Path: %s", FilePath.c_str());
         }
-        else 
+        else
         {
             UE_LOG(LogFile, Error, "Save File Failed.");
         }
     }
     if (ImGui::Button("Load Scene"))
     {
+        if (EditorViewportClient)
+        {
+            EditorViewportClient->SetSelectedActor(nullptr);
+        }
+
         FString FilePath = SceneName + ".Scene";
         if (FSceneIO::LoadSceneFromFile(FilePath, GEngine->GetWorld()))
         {
@@ -152,11 +163,11 @@ void SControlPanel::Render()
         /**
          * Camera Location.
          */
-        CameraPos = EditorViewportClient->GetViewLocation();
+        CameraPos = EditorViewportClient->GetCameraLocation();
         ImGui::InputFloat3("Camera Location", &CameraPos.X, "%.3f");
         if (ImGui::IsItemDeactivatedAfterEdit())
         {
-            EditorViewportClient->SetViewLocation(CameraPos);
+            EditorViewportClient->SetCameraLocation(CameraPos);
 
             UE_LOG(LogProperty, Log, "Camera Position: (%.3f, %.3f, %.3f)", CameraPos.X,
                    CameraPos.Y, CameraPos.Z);
@@ -164,11 +175,11 @@ void SControlPanel::Render()
         /**
          * Camera Rotation.
          */
-        CameraRot = EditorViewportClient->GetViewRotation();
+        CameraRot = EditorViewportClient->GetCameraRotation();
         ImGui::InputFloat3("Camera Rotation", &CameraRot.Pitch, "%.3f");
         if (ImGui::IsItemDeactivatedAfterEdit())
         {
-            EditorViewportClient->SetViewRotation(CameraRot);
+            EditorViewportClient->SetCameraRotation(CameraRot);
 
             UE_LOG(LogProperty, Log, "Camera Position: (%.3f, %.3f, %f)", CameraRot.Pitch,
                    CameraRot.Yaw, CameraRot.Roll);
@@ -179,10 +190,7 @@ void SControlPanel::Render()
     ImGui::PopStyleVar();
 }
 
-void SControlPanel::Update(float deltaTime)
-{
-    (void)deltaTime;
-}
+void SControlPanel::Update(float deltaTime) { (void)deltaTime; }
 
 void SControlPanel::SetViewportClient(FEditorViewportClient *InEditorViewportClient)
 {

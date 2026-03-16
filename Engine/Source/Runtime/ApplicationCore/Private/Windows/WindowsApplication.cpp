@@ -1,9 +1,11 @@
 #include "Windows/WindowsApplication.h"
 #include "Engine/Source/ThirdParty/imgui/imgui_impl_win32.h"
+#include "EngineGlobals.h"
 #include "Input/InputEvent.h"
 #include <Windows.h>
 #include <windowsx.h>
-#include "EngineGlobals.h"
+#include "Runtime/Core/CoreGlobals.h"
+#include "Logging/LogMacros.h"
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam,
                                                              LPARAM lParam);
@@ -17,14 +19,8 @@ namespace
     int32 GetMouseY(LPARAM InLParam) { return static_cast<int32>(GET_Y_LPARAM(InLParam)); }
 } // namespace
 
-extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam,
-                                                             LPARAM lParam);
-
 LRESULT CALLBACK AppWndProc(HWND HWnd, UINT Message, WPARAM WParam, LPARAM LParam)
 {
-    if (ImGui_ImplWin32_WndProcHandler(HWnd, Message, WParam, LParam))
-        return true;
-
     if (GWindowsApplication != nullptr)
     {
         return GWindowsApplication->ProcessMessage(HWnd, Message, WParam, LParam);
@@ -48,6 +44,7 @@ FWindowsApplication *FWindowsApplication::Create() { return new FWindowsApplicat
 void FWindowsApplication::SetMessageHandler(FGenericApplicationMessageHandler *InMessageHandler)
 {
     MessageHandler = InMessageHandler;
+    UE_LOG(LogTemp, Warning, "SetMessageHandler MessageHandler=%p", MessageHandler);
 }
 
 FGenericApplicationMessageHandler *FWindowsApplication::GetMessageHandler() const
@@ -129,26 +126,29 @@ bool FWindowsApplication::ProcessMouseWheelEvent(float Delta, int32 X, int32 Y)
 LRESULT FWindowsApplication::ProcessMessage(HWND InHWnd, UINT InMessage, WPARAM InWParam,
                                             LPARAM InLParam)
 {
-    if (ImGui_ImplWin32_WndProcHandler(InHWnd, InMessage, InWParam, InLParam))
-    {
-        return 1;
-    }
+    ImGui_ImplWin32_WndProcHandler(InHWnd, InMessage, InWParam, InLParam);
 
     switch (InMessage)
     {
     case WM_KEYDOWN:
+    case WM_SYSKEYDOWN:
     {
         const EKey Key = TranslateKey(InWParam);
-        const bool bIsRepeat = (InLParam & (1 << 30)) != 0;
-        ProcessKeyDownEvent(Key, bIsRepeat);
+        if (Key != EKey::Invalid)
+        {
+            const bool bIsRepeat = (InLParam & (1 << 30)) != 0;
+            ProcessKeyDownEvent(Key, bIsRepeat);
+        }
         return 0;
     }
     case WM_KEYUP:
+    case WM_SYSKEYUP:
     {
         const EKey Key = TranslateKey(InWParam);
         ProcessKeyUpEvent(Key);
         return 0;
     }
+
     case WM_LBUTTONDOWN:
     case WM_RBUTTONDOWN:
     case WM_MBUTTONDOWN:
@@ -161,6 +161,7 @@ LRESULT FWindowsApplication::ProcessMessage(HWND InHWnd, UINT InMessage, WPARAM 
         ProcessMouseDownEvent(Button, X, Y);
         return 0;
     }
+
     case WM_LBUTTONUP:
     case WM_RBUTTONUP:
     case WM_MBUTTONUP:
@@ -171,6 +172,20 @@ LRESULT FWindowsApplication::ProcessMessage(HWND InHWnd, UINT InMessage, WPARAM 
 
         ReleaseCapture();
         ProcessMouseUpEvent(Button, X, Y);
+        return 0;
+    }
+
+    case WM_KILLFOCUS:
+    case WM_CAPTURECHANGED:
+    case WM_CANCELMODE:
+    {
+        ReleaseCapture();
+
+        if (MessageHandler != nullptr)
+        {
+            MessageHandler->OnFocusLost();
+        }
+
         return 0;
     }
     case WM_LBUTTONDBLCLK:

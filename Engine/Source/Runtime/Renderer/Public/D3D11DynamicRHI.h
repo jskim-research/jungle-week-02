@@ -22,12 +22,12 @@ class FD3D11DynamicRHI
     ID3D11DeviceContext *GetDeviceContext() const { return DeviceContext; }
     IDXGISwapChain      *GetSwapChain() const { return SwapChain; }
 
-    ID3D11RenderTargetView  *GetRenderTargetView() const { return FrameBufferRTV; }
+    ID3D11RenderTargetView  *GetRenderTarGetCamera() const { return FrameBufferRTV; }
     ID3D11DepthStencilView  *GetDepthStencilView() const { return DepthStencilView; }
     ID3D11DepthStencilState *GetDepthStencilState() const { return DepthStencilState; }
     ID3D11RasterizerState   *GetRasterizerState() const { return RasterizerState; }
 
-    const D3D11_VIEWPORT &GetViewport() const { return ViewportInfo; }
+    const D3D11_VIEWPORT &GetCameraport() const { return ViewportInfo; }
 
   private:
     void CreateDeviceAndSwapChain(HWND hWnd);
@@ -73,5 +73,5 @@ class FD3D11DynamicRHI
     ID3D11RasterizerState *RasterizerState = nullptr;
     D3D11_VIEWPORT         ViewportInfo = {};
 
-    FLOAT ClearColor[4] = {0.025f, 0.025f, 0.025f, 1.0f};
+    FLOAT ClearColor[4] = {0.25f, 0.25f, 0.25f, 1.0f};
 };

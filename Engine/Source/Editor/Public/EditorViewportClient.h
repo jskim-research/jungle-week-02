@@ -8,7 +8,6 @@
 class UWorld;
 class AActor;
 class FSceneView;
-class FRendererModule;
 
 class FEditorViewportClient
 {
@@ -19,38 +18,31 @@ class FEditorViewportClient
     {
     }
 
+    void Tick(float DeltaTime);
+    void Draw(float Width, float Height);
+    void ResetInputState();
+
     void    SetWorld(UWorld *InWorld) { World = InWorld; }
     UWorld *GetWorld() const { return World; }
 
-    void SetViewLocation(const FVector &InLocation);
-    void SetViewRotation(const FRotator &InRotation);
-
-    const FVector  &GetViewLocation() const { return CameraTransform.GetLocation(); }
-    const FRotator &GetViewRotation() const { return CameraTransform.GetRotation(); }
+    void SetSceneView(FSceneView *InSceneView) { SceneView = InSceneView; }
 
     void SetCameraLocation(const FVector &InLocation);
+    void SetCameraRotation(const FRotator &InRotation);
     void SetCameraRotation(float InYawDegrees, float InPitchDegrees, float InRollDegrees = 0.0f);
     void SetCameraFov(float InVerticalFovDegrees);
     void SetProjectionMode(EEditorProjectionMode InProjectionMode);
 
-    FVector GetCameraLocation() const;
-    void    GetCameraRotation(float &OutYawDegrees, float &OutPitchDegrees,
-                              float &OutRollDegrees) const;
-    float   GetCameraFov() const;
-
-    void SetCameraLocation(const FVector &InLocation);
-    void SetCameraRotation(float InYawDegrees, float InPitchDegrees, float InRollDegrees = 0.0f);
-    void SetCameraFov(float InVerticalFovDegrees);
-    void SetProjectionMode(EEditorProjectionMode InProjectionMode);
-    
-    FVector GetCameraLocation() const;
-    void GetCameraRotation(float &OutYawDegrees, float &OutPitchDegrees, float &OutRollDegrees) const;
-    float GetCameraFov() const;
+    const FVector  &GetCameraLocation() const { return CameraTransform.GetLocation(); }
+    const FRotator &GetCameraRotation() const { return CameraTransform.GetRotation(); }
+    void            GetCameraRotation(float &OutYawDegrees, float &OutPitchDegrees,
+                                      float &OutRollDegrees) const;
+    float           GetCameraFov() const;
 
     FViewportCameraTransform       &GetCameraTransform() { return CameraTransform; }
     const FViewportCameraTransform &GetCameraTransform() const { return CameraTransform; }
 
-    const FEditorViewportViewState &GetViewState() const { return ViewState; }
+    const FEditorViewportViewState &GetCameraState() const { return ViewState; }
 
     void    SetSelectedActor(AActor *InActor);
     AActor *GetSelectedActor() const { return SelectedActor; }
@@ -64,9 +56,6 @@ class FEditorViewportClient
     bool                CapturedMouseMove(int32 DeltaX, int32 DeltaY);
     void                ProcessClick(int32 X, int32 Y);
     EPointerReleaseType GetReleaseType(int32 X, int32 Y) const;
-
-    void Tick(float DeltaTime);
-    void Draw(FRendererModule &Renderer, const FSceneView &View);
 
     void SetShowGrid(bool bInShowGrid) { bShowGrid = bInShowGrid; }
     void SetShowAxes(bool bInShowAxes) { bShowAxes = bInShowAxes; }
@@ -96,7 +85,8 @@ class FEditorViewportClient
     static float Clamp(float InValue, float InMinValue, float InMaxValue);
 
   private:
-    void ResetVelocity();
+    UWorld     *World = nullptr;
+    FSceneView *SceneView = nullptr;
 
     FEditorCameraControllerConfig Config;
     FEditorCameraInput            Input;
@@ -121,5 +111,4 @@ class FEditorViewportClient
     bool bShowGrid = true;
     bool bShowAxes = true;
     bool bShowGizmo = true;
-    bool bRealtime = true;
 };

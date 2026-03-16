@@ -1,8 +1,8 @@
 #include "Components/CubeComp.h"
 #include "Class.h"
-#include "Runtime/Engine/Public/Engine/World.h"
-#include "Runtime/Engine/Public/GameFramework/Actor.h"
-#include "Runtime/Engine/Public/StaticMeshSceneProxy.h"
+#include "Engine/World.h"
+#include "GameFramework/Actor.h"
+#include "StaticMeshSceneProxy.h"
 
 UCubeComp::UCubeComp() { SetClass(UCubeComp::StaticClass()); }
 
@@ -20,6 +20,6 @@ void UCubeComp::OnRegister()
     if (World)
     {
         FScene *Scene = World->GetScene();
-        Scene->AddPrimitive(new FStaticMeshSceneProxy(this));
+        Scene->AddPrimitive(static_cast<FPrimitiveSceneProxy *>(new FStaticMeshSceneProxy(this)));
     }
 }

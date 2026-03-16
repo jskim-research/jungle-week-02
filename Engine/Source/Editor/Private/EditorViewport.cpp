@@ -1,15 +1,13 @@
 #include "EditorViewport.h"
 #include "EditorViewportClient.h"
 #include "EngineGlobals.h"
+#include "Logging/LogMacros.h"
+#include "RendererModule.h"
+#include "Runtime/Core/CoreGlobals.h"
 #include "ThirdParty/imgui/imgui.h"
 
 bool FEditorViewport::OnKeyDown(EKey Key, bool bIsRepeat)
 {
-    if (ImGui::GetIO().WantCaptureKeyboard)
-    {
-        return false;
-    }
-
     if (ViewportClient == nullptr)
     {
         return false;
@@ -54,7 +52,8 @@ bool FEditorViewport::OnMouseUp(EKey Button, int32 X, int32 Y)
 
     const bool bHandled = ViewportClient->InputKey(Button, EInputEvent::Released);
 
-    if (Button == EKey::LeftMouseButton && ViewportClient->GetReleaseType(X, Y) == EPointerReleaseType::Click)
+    if (Button == EKey::LeftMouseButton &&
+        ViewportClient->GetReleaseType(X, Y) == EPointerReleaseType::Click)
     {
         ViewportClient->ProcessClick(X, Y);
     }
@@ -114,18 +113,25 @@ bool FEditorViewport::OnMouseWheel(float Delta, int32 X, int32 Y)
 
 bool FEditorViewport::OnSizeChanged(int32 Width, int32 Height)
 {
-    if (FRendererModule *Renderer = GetRenderer())
+    if (GRenderer)
     {
-        Renderer->OnWindowResized(Width, Height);
+        GRenderer->OnWindowResized(Width, Height);
         return true;
     }
     return false;
 }
 
-FEditorViewportClient *FEditorViewport::GetEditorViewportClient() 
-{ return ViewportClient; }
+FEditorViewportClient *FEditorViewport::GetEditorViewportClient() { return ViewportClient; }
 
-void FEditorViewport::SetEditorViewportClient(FEditorViewportClient* InViewportClient) 
+void FEditorViewport::SetEditorViewportClient(FEditorViewportClient *InViewportClient)
 {
     ViewportClient = InViewportClient;
+}
+
+void FEditorViewport::OnFocusLost()
+{
+    if (ViewportClient != nullptr)
+    {
+        ViewportClient->ResetInputState();
+    }
 }

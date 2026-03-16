@@ -11,6 +11,5 @@ class USphereComp : public UPrimitiveComponent
 
   public:
     void OnRegister() override;
-    // todo: 기본값 설정
-    float Radius = 10.0f;
+    float Radius = 0.1f;
 };

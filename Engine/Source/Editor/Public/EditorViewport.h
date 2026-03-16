@@ -28,6 +28,8 @@ class FEditorViewport : public FGenericApplicationMessageHandler
     void                   SetEditorViewportClient(FEditorViewportClient *InViewportClient);
     FEditorViewportClient *GetEditorViewportClient();
 
+    virtual void OnFocusLost() override;
+
   private:
     FEditorViewportClient *ViewportClient = nullptr;
 };

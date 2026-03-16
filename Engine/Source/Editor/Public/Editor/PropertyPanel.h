@@ -13,7 +13,7 @@ class SPropertyPanel : public SUIPanel
 
     void Render() override;
     void Update(float deltaTime) override;
-    void SetViewportClient(FEditorViewportClient *InEditorViewportClient);
+    void SetCameraportClient(FEditorViewportClient *InEditorViewportClient);
 
   private:
     FVector PrimitivePos;

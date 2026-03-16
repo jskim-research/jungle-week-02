@@ -1,10 +1,11 @@
 #pragma once
+#include "ActorComponent.h"
 #include "Math/Rotator.h"
 #include "Math/Vector.h"
 #include "Object.h"
 
 
-class USceneComponent : public UObject
+class USceneComponent : public UActorComponent
 {
   public:
     static UClass *StaticClass();

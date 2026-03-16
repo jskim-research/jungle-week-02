@@ -1,5 +1,5 @@
 #pragma once
-#include "Engine/Source/Runtime/Engine/Public/Components.h"
+#include "Components.h"
 
 FStaticMeshBuildVertex cube_vertices[] = {
     // Front (+Z)

@@ -77,10 +77,9 @@ struct FEditorCameraInput
     {
         YawDelta = 0.0f;
         PitchDelta = 0.0f;
-        RollDelta = 0.0f;
-        Zoom = 0.0f;
         PanX = 0.0f;
         PanY = 0.0f;
+        Zoom = 0.0f;
         ControlMode = EEditorCameraControlMode::None;
     }
 };
@@ -103,14 +102,14 @@ struct FEditorCameraControllerConfig
 struct FViewportCameraTransform
 {
   public:
-    const FVector  &GetLocation() const { return ViewLocation; }
+    const FVector  &GetLocation() const { return CaemeraLocation; }
     const FRotator &GetRotation() const { return ViewRotation; }
 
-    void SetLocation(const FVector &InLocation) { ViewLocation = InLocation; }
+    void SetLocation(const FVector &InLocation) { CaemeraLocation = InLocation; }
     void SetRotation(const FRotator &InRotation) { ViewRotation = InRotation; }
 
   private:
-    FVector  ViewLocation = FVector(-100.0f, 0.0f, 0.0f);
+    FVector  CaemeraLocation = FVector(-100.0f, 0.0f, 0.0f);
     FRotator ViewRotation = FRotator(0.0f, 0.0f, 0.0f);
 };
 

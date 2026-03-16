@@ -62,8 +62,8 @@ namespace FCameraMath
         return Up;
     }
 
-    inline void GetViewBasis(const FViewportCameraTransform &InTransform, FVector &OutEye,
-                             FVector &OutForward, FVector &OutRight, FVector &OutUp)
+    inline void GetCameraBasis(const FViewportCameraTransform &InTransform, FVector &OutEye,
+                               FVector &OutForward, FVector &OutRight, FVector &OutUp)
     {
         OutEye = InTransform.GetLocation();
         OutForward = GetForward(InTransform);

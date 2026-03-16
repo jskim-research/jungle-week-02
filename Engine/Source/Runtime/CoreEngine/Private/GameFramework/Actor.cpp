@@ -1,5 +1,15 @@
 #include "GameFramework/Actor.h"
+#include "Class.h"
+#include "Object.h"
+#include "Components/CubeComp.h"
+#include "Components/PlaneComp.h"
 #include "Components/SceneComponent.h"
+#include "Components/SphereComp.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "EngineGlobals.h"
+#include "StaticMeshResources.h"
+
 
 UClass *AActor::StaticClass()
 {
@@ -7,41 +17,97 @@ UClass *AActor::StaticClass()
     return &ActorClass;
 }
 
-FVector AActor::GetActorLocation() const
+UWorld *AActor::GetWorld() const { return World; }
+
+FVector AActor::GetActorLocation()
 {
-    return RootComponent ? RootComponent->GetRelativeLocation() : FVector{};
+    return (RootComponent != nullptr) ? RootComponent->GetRelativeLocation() : FVector::Zero;
 }
 
-FRotator AActor::GetActorRotation() const
+FRotator AActor::GetActorRotation()
 {
-    return RootComponent ? RootComponent->GetRelativeRotation() : FRotator{};
+    return (RootComponent != nullptr) ? RootComponent->GetRelativeRotation() : FRotator::Zero;
 }
 
-FVector AActor::GetActorScale3D() const
+FVector AActor::GetActorScale3D()
 {
-    return RootComponent ? RootComponent->GetRelativeScale3D() : FVector(1.0f, 1.0f, 1.0f);
+    return (RootComponent != nullptr) ? RootComponent->GetRelativeScale3D() : FVector::Zero;
 }
 
-void AActor::SetActorLocation(const FVector &InLocation)
+void AActor::SetActorLocation(FVector InRelativeLocation)
 {
     if (RootComponent)
     {
-        RootComponent->SetRelativeLocation(InLocation);
+        RootComponent->SetRelativeLocation(InRelativeLocation);
     }
 }
 
-void AActor::SetActorRotation(const FRotator &InRotation)
+void AActor::SetActorRotation(FRotator InRelativeRotation)
 {
     if (RootComponent)
     {
-        RootComponent->SetRelativeRotation(InRotation);
+        if (InRelativeRotation.Pitch >= -89.f && InRelativeRotation.Pitch <= 89.f)
+        {
+            RootComponent->SetRelativeRotation(InRelativeRotation);
+        }
     }
 }
 
-void AActor::SetActorScale3D(const FVector &InScale)
+void AActor::SetActorScale3D(FVector InScale3D)
 {
     if (RootComponent)
     {
-        RootComponent->SetRelativeScale3D(InScale);
+        RootComponent->SetRelativeScale3D(InScale3D);
+    }
+}
+
+void AActor::PostActorCreated()
+{
+    // Default Root Component
+    RootComponent = new USceneComponent;
+    RootComponent->SetOwner(this);
+}
+
+USceneComponent *AActor::GetRootComponent() const { return RootComponent; }
+
+void AActor::SetRootComponent(USceneComponent *InComponent)
+{
+    if (InComponent)
+    {
+        if (RootComponent)
+        {
+            InComponent->SetOwner(RootComponent->GetOwner());
+            InComponent->SetRelativeLocation(RootComponent->GetRelativeLocation());
+            InComponent->SetRelativeRotation(RootComponent->GetRelativeRotation());
+            InComponent->SetRelativeScale3D(RootComponent->GetRelativeScale3D());
+
+            RootComponent->DestroyComponent();
+            delete RootComponent;
+            RootComponent = nullptr;
+
+            RootComponent = InComponent;
+        }
+        else
+        {
+            InComponent->SetOwner(this);
+            RootComponent = InComponent;
+        }
+
+        RootComponent->RegisterComponent();
+    }
+    else
+    {
+        if (RootComponent)
+        {
+            // InComponent == nullptr 인 경우 RootComponent 해제
+
+            RootComponent->DestroyComponent();
+            delete RootComponent;
+            RootComponent = nullptr;
+        }
+        else
+        {
+            // do nothing
+        }
     }
 }

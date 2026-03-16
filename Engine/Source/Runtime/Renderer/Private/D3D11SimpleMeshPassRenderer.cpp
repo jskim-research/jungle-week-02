@@ -1,5 +1,8 @@
-#include "D3D11SimpleMeshPassRenderer.h"
+﻿#include "D3D11SimpleMeshPassRenderer.h"
 #include "D3D11DynamicRHI.h"
+#include "Engine/Extras/Cube.h"
+#include "Engine/Extras/Sphere.h"
+#include "EngineGlobals.h"
 #include "StaticMeshResources.h"
 #include <d3dcompiler.h>
 
@@ -16,6 +19,41 @@ void FD3D11SimpleMeshPassRenderer::Initialize(FD3D11DynamicRHI *InRHI)
 {
     RHI = InRHI;
     Stride = sizeof(FStaticMeshBuildVertex);
+
+    GDefaultSphere = new UStaticMesh;
+    GDefaultSphere->RenderData = new FStaticMeshRenderData;
+    const size_t SphereVertexCount = sizeof(sphere_vertices) / sizeof(FStaticMeshBuildVertex);
+    GDefaultSphere->RenderData->Vertices.assign(sphere_vertices,
+                                                sphere_vertices + SphereVertexCount);
+    GDefaultSphere->RenderData->VertexBuffer =
+        CreateVertexBuffer(GDefaultSphere->RenderData->Vertices.data(),
+                           static_cast<UINT>(GDefaultSphere->RenderData->Vertices.size() *
+                                             sizeof(FStaticMeshBuildVertex)));
+
+    GDefaultCube = new UStaticMesh;
+    GDefaultCube->RenderData = new FStaticMeshRenderData;
+
+    const size_t CubeVertexCount = sizeof(cube_vertices) / sizeof(FStaticMeshBuildVertex);
+    GDefaultCube->RenderData->Vertices.assign(cube_vertices, cube_vertices + CubeVertexCount);
+
+    GDefaultCube->RenderData->VertexBuffer =
+        CreateVertexBuffer(GDefaultCube->RenderData->Vertices.data(),
+                           static_cast<UINT>(GDefaultCube->RenderData->Vertices.size() *
+                                             sizeof(FStaticMeshBuildVertex)));
+
+    GDefaultPlane = new UStaticMesh;
+    GDefaultPlane->RenderData = new FStaticMeshRenderData;
+
+    FStaticMeshBuildVertex PlaneVertices[3] = {{0.f, -1.f, -0.5f, 1, 0, 0, 1},
+                                               {0.0f, 1.f, -0.5f, 0, 1, 0, 1},
+                                               {-1.f, -1.f, -0.5f, 0, 0, 1, 1}};
+
+    GDefaultPlane->RenderData->Vertices.assign(std::begin(PlaneVertices), std::end(PlaneVertices));
+
+    GDefaultPlane->RenderData->VertexBuffer =
+        CreateVertexBuffer(GDefaultPlane->RenderData->Vertices.data(),
+                           static_cast<UINT>(GDefaultPlane->RenderData->Vertices.size() *
+                                             sizeof(FStaticMeshBuildVertex)));
 
     CreateShader();
     CreateConstantBuffer();
