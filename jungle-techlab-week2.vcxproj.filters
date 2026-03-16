@@ -20,9 +20,6 @@
     <ClCompile Include="Engine\Source\Runtime\SlateCore\Private\UIManager.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\UIMaster.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\UIPanel.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UICombo.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UISeparator.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UIText.cpp" />
     <ClCompile Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsApplication.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\ObjectArray.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\Class.cpp" />
@@ -35,20 +32,15 @@
     <ClCompile Include="Engine\Source\Runtime\Engine\Private\Components\SphereComp.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Engine\Private\Engine\Engine.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Engine\Private\Engine\PrimitiveType.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Engine\Private\Engine\SceneIO.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Engine\Private\Engine\World.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Engine\Private\GameFramework\Actor.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\EditorViewport.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\EditorViewportClient.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\UIHorizontalPanel.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UICheckbox.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UIEditableText.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Slate\Private\Widgets\UIButton.cpp" />
     <ClInclude Include="Engine\Source\Runtime\Slate\Public\UIHorizontalPanel.h" />
-    <ClCompile Include="Engine\Source\Editor\Private\LevelEditor\ControlPanel.cpp" />
-    <ClCompile Include="Engine\Source\Editor\Private\LevelEditor\LevelEditor.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\Editor\ControlPanel.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\OutputLog.cpp" />
-    <ClCompile Include="Engine\Source\Editor\Private\LevelEditor\PropertyPanel.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\Editor\PropertyPanel.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Logging\LogOutputDevice.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\GenericPlatform\GenericPlatformMemory.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\HAL\MemoryBase.cpp" />
@@ -58,6 +50,8 @@
     <ClCompile Include="Engine\Source\ThirdParty\imgui\imgui_stdlib.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\Camera\ViewportViewBuilder.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\UObject\UObjectGlobals.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\SceneIO.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\Editor\Editor.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Extras\Sphere.h" />
@@ -103,9 +97,6 @@
     <ClInclude Include="Engine\Source\Runtime\SlateCore\Public\UIManager.h" />
     <ClInclude Include="Engine\Source\Runtime\Slate\Public\UIMaster.h" />
     <ClInclude Include="Engine\Source\Runtime\Slate\Public\UIPanel.h" />
-    <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\UICombo.h" />
-    <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\UISeparator.h" />
-    <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\UIText.h" />
     <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsApplicationImpl.h" />
     <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\GenericPlatform\GenericApplication.h" />
     <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\GenericPlatform\GenericApplicationMessageHandler.h" />
@@ -125,19 +116,14 @@
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\PlaneComp.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\Engine.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\PrimitiveType.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\SceneIO.h" />
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\World.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\Scene.h" />
     <ClInclude Include="Engine\Extras\Cube.h" />
     <ClInclude Include="Engine\Source\Editor\Public\EditorViewport.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportCameraState.h" />
     <ClInclude Include="Engine\Source\Editor\Public\EditorViewportClient.h" />
-    <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\UICheckbox.h" />
-    <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\UIEditableText.h" />
-    <ClInclude Include="Engine\Source\Runtime\Slate\Public\Widgets\UIButton.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Logging\LogMacros.h" />
     <ClInclude Include="Engine\Source\Editor\Public\LevelEditor\ControlPanel.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\LevelEditor\LevelEditor.h" />
     <ClInclude Include="Engine\Source\Editor\Public\LevelEditor\PropertyPanel.h" />
     <ClInclude Include="Engine\Source\Editor\Public\OutputLog.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\GenericPlatform\GenericPlatformMemory.h" />
@@ -151,6 +137,11 @@
     <ClInclude Include="Engine\Source\Editor\Public\Camera\ComputedView.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\ViewportViewBuilder.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\UObject\UObjectGlobals.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\SceneIO.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\SceneView.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\LevelEditor\Editor.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Editor\PropertyPanel.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Editor\ControlPanel.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Editor\Editor.h" />
   </ItemGroup>
 </Project>
