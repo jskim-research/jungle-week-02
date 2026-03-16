@@ -94,12 +94,6 @@ void FRendererModule::BeginRendering(FScene *Scene)
     FMatrix v = FMatrix::Identity;
     FMatrix p = FMatrix::Identity;
     FVector4 Color(1.0f, 1.0f, 1.0f, 1.0f);
-    //상훈
-    
-    if (GEngine && GEngine->GetEditorViewport() && GEngine->GetEditorViewport()->GetViewportClient())
-    {
-        GEngine->GetEditorViewport()->GetViewportClient()->Draw(ViewportInfo.Width, ViewportInfo.Height);
-    }
     
     if (GSceneView)
     {

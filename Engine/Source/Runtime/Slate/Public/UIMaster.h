@@ -1,5 +1,5 @@
 #pragma once
-#include "Engine/Source/Runtime/Core/Public/Containers/UnrealString.h"
+#include "Engine/Source/Runtime/Core/Public/Misc/UnrealString.h"
 
 class SUIMaster
 {

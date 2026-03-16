@@ -14,7 +14,7 @@ void FLevelEditor::Init()
     PropertyPanel = new SPropertyPanel("Jungle Property Window");
     PropertyPanel->SetPosition(636, 7);
     PropertyPanel->SetSize(300, 200);
-     
+
     OutputLog = new SOutputLog("Jungle Console Log");
     OutputLog->SetSize(1000, 300);
     OutputLog->SetPosition(12, 720);
@@ -26,9 +26,8 @@ void FLevelEditor::Init()
     GLog = OutputLog;
 }
 
-void FLevelEditor::Tick() 
+void FLevelEditor::Tick()
 {
-
 }
 
 void FLevelEditor::Exit()

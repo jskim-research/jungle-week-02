@@ -1,9 +1,11 @@
 #include "EditorViewportClient.h"
 #include "Editor/public/Camera/EditorViewportCameraTransform.h"
+#include "Input/InputEvent.h"
 #include "Runtime/Core/Public/HAL/Platform.h"
 #include "Runtime/Core/Public/Math/CameraMath.h"
 #include "Runtime/Core/Public/Math/Matrix.h"
 #include "Runtime/Core/Public/Math/Vector.h"
+#include "Runtime/Core/Public/Math/Rotator.h"
 #include <algorithm>
 #include <cmath>
 
@@ -30,18 +32,12 @@ FEditorViewportClient::FEditorViewportClient(const FEditorCameraControllerConfig
     CameraState.SetLocation(FVector(0.0f, 0.0f, 0.0f));
     CameraState.SetRotation(MakeRotator(0.0f, 0.0f, 0.0f));
 }
+// TODO
 
-void FEditorViewportClient::Tick(float InDeltaTime) { (void)InDeltaTime; }
-
-void FEditorViewportClient::ApplyCameraInput(const FEditorCameraInput &InInput, float InDeltaTime)
-{
-    CameraController.Update(CameraState, ViewState, InInput, InDeltaTime);
-}
-
+bool FEditorViewportClient::InputKey(EKey Key, EInputEvent Event) { return false; }
 void FEditorViewportClient::SetCameraLocation(const FVector &InLocation)
 {
     CameraState.SetLocation(InLocation);
-    CameraController.ResetVelocity();
 }
 
 FVector FEditorViewportClient::GetCameraLocation() const { return CameraState.GetLocation(); }
@@ -53,7 +49,6 @@ void FEditorViewportClient::SetCameraRotation(float InYawDegrees, float InPitchD
         MakeRotator(InYawDegrees, ClampFloat(InPitchDegrees, -89.0f, 89.0f), InRollDegrees);
 
     CameraState.SetRotation(Rotation);
-    CameraController.ResetVelocity();
 }
 
 void FEditorViewportClient::GetCameraRotation(float &OutYawDegrees, float &OutPitchDegrees,
@@ -202,3 +197,8 @@ float FEditorViewportClient::Clamp(float InValue, float InMinValue, float InMaxV
 {
     return ClampFloat(InValue, InMinValue, InMaxValue);
 }
+bool FEditorViewportClient::CapturedMouseMove(int32 DeltaX, int32 DeltaY) { return false; }
+
+void FEditorViewportClient::ProcessClick(int32 X, int32 Y) {}
+
+bool FEditorViewportClient::IsClickRelease(int32 X, int32 Y) const { return false; }
