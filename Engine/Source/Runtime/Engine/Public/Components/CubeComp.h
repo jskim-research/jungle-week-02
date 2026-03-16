@@ -6,10 +6,12 @@ class UStaticMesh;
 class UCubeComp : public UPrimitiveComponent
 {
   public:
+    UCubeComp();
+
     static UClass *StaticClass();
 
   public:
-    UStaticMesh *StaticMesh = nullptr;
+    void OnRegister() override;
     // todo: 기본값 설정
     FVector BoxExtent;
 };

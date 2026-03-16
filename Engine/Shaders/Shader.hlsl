@@ -1,9 +1,6 @@
 cbuffer constants : register(b0)
 {
-    matrix World;
-    matrix View;
-    matrix Projection;
-    float4 Color;
+    row_major Matrix MVP;
 }
 
 // ShaderW0.hlsl
@@ -22,10 +19,8 @@ struct PS_INPUT
 PS_INPUT mainVS(VS_INPUT input)
 {
     PS_INPUT output;
-    float4 Worldpos = mul(input.position, World);
-    float4 Viewpos = mul(Worldpos, View);
-    output.position = mul(Viewpos, Projection);
-    output.color = input.color * Color;
+    output.position = mul(input.position, MVP);
+    output.color = input.color;
     return output;
 }
 

@@ -17,7 +17,9 @@ class UWorld
     void AddActor(AActor *InActor);
     void AddActors(const TArray<AActor *> &InActors);
     void RemoveActor(AActor *InActor);
-    void Clear();
+    void ClearActors();
+    void ClearPrimitives();
+    void ClearAll();
 
     void AddPrimitive(FPrimitiveSceneProxy *InPrimitive);
 
@@ -32,6 +34,5 @@ class UWorld
 
   private:
     TArray<AActor *> Actors;
-    TArray<FPrimitiveSceneProxy *> Primitives;
     FScene                        *Scene;
 };

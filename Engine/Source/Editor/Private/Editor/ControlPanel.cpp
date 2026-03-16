@@ -9,6 +9,8 @@
 #include "SceneJson.h"
 #include <imgui.h>
 #include <imgui_stdlib.h>
+#include <random>
+#include <Components/SphereComp.h>
 
 SControlPanel::SControlPanel(FString name) : SUIPanel(std::move(name)) {}
 
@@ -50,17 +52,44 @@ void SControlPanel::Render()
      */
     ImGui::Combo("Primitive", &CurrentItem, items, IM_COUNTOF(items));
 
-    if (ImGui::Button("Spawn"))
-    {
-        // TODO: Actor Spawn
-    }
+    bool bSpawnActor = ImGui::Button("Spawn");
+
     ImGui::SameLine();
     ImGui::DragScalar("Number of spawn", ImGuiDataType_S32, &NumberOfSpawnActor, DragSpeed, &Min,
                       &Max);
 
+    // TODO: after fix Cube, Plane, SphereComp
+    if (bSpawnActor)
+    {
+        //switch (CurrentItem)
+        //{
+        //case 0: // Sphere
+        //    
+        //    break;
+        //case 1: // Cube
+
+        //    break;
+        //case 2: // Plane
+
+        //    break;
+        //}
+
+        std::random_device                    random;
+        std::mt19937                          Gen(random());
+        std::uniform_real_distribution<float> Dist(-range, range);
+
+        FVector Pos;
+
+        for (int32 i = 0; i < NumberOfSpawnActor; ++i)
+        {
+            Pos = FVector(Dist(Gen), Dist(Gen), Dist(Gen));
+            GEngine->GetWorld().SpawnActor(AActor::StaticClass(), &Pos);
+        }
+    }
+
     /**
      * Set Scene name.
-     * 
+     *
      */
     if (ImGui::InputText("Scene Name", &SceneName,
                          ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsNoBlank))
@@ -69,56 +98,67 @@ void SControlPanel::Render()
     }
 
     /**
-     * Scene IO
-     * 
+     * TODO: Scene IO
+     *
      */
     if (ImGui::Button("New Scene"))
     {
-        GEngine->GetWorld().Clear();
+        GEngine->GetWorld().ClearAll();
     }
     if (ImGui::Button("Save Scene"))
     {
-        FString FilePath = "./Saved/Scenes/" + SceneName + ".Scene";
-        FSceneIO::SaveSceneToFile(FilePath, GEngine->GetWorld());
+        FString FilePath = SceneName + ".Scene";
+        if (FSceneIO::SaveSceneToFile(FilePath, GEngine->GetWorld()))
+        {
+            UE_LOG(LogFile, Log, "Save File Success Path: %s", FilePath.c_str());
+        }
+        else 
+        {
+            UE_LOG(LogFile, Error, "Save File Failed.");
+        }
     }
     if (ImGui::Button("Load Scene"))
     {
-        FString FilePath = "./Saved/Scenes/" + SceneName + ".Scene";
-        FSceneIO::LoadSceneFromFile(FilePath, GEngine->GetWorld());
+        FString FilePath = SceneName + ".Scene";
+        if (FSceneIO::LoadSceneFromFile(FilePath, GEngine->GetWorld()))
+        {
+            UE_LOG(LogFile, Log, "Load File Success Path: %s", FilePath.c_str());
+        }
+        else
+        {
+            UE_LOG(LogFile, Error, "Load File Failed.");
+        }
     }
     ImGui::Separator();
 
     if (EditorViewportClient)
     {
         /**
-         * TODO: Projection Mode.
-         *
+         * Projection Mode.
          */
         if (ImGui::Checkbox("Orthogonal", &bIsOrthogonal))
         {
             if (bIsOrthogonal)
             {
-                // EditorViewportClient->SetProjectionMode(EEditorProjectionMode::Orthographic);
+                EditorViewportClient->SetProjectionMode(EEditorProjectionMode::Orthographic);
             }
             else
             {
-                // EditorViewportClient->SetProjectionMode(EEditorProjectionMode::Perspective);
+                EditorViewportClient->SetProjectionMode(EEditorProjectionMode::Perspective);
             }
         }
 
         /**
-         * TODO: Camera FOV.
-         *
+         * Camera FOV.
          */
-        // FOV = EditorViewportClient->GetCameraFov();
+        FOV = EditorViewportClient->GetCameraFov();
         if (ImGui::DragScalar("FOV", ImGuiDataType_Float, &FOV, DragSpeed, &FOVMin, &FOVMax))
         {
-            // EditorViewportClient->SetCameraFov(FOV);
+            EditorViewportClient->SetCameraFov(FOV);
         }
 
         /**
          * Camera Location.
-         *
          */
         CameraPos = EditorViewportClient->GetViewLocation();
         ImGui::InputFloat3("Camera Location", &CameraPos.X, "%.3f");
@@ -126,12 +166,11 @@ void SControlPanel::Render()
         {
             EditorViewportClient->SetViewLocation(CameraPos);
 
-            UE_LOG(LogProperty, Log, "Camera Position: (%f, %f, %f)", CameraPos.X, CameraPos.Y,
-                   CameraPos.Z);
+            UE_LOG(LogProperty, Log, "Camera Position: (%.3f, %.3f, %.3f)", CameraPos.X,
+                   CameraPos.Y, CameraPos.Z);
         }
         /**
          * Camera Rotation.
-         *
          */
         CameraRot = EditorViewportClient->GetViewRotation();
         ImGui::InputFloat3("Camera Rotation", &CameraRot.Pitch, "%.3f");
@@ -139,8 +178,8 @@ void SControlPanel::Render()
         {
             EditorViewportClient->SetViewRotation(CameraRot);
 
-            UE_LOG(LogProperty, Log, "Camera Position: (%f, %f, %f)", CameraRot.Pitch, CameraRot.Yaw,
-                   CameraRot.Roll);
+            UE_LOG(LogProperty, Log, "Camera Position: (%.3f, %.3f, %f)", CameraRot.Pitch,
+                   CameraRot.Yaw, CameraRot.Roll);
         }
     }
 

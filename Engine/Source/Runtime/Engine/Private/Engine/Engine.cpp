@@ -22,7 +22,7 @@ void FEngine::Tick(float DeltaTime)
 void FEngine::ClearWorld()
 {
     // todo: Actor의 소유권 정책 확정 후 정리
-    World.Clear();
+    World.ClearAll();
 }
 
 UWorld &FEngine::GetWorld() { return World; }

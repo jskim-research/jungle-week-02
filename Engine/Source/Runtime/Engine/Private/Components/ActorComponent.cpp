@@ -9,11 +9,10 @@ void UActorComponent::RegisterComponent()
         AActor *Owner = GetOwner();
         UWorld *World = Owner->GetWorld();
 
-        if (World)
-        {
-            OnRegister();
-        }
-
+        if (World == nullptr)
+            return;
+        
+        OnRegister();
         bRegistered = true;
 	}
 }

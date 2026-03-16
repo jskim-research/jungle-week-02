@@ -7,7 +7,7 @@
 #include <string>
 #include <unordered_set>
 
-using json = nlohmann::json;
+using json = nlohmann::ordered_json;
 
 namespace
 {
@@ -79,7 +79,7 @@ namespace SceneJson
             ActorsJson[std::to_string(Actor.UUID)] = ActorJson;
         }
 
-        Root["Actors"] = ActorsJson;
+        Root["Primitives"] = ActorsJson;
 
         std::ofstream File(FilePath);
         if (!File.is_open())
@@ -118,7 +118,8 @@ namespace SceneJson
                 return false;
             }
 
-            if (!Root.contains("Version") || !Root.contains("NextUUID") || !Root.contains("Actors"))
+            if (!Root.contains("Version") || !Root.contains("NextUUID") ||
+                !Root.contains("Primitives"))
             {
                 return false;
             }
@@ -131,7 +132,7 @@ namespace SceneJson
                 return false;
             }
 
-            const json &ActorsJson = Root.at("Actors");
+            const json &ActorsJson = Root.at("Primitives");
             if (!ActorsJson.is_object())
             {
                 return false;

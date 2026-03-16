@@ -429,6 +429,3 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
-
-# Saved Scene File
-/Saved/Scenes/*.Scene

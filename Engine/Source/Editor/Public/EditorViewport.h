@@ -6,6 +6,10 @@
 
 class FEditorViewportClient;
 
+/**
+ * Editor viewport responsible for receiving window input events
+ * and forwarding them to the editor viewport client.
+ */
 class FEditorViewport : public FGenericApplicationMessageHandler
 {
   public:

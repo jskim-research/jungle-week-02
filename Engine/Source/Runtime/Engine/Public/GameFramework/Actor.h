@@ -2,6 +2,8 @@
 
 #include "Containers/Array.h"
 #include "Object.h"
+#include "Math/Vector.h"
+#include "Math/Rotator.h"
 
 class USceneComponent;
 class UWorld;
@@ -9,6 +11,7 @@ class UWorld;
 class AActor : public UObject
 {
   public:
+
     static UClass *StaticClass();
 
     int Test() override { return 2; }
@@ -16,13 +19,26 @@ class AActor : public UObject
     void    SetWorld(UWorld *InWorld) { World = InWorld; }
     UWorld *GetWorld() const;
 
+    FVector  GetActorLocation();
+    FRotator GetActorRotation();
+    FVector  GetActorScale3D();
+
+    void SetActorLocation(FVector InRelativeLocation);
+    void SetActorRotation(FRotator InRelativeRotation);
+    void SetActorScale3D(FVector InScale3D);
+
+
     void PostActorCreated();
 
-  public:
-    USceneComponent *RootComponent = nullptr;
     /**
      * 언리얼 기준 World - Level - Actor 로 Actor 의 OwingLevel 로부터 GetWorld 를 얻음.
      * 현재는 Level 구조가 따로 없으므로 우선 Actor 에 바로 위치시킴
      */
     UWorld          *World = nullptr;
+
+    USceneComponent *GetRootComponent() const;
+    void SetRootComponent(USceneComponent *InComponent);
+    
+  private:
+    USceneComponent *RootComponent = nullptr;
 };
