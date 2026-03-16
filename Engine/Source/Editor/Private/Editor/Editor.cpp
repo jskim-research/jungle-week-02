@@ -18,10 +18,12 @@ void FEditor::Init()
     ViewportClient->SetScreenView(GSceneView);
 
     ControlPanel = new SControlPanel("Jungle Control Panel");
+    ControlPanel->SetViewportClient(ViewportClient);
     ControlPanel->SetSize(530, 330);
     ControlPanel->SetPosition(7, 7);
 
     PropertyPanel = new SPropertyPanel("Jungle Property Window");
+    PropertyPanel->SetViewportClient(ViewportClient);
     PropertyPanel->SetPosition(636, 7);
     PropertyPanel->SetSize(300, 200);
 

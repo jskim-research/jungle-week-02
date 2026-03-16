@@ -20,5 +20,5 @@ class SPropertyPanel : public SUIPanel
     FVector PrimitiveRot;
     FVector PrimitiveScale;
 
-    FEditorViewportClient *EditorViewportClient;
+    FEditorViewportClient *EditorViewportClient = nullptr;
 };
