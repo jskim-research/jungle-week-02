@@ -15,24 +15,10 @@
 class FSceneView;
 class UWorld;
 
-struct FViewportCameraTransform
-{
-public:
-    const FVector& GetLocation() const { return ViewLocation; }
-    const FRotator& GetRotation() const { return ViewRotation; }
-
-    void SetLocation(const FVector& InLocation) { ViewLocation = InLocation; }
-    void SetRotation(const FRotator& InRotation) { ViewRotation = InRotation; }
-
-private:
-    FVector  ViewLocation;
-    FRotator ViewRotation;
-};
-
 class FEditorViewportClient
 {
   public:
-    void    SetWorld(UWorld *InWorld) { World = InWorld; }
+    void    SetWorld(UWorld *InWorld);
     UWorld *GetWorld() const { return World; }
 
     bool InputKey(EKey Key, EInputEvent Event);

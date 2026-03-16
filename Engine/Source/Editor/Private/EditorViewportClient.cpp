@@ -193,10 +193,6 @@ float FEditorViewportClient::Clamp(float InValue, float InMinValue, float InMaxV
     return ClampFloat(InValue, InMinValue, InMaxValue);
 }
 
-float FEditorViewportClient::Clamp(float InValue, float InMinValue, float InMaxValue)
-{
-    return ClampFloat(InValue, InMinValue, InMaxValue);
-}
 bool FEditorViewportClient::CapturedMouseMove(int32 DeltaX, int32 DeltaY) { return false; }
 
 void FEditorViewportClient::ProcessClick(int32 X, int32 Y) {}

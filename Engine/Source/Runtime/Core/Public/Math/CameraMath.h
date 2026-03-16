@@ -13,7 +13,7 @@ namespace FCameraMath
 
     inline FVector GetWorldUp() { return FVector(0.0f, 0.0f, 1.0f); }
 
-    inline FVector GetForward(const FViewportCameraTransform &InTransform)
+    inline FVector GetForward(FViewportCameraTransform &InTransform)
     {
         const FRotator &Rotation = InTransform.GetRotation();
 
@@ -30,7 +30,7 @@ namespace FCameraMath
         return Forward;
     }
 
-    inline FVector GetRight(const FViewportCameraTransform &InTransform)
+    inline FVector GetRight(FViewportCameraTransform &InTransform)
     {
         FVector WorldUp = GetWorldUp();
         FVector Forward = GetForward(InTransform);
@@ -46,7 +46,7 @@ namespace FCameraMath
         return Right;
     }
 
-    inline FVector GetUp(const FViewportCameraTransform &InTransform)
+    inline FVector GetUp(FViewportCameraTransform &InTransform)
     {
         FVector Forward = GetForward(InTransform);
         FVector Right = GetRight(InTransform);
@@ -62,7 +62,7 @@ namespace FCameraMath
         return Up;
     }
 
-    inline void GetViewBasis(const FViewportCameraTransform &InTransform, FVector &OutEye,
+    inline void GetViewBasis(FViewportCameraTransform &InTransform, FVector &OutEye,
                              FVector &OutForward, FVector &OutRight, FVector &OutUp)
     {
         OutEye = InTransform.GetLocation();
