@@ -3,6 +3,12 @@ cbuffer constants : register(b0)
     row_major Matrix MVP;
 }
 
+cbuffer pickingConstants : register(b1)
+{
+    row_major Matrix PickingMVP;
+    uint ObjectId;
+}
+
 // ShaderW0.hlsl
 struct VS_INPUT
 {
@@ -28,4 +34,21 @@ float4 mainPS(PS_INPUT input) : SV_TARGET
 {
     // Output the color directly
     return input.color;
+}
+
+struct VS_PICKING_OUTPUT
+{
+    float4 position : SV_POSITION;
+};
+
+VS_PICKING_OUTPUT pickingVS(VS_INPUT input)
+{
+    VS_PICKING_OUTPUT output;
+    output.position = mul(input.position, PickingMVP);
+    return output;
+}
+
+uint pickingPS(VS_PICKING_OUTPUT input) : SV_TARGET
+{
+    return ObjectId;
 }

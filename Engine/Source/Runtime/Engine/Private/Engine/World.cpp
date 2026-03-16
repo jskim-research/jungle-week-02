@@ -70,3 +70,20 @@ AActor *UWorld::SpawnActor(UClass *Class, const FVector* Location)
 }
 
 FScene *UWorld::GetScene() const { return Scene; }
+
+uint32 UWorld::RegisterComponent(UPrimitiveComponent* Component)
+{
+    uint32 Id = NextPickId++;
+    PickIdToComponentMap[Id] = Component;
+    return Id;
+}
+
+UPrimitiveComponent* UWorld::FindComponentByPickId(uint32 PickId)
+{
+    auto It = PickIdToComponentMap.find(PickId);
+    if (It != PickIdToComponentMap.end())
+    {
+        return It->second;
+    }
+    return nullptr;
+}

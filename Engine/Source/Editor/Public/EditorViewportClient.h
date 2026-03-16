@@ -130,6 +130,7 @@ class FEditorViewportClient
     bool  bPendingLeftClickRelease = false;
 
     AActor *SelectedActor = nullptr;
+    class UPrimitiveComponent *SelectedComponent = nullptr;
 
     bool bShowGrid = true;
     bool bRealtime = true;

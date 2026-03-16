@@ -6,6 +6,11 @@
 #include "Runtime/Core/Public/Math/Matrix.h"
 #include "Runtime/Core/Public/Math/Vector.h"
 #include "Runtime/Core/Public/Math/Rotator.h"
+#include "Runtime/Engine/Public/EngineGlobals.h"
+#include "Runtime/Engine/Public/Engine/World.h"
+#include "Runtime/Core/CoreGlobals.h"
+#include "Runtime/Core/Public/Logging/LogMacros.h"
+#include "Runtime/Engine/Public/Components/PrimitiveComponent.h"
 #include <algorithm>
 #include <cmath>
 
@@ -362,10 +367,35 @@ float FEditorViewportClient::Clamp(float InValue, float InMinValue, float InMaxV
 
 void FEditorViewportClient::ProcessClick(int32 X, int32 Y)
 {
-    (void)X;
-    (void)Y;
     bPendingLeftClickRelease = false;
     SelectedActor = nullptr;
+    SelectedComponent = nullptr;
+
+    FRendererModule* Renderer = GetRenderer();
+    if (Renderer)
+    {
+        Renderer->RenderPickingPass();
+        uint32 PickId = Renderer->ReadPickingId(X, Y);
+
+        UE_LOG(LogEditor, Log, "Mouse Click at (%d, %d), PickId: %u", X, Y, PickId);
+
+        if (PickId > 0 && World)
+        {
+            SelectedComponent = World->FindComponentByPickId(PickId);
+            if (SelectedComponent)
+            {
+                SelectedActor = SelectedComponent->GetOwner();
+                if (SelectedActor)
+                {
+                    UE_LOG(LogEditor, Log, "Selected Actor UUID: %u, Address: %p", SelectedActor->UUID, SelectedActor);
+                }
+            }
+        }
+        else if (PickId == 0)
+        {
+            UE_LOG(LogEditor, Log, "No object picked (Background)");
+        }
+    }
 }
 
 bool FEditorViewportClient::IsClickRelease(int32 X, int32 Y) const

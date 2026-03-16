@@ -133,6 +133,8 @@ void FRendererModule::Create(HWND hWindow)
     CreateRasterizerState();
 
     CreateDepthStencilState();
+
+    CreatePickingResources();
 }
 
 void FRendererModule::CreateDeviceAndSwapChain(HWND hWindow) 
@@ -216,6 +218,23 @@ void FRendererModule::CreateShader()
 
     vertexshaderCSO->Release();
     pixelshaderCSO->Release();
+
+    // Picking Shaders
+    ID3DBlob *pickingVSBlob;
+    ID3DBlob *pickingPSBlob;
+
+    D3DCompileFromFile(L"Engine/Shaders/Shader.hlsl", nullptr, nullptr, "pickingVS", "vs_5_0", 0, 0,
+                       &pickingVSBlob, nullptr);
+    Device->CreateVertexShader(pickingVSBlob->GetBufferPointer(), pickingVSBlob->GetBufferSize(),
+                               nullptr, &PickingVertexShader);
+
+    D3DCompileFromFile(L"Engine/Shaders/Shader.hlsl", nullptr, nullptr, "pickingPS", "ps_5_0", 0, 0,
+                       &pickingPSBlob, nullptr);
+    Device->CreatePixelShader(pickingPSBlob->GetBufferPointer(), pickingPSBlob->GetBufferSize(),
+                              nullptr, &PickingPixelShader);
+
+    pickingVSBlob->Release();
+    pickingPSBlob->Release();
 }
 
 ID3D11Buffer *FRendererModule::CreateVertexBuffer(FStaticMeshBuildVertex *vertices, UINT byteWidth)
@@ -246,6 +265,15 @@ void FRendererModule::CreateConstantBuffer()
     constantbufferdesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
 
     Device->CreateBuffer(&constantbufferdesc, nullptr, &ConstantBuffer);
+
+    // Picking Constant Buffer
+    D3D11_BUFFER_DESC pickingConstantDesc = {};
+    pickingConstantDesc.ByteWidth = sizeof(FPickingConstants) + 0xf & 0xfffffff0;
+    pickingConstantDesc.Usage = D3D11_USAGE_DYNAMIC;
+    pickingConstantDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+    pickingConstantDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+
+    Device->CreateBuffer(&pickingConstantDesc, nullptr, &PickingConstantBuffer);
 }
 
 void FRendererModule::Prepare()
@@ -352,6 +380,8 @@ void FRendererModule::Release()
 {
     DeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
 
+    ReleasePickingResources();
+
     ReleaseDepthStencilState();
     ReleaseRasterizerState();
     ReleaseDepthStencilBuffer();
@@ -403,6 +433,18 @@ void FRendererModule::ReleaseShader()
     {
         SimpleVertexShader->Release();
         SimpleVertexShader = nullptr;
+    }
+
+    if (PickingVertexShader)
+    {
+        PickingVertexShader->Release();
+        PickingVertexShader = nullptr;
+    }
+
+    if (PickingPixelShader)
+    {
+        PickingPixelShader->Release();
+        PickingPixelShader = nullptr;
     }
 }
 
@@ -461,6 +503,12 @@ void FRendererModule::ReleaseConstantBuffer()
         ConstantBuffer->Release();
         ConstantBuffer = nullptr;
     }
+
+    if (PickingConstantBuffer)
+    {
+        PickingConstantBuffer->Release();
+        PickingConstantBuffer = nullptr;
+    }
 }
 
 void FRendererModule::OnWindowResized(int32 InWidth, int32 InHeight)
@@ -477,6 +525,7 @@ void FRendererModule::OnWindowResized(int32 InWidth, int32 InHeight)
 
     DeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
 
+    ReleasePickingResources();
     ReleaseDepthStencilBuffer();
     ReleaseFrameBuffer();
 
@@ -485,10 +534,168 @@ void FRendererModule::OnWindowResized(int32 InWidth, int32 InHeight)
     {
         return;
     }
+ViewportInfo.Width = (float)InWidth;
+ViewportInfo.Height = (float)InHeight;
 
-    ViewportInfo.Width = (float)InWidth;
-    ViewportInfo.Height = (float)InHeight;
+CreateFrameBuffer();
+CreateDepthStencilBuffer();
+CreatePickingResources();
+}
 
-    CreateFrameBuffer();
-    CreateDepthStencilBuffer();
+void FRendererModule::CreatePickingResources()
+{
+// Picking Texture (R32_UINT)
+D3D11_TEXTURE2D_DESC texDesc = {};
+texDesc.Width = (UINT)ViewportInfo.Width;
+texDesc.Height = (UINT)ViewportInfo.Height;
+texDesc.MipLevels = 1;
+texDesc.ArraySize = 1;
+texDesc.Format = DXGI_FORMAT_R32_UINT;
+texDesc.SampleDesc.Count = 1;
+texDesc.SampleDesc.Quality = 0;
+texDesc.Usage = D3D11_USAGE_DEFAULT;
+texDesc.BindFlags = D3D11_BIND_RENDER_TARGET;
+texDesc.CPUAccessFlags = 0;
+texDesc.MiscFlags = 0;
+
+Device->CreateTexture2D(&texDesc, nullptr, &PickingTexture);
+
+// Picking RTV
+D3D11_RENDER_TARGET_VIEW_DESC rtvDesc = {};
+rtvDesc.Format = texDesc.Format;
+rtvDesc.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D;
+rtvDesc.Texture2D.MipSlice = 0;
+
+Device->CreateRenderTargetView(PickingTexture, &rtvDesc, &PickingRTV);
+
+// Picking Depth Buffer
+D3D11_TEXTURE2D_DESC depthDesc = {};
+depthDesc.Width = (UINT)ViewportInfo.Width;
+depthDesc.Height = (UINT)ViewportInfo.Height;
+depthDesc.MipLevels = 1;
+depthDesc.ArraySize = 1;
+depthDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+depthDesc.SampleDesc.Count = 1;
+depthDesc.SampleDesc.Quality = 0;
+depthDesc.Usage = D3D11_USAGE_DEFAULT;
+depthDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
+depthDesc.CPUAccessFlags = 0;
+depthDesc.MiscFlags = 0;
+
+Device->CreateTexture2D(&depthDesc, nullptr, &PickingDepthBuffer);
+
+// Picking DSV
+D3D11_DEPTH_STENCIL_VIEW_DESC dsvDesc = {};
+dsvDesc.Format = depthDesc.Format;
+dsvDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
+dsvDesc.Texture2D.MipSlice = 0;
+
+Device->CreateDepthStencilView(PickingDepthBuffer, &dsvDesc, &PickingDSV);
+
+// Picking Readback Texture
+D3D11_TEXTURE2D_DESC readbackDesc = texDesc;
+readbackDesc.Usage = D3D11_USAGE_STAGING;
+readbackDesc.BindFlags = 0;
+readbackDesc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+
+Device->CreateTexture2D(&readbackDesc, nullptr, &PickingReadbackTexture);
+}
+
+void FRendererModule::ReleasePickingResources()
+{
+if (PickingTexture) { PickingTexture->Release(); PickingTexture = nullptr; }
+if (PickingRTV) { PickingRTV->Release(); PickingRTV = nullptr; }
+if (PickingDepthBuffer) { PickingDepthBuffer->Release(); PickingDepthBuffer = nullptr; }
+if (PickingDSV) { PickingDSV->Release(); PickingDSV = nullptr; }
+if (PickingReadbackTexture) { PickingReadbackTexture->Release(); PickingReadbackTexture = nullptr; }
+}
+
+void FRendererModule::RenderPickingPass()
+{
+if (!GSceneView || !Scene) return;
+
+// Set Viewport
+DeviceContext->RSSetViewports(1, &ViewportInfo);
+
+// Set Render Target
+DeviceContext->OMSetRenderTargets(1, &PickingRTV, PickingDSV);
+
+// Clear
+UINT clearId[4] = { 0, 0, 0, 0 };
+DeviceContext->ClearRenderTargetView(PickingRTV, (const float*)clearId);
+DeviceContext->ClearDepthStencilView(PickingDSV, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.0f, 0);
+
+// Set State
+DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+DeviceContext->RSSetState(RasterizerState);
+DeviceContext->OMSetDepthStencilState(DepthStencilState, 0);
+DeviceContext->OMSetBlendState(nullptr, nullptr, 0xffffffff);
+
+// Set Shaders
+DeviceContext->VSSetShader(PickingVertexShader, nullptr, 0);
+DeviceContext->PSSetShader(PickingPixelShader, nullptr, 0);
+DeviceContext->IASetInputLayout(SimpleInputLayout);
+
+if (PickingConstantBuffer)
+{
+    DeviceContext->VSSetConstantBuffers(1, 1, &PickingConstantBuffer);
+    DeviceContext->PSSetConstantBuffers(1, 1, &PickingConstantBuffer);
+}
+
+FMatrix v = GSceneView->GetViewMatrix();
+FMatrix p = GSceneView->GetProjectionMatrix();
+
+for (FPrimitiveSceneProxy *PrimitiveSceneProxy : Scene->Primitives)
+{
+    FStaticMeshSceneProxy *StaticMeshSceneProxy =
+        static_cast<FStaticMeshSceneProxy *>(PrimitiveSceneProxy);
+
+    FMatrix m = FMatrix::Identity;
+    // Basic scaling as in BeginRendering
+    m.M[0][0] = 10.0f;
+    m.M[1][1] = 10.0f;
+    m.M[2][2] = 10.0f;
+    m.M[3][0] = StaticMeshSceneProxy->Location->X;
+    m.M[3][1] = StaticMeshSceneProxy->Location->Y;
+    m.M[3][2] = StaticMeshSceneProxy->Location->Z;
+
+    FMatrix MVP = m * v * p;
+
+    // Update Picking Constant Buffer
+    D3D11_MAPPED_SUBRESOURCE ms;
+    if (SUCCEEDED(DeviceContext->Map(PickingConstantBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &ms)))
+    {
+        FPickingConstants* constants = (FPickingConstants*)ms.pData;
+        constants->MVP = MVP;
+        constants->ObjectId = StaticMeshSceneProxy->PickId;
+        DeviceContext->Unmap(PickingConstantBuffer, 0);
+    }
+
+    RenderPrimitive(StaticMeshSceneProxy->RenderData->VertexBuffer,
+                    StaticMeshSceneProxy->RenderData->VertexNum);
+}
+
+// Reset Render Target to Main
+DeviceContext->OMSetRenderTargets(1, &FrameBufferRTV, DepthStencilView);
+}
+
+uint32 FRendererModule::ReadPickingId(int32 MouseX, int32 MouseY)
+{
+if (MouseX < 0 || MouseX >= (int32)ViewportInfo.Width || MouseY < 0 || MouseY >= (int32)ViewportInfo.Height)
+    return 0;
+
+// Copy to readback texture
+DeviceContext->CopyResource(PickingReadbackTexture, PickingTexture);
+
+D3D11_MAPPED_SUBRESOURCE ms;
+uint32 id = 0;
+if (SUCCEEDED(DeviceContext->Map(PickingReadbackTexture, 0, D3D11_MAP_READ, 0, &ms)))
+{
+    const uint8* pData = (const uint8*)ms.pData;
+    const uint32* pPixel = (const uint32*)(pData + MouseY * ms.RowPitch + MouseX * sizeof(uint32));
+    id = *pPixel;
+    DeviceContext->Unmap(PickingReadbackTexture, 0);
+}
+
+return id;
 }

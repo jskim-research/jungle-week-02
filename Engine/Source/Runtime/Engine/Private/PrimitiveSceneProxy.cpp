@@ -3,5 +3,5 @@
 
 FPrimitiveSceneProxy::FPrimitiveSceneProxy(UPrimitiveComponent *InComponent) 
 {
-
+    PickId = InComponent->PickId;
 }

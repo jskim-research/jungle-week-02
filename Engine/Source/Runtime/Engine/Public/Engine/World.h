@@ -4,9 +4,11 @@
 #include "Math/Vector.h"
 #include "Runtime/Engine/Public/PrimitiveSceneProxy.h"
 #include "Runtime/Renderer/Public/Scene.h"
+#include <map>
 
 class AActor;
 class UClass;
+class UPrimitiveComponent;
 
 class UWorld
 {
@@ -30,7 +32,13 @@ class UWorld
     FScene *GetScene() const;
     void    SetScene(FScene *InScene) { Scene = InScene; }
 
+    uint32 RegisterComponent(UPrimitiveComponent* Component);
+    UPrimitiveComponent* FindComponentByPickId(uint32 PickId);
+
   private:
     TArray<AActor *> Actors;
     FScene                        *Scene;
+
+    uint32 NextPickId = 1;
+    std::map<uint32, UPrimitiveComponent*> PickIdToComponentMap;
 };

@@ -28,6 +28,13 @@ struct FConstants
     FVector4 Color;
 };
 
+struct FPickingConstants
+{
+    FMatrix MVP;
+    uint32  ObjectId;
+    float   Padding[3];
+};
+
 class FRendererModule
 {
 public:
@@ -102,6 +109,12 @@ bool IntersectRayTriangle(
 
     FScene *GetScene() const { return Scene; }
 
+    /** Picking Functions */
+    void CreatePickingResources();
+    void ReleasePickingResources();
+    uint32 ReadPickingId(int32 MouseX, int32 MouseY);
+    void RenderPickingPass();
+
 private:
     // Graphics Infrastructure
     ID3D11Device        *Device = nullptr;
@@ -131,6 +144,17 @@ private:
     ID3D11DepthStencilState *DepthStencilState = nullptr;
 
     ID3D11Buffer *ConstantBuffer = nullptr;
+
+    /** Picking Resources */
+    ID3D11Texture2D        *PickingTexture = nullptr;
+    ID3D11RenderTargetView *PickingRTV = nullptr;
+    ID3D11Texture2D        *PickingDepthBuffer = nullptr;
+    ID3D11DepthStencilView *PickingDSV = nullptr;
+    ID3D11Texture2D        *PickingReadbackTexture = nullptr;
+
+    ID3D11VertexShader     *PickingVertexShader = nullptr;
+    ID3D11PixelShader      *PickingPixelShader = nullptr;
+    ID3D11Buffer           *PickingConstantBuffer = nullptr;
 
     LARGE_INTEGER StartTime, EndTime, Frequency;
     SIZE_T        TestVertexNum = 0;
