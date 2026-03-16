@@ -1,8 +1,9 @@
 #include "LaunchEngineLoop.h"
 #include "Components/StaticMeshComponent.h"
-#include "Engine/Source/Runtime/Core/CoreGlobals.h"
+#include "Runtime/Core/CoreGlobals.h"
 #include "Engine/Source/Runtime/Core/Public/Logging/LogOutputDevice.h"
 #include "Engine/StaticMesh.h"
+#include "EngineGlobals.h"
 #include "HAL/Platform.h"
 #include "Logging/LogMacros.h"
 #include "PrimitiveSceneProxy.h"
@@ -12,31 +13,36 @@
 #include "Scene.h"
 #include "StaticMeshSceneProxy.h""
 #include "Engine/Source/Editor/public/EditorViewport.h"
+#include "Windows/WindowsApplication.h"
 
 FEngineLoop::FEngineLoop() {}
 
-int32 FEngineLoop::PreInit(const TCHAR *CmdLine) 
-{ 
+int32 FEngineLoop::PreInit(const TCHAR *CmdLine)
+{
     GEngine = new FEngine;
     GSceneView = new FSceneView;
-    return 0; 
+    return 0;
 }
 
 int32 FEngineLoop::Init()
 {
-    bool bResult;
+    bool bResult = false;
 
     Application = FWindowsApplication::Create();
+    if (Application == nullptr)
+    {
+        return 1;
+    }
+
     bResult = Application->CreateApplicationWindow(L"Test", 1024, 1024);
     if (!bResult)
+    {
         return 1;
+    }
 
     Application->ShowWindow();
-    
-    GEngine->Init();
 
-    // TODO: 에디터 측 뷰포트로 수정 필요
-    // Application->SetMessageHandler(GEngine->GetEditorViewport());
+    GEngine->Init();
 
     Renderer = new FRendererModule;
     GRenderer = Renderer;
@@ -46,6 +52,16 @@ int32 FEngineLoop::Init()
     Editor = new FEditor();
     Editor->Init();
 
+    // LevelEditor가 소유한 viewport / viewport client를 애플리케이션 입력 체인에 연결
+    FEditorViewport       &EditorViewport = Editor->GetEditorViewport();
+    FEditorViewportClient &EditorViewportClient = Editor->GetEditorViewportClient();
+
+    // 현재 편집 중인 월드를 viewport client에 연결
+    EditorViewportClient.SetWorld(&GEngine->GetWorld());
+
+    // 플랫폼 애플리케이션이 바로 editor viewport를 message handler로 호출
+    Application->SetMessageHandler(&EditorViewport);
+
     UE_LOG(LogTemp, Log, "Hello Jungle %d! This is Log Verbosity", 2026);
     UE_LOG(LogTemp, Warning, "Hello Jungle %d! This is Warning Verbosity", 2026);
     UE_LOG(LogTemp, Error, "Hello Jungle %d! This is Error Verbosity", 2026);
@@ -53,22 +69,46 @@ int32 FEngineLoop::Init()
     return 0;
 }
 
-void FEngineLoop::Exit() 
-{ 
+void FEngineLoop::Exit()
+{
+    if (Application != nullptr)
+    {
+        Application->SetMessageHandler(nullptr);
+        Application->DestroyApplicationWindow();
+    }
+
     Editor->Exit();
-    Application->DestroyApplicationWindow(); 
+
+    delete Editor;
+    Editor = nullptr;
+
+    delete Scene;
+    Scene = nullptr;
+
+    delete Renderer;
+    Renderer = nullptr;
+    GRenderer = nullptr;
+
     delete GSceneView;
     GSceneView = nullptr;
+
+    delete GEngine;
+    GEngine = nullptr;
 }
 
 void FEngineLoop::Tick()
 {
-    // Platform Message 처리 (우선 실행 필요)
     Application->PumpMessages();
 
     GEngine->Tick(GetDeltaTime());
 
-    Renderer->BeginRendering(Scene);
+    if (Editor != nullptr)
+    {
+        Editor->Tick(GetDeltaTime());
+    }
 
-    Editor->Tick(GetDeltaTime());
+    if (Renderer != nullptr && Scene != nullptr)
+    {
+        Renderer->BeginRendering(Scene);
+    }
 }

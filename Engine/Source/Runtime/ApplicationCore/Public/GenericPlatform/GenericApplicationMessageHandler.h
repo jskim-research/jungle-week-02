@@ -1,7 +1,7 @@
 #pragma once
 
+#include "Input/InputEvent.h"
 #include "HAL/Platform.h"
-#include "Input/InputEvents.h"
 #include <cstdint>
 
 
@@ -10,17 +10,14 @@ class FGenericApplicationMessageHandler
   public:
     virtual ~FGenericApplicationMessageHandler() = default;
 
-    virtual bool OnKeyDown(const FKeyEvent &InKeyEvent) { return false; }
-    virtual bool OnKeyUp(const FKeyEvent &InKeyEvent) { return false; }
+    virtual bool OnKeyDown(EKey Key, bool bIsRepeat) = 0;
+    virtual bool OnKeyUp(EKey Key) = 0;
 
-    virtual bool OnMouseDown(const FPointerEvent &InMouseEvent) { return false; }
-    virtual bool OnMouseUp(const FPointerEvent &InMouseEvent) { return false; }
-    virtual bool OnMouseDoubleClick(const FPointerEvent &InMouseEvent) { return false; }
-    virtual bool OnMouseMove(const FPointerEvent &InMouseEvent) { return false; }
-    virtual bool OnMouseWheel(const FMouseWheelEvent &InWheelEvent) { return false; }
+    virtual bool OnMouseDown(EKey Button, int32 X, int32 Y) = 0;
+    virtual bool OnMouseUp(EKey Button, int32 X, int32 Y) = 0;
+    virtual bool OnMouseDoubleClick(EKey Button, int32 X, int32 Y) = 0;
 
-    virtual bool OnWindowResized(int32 InWidth, int32 InHeight) { return false; }
-    virtual bool OnWindowClose() { return false; }
-    virtual bool OnWindowActivated() { return false; }
-    virtual bool OnWindowDeactivated() { return false; }
+    virtual bool OnMouseMove(int32 X, int32 Y) = 0;
+    virtual bool OnRawMouseMove(int32 DeltaX, int32 DeltaY) = 0;
+    virtual bool OnMouseWheel(float Delta, int32 X, int32 Y) = 0;
 };

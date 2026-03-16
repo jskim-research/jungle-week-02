@@ -1,31 +1,57 @@
 #pragma once
 
 #include "GenericPlatform/GenericApplication.h"
-
-class FGenericApplicationMessageHandler;
-class FWindowsApplicationImpl;
+#include "GenericPlatform/GenericApplicationMessageHandler.h"
+#include "HAL/Platform.h"
+#include "Windows/WindowsWindow.h"
+#include <Windows.h>
+#include <cstdint>
 
 class FWindowsApplication : public FGenericApplication
 {
   public:
     FWindowsApplication();
-    ~FWindowsApplication() override;
+    virtual ~FWindowsApplication() override;
 
     static FWindowsApplication *Create();
 
-    void SetMessageHandler(FGenericApplicationMessageHandler *InMessageHandler) override;
-    FGenericApplicationMessageHandler *GetMessageHandler() const override;
+  public:
+    virtual void SetMessageHandler(FGenericApplicationMessageHandler *InMessageHandler) override;
+    virtual FGenericApplicationMessageHandler *GetMessageHandler() const override;
 
-    bool CreateApplicationWindow(const wchar_t *InTitle, int32 InWidth, int32 InHeight) override;
-    void DestroyApplicationWindow() override;
+    virtual bool CreateApplicationWindow(const wchar_t *InTitle, int32 InWidth,
+                                         int32 InHeight) override;
+    virtual void DestroyApplicationWindow() override;
 
-    void PumpMessages() override;
+    virtual void PumpMessages() override;
 
-    void ShowWindow() override;
-    void HideWindow() override;
+    virtual void ShowWindow() override;
+    virtual void HideWindow() override;
 
-    void *GetNativeWindowHandle() const override;
+    virtual void *GetNativeWindowHandle() const override;
+
+    virtual bool ProcessKeyDownEvent(EKey Key, bool bIsRepeat) override;
+    virtual bool ProcessKeyUpEvent(EKey Key) override;
+
+    virtual bool ProcessMouseDownEvent(EKey Button, int32 X, int32 Y) override;
+    virtual bool ProcessMouseUpEvent(EKey Button, int32 X, int32 Y) override;
+    virtual bool ProcessMouseDoubleClickEvent(EKey Button, int32 X, int32 Y) override;
+
+    virtual bool ProcessMouseMoveEvent(int32 X, int32 Y) override;
+    virtual bool ProcessRawMouseMoveEvent(int32 DeltaX, int32 DeltaY) override;
+    virtual bool ProcessMouseWheelEvent(float Delta, int32 X, int32 Y) override;
+
+    LRESULT ProcessMessage(HWND InHWnd, UINT InMessage, WPARAM InWParam, LPARAM InLParam);
+
+    FWindowsWindow       &GetWindow() { return Window; }
+    const FWindowsWindow &GetWindow() const { return Window; }
 
   private:
-    FWindowsApplicationImpl *Impl = nullptr;
+    EKey TranslateKey(WPARAM InWParam) const;
+    EKey TranslateMouseButton(UINT InMessage) const;
+    void RegisterRawMouseInput();
+
+  private:
+    FGenericApplicationMessageHandler *MessageHandler = nullptr;
+    FWindowsWindow                     Window;
 };

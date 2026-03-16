@@ -94,14 +94,6 @@ void FRendererModule::BeginRendering(FScene *Scene)
     FMatrix v = FMatrix::Identity;
     FMatrix p = FMatrix::Identity;
     FVector4 Color(1.0f, 1.0f, 1.0f, 1.0f);
-    //상훈
-    
-    /*if (GEngine && GEngine->GetEditorViewport() &&
-        GEngine->GetEditorViewport()->GetViewportClient())
-    {
-        GEngine->GetEditorViewport()->GetViewportClient()->Draw(ViewportInfo.Width,
-                                                                ViewportInfo.Height);
-    }*/
     
     if (GSceneView)
     {
@@ -125,7 +117,11 @@ void FRendererModule::Create(HWND hWindow)
 
     CreateFrameBuffer();
 
+    CreateDepthStencilBuffer();
+
     CreateRasterizerState();
+
+    CreateDepthStencilState();
 }
 
 void FRendererModule::CreateDeviceAndSwapChain(HWND hWindow) 
@@ -256,13 +252,24 @@ void FRendererModule::Prepare()
 {
     DeviceContext->ClearRenderTargetView(FrameBufferRTV, ClearColor);
 
+    if (DepthStencilView)
+    {
+        DeviceContext->ClearDepthStencilView(DepthStencilView,
+                                             D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.0f, 0);
+    }
+
     DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
     DeviceContext->RSSetViewports(1, &ViewportInfo);
     DeviceContext->RSSetState(RasterizerState);
 
-    DeviceContext->OMSetRenderTargets(1, &FrameBufferRTV, nullptr);
+    DeviceContext->OMSetRenderTargets(1, &FrameBufferRTV, DepthStencilView);
     DeviceContext->OMSetBlendState(nullptr, nullptr, 0xffffffff);
+
+    if (DepthStencilState)
+    {
+        DeviceContext->OMSetDepthStencilState(DepthStencilState, 0);
+    }
 }
 
 void FRendererModule::PrepareShader()
@@ -305,12 +312,52 @@ void FRendererModule::UpdateConstant(const FMatrix &World, const FMatrix &View,
     }
 }
 
+void FRendererModule::CreateDepthStencilBuffer()
+{
+    D3D11_TEXTURE2D_DESC DepthDesc = {};
+    DepthDesc.Width = (UINT)ViewportInfo.Width;
+    DepthDesc.Height = (UINT)ViewportInfo.Height;
+    DepthDesc.MipLevels = 1;
+    DepthDesc.ArraySize = 1;
+    DepthDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+    DepthDesc.SampleDesc.Count = 1;
+    DepthDesc.SampleDesc.Quality = 0;
+    DepthDesc.Usage = D3D11_USAGE_DEFAULT;
+    DepthDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
+    DepthDesc.CPUAccessFlags = 0;
+    DepthDesc.MiscFlags = 0;
+
+    Device->CreateTexture2D(&DepthDesc, nullptr, &DepthStencilBuffer);
+
+    D3D11_DEPTH_STENCIL_VIEW_DESC DsvDesc = {};
+    DsvDesc.Format = DepthDesc.Format;
+    DsvDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
+    DsvDesc.Texture2D.MipSlice = 0;
+
+    Device->CreateDepthStencilView(DepthStencilBuffer, &DsvDesc, &DepthStencilView);
+}
+
+void FRendererModule::CreateDepthStencilState()
+{
+    D3D11_DEPTH_STENCIL_DESC DepthStencilDesc = {};
+    DepthStencilDesc.DepthEnable = TRUE;
+    DepthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
+    DepthStencilDesc.DepthFunc = D3D11_COMPARISON_LESS;
+
+    DepthStencilDesc.StencilEnable = FALSE;
+    DepthStencilDesc.StencilReadMask = D3D11_DEFAULT_STENCIL_READ_MASK;
+    DepthStencilDesc.StencilWriteMask = D3D11_DEFAULT_STENCIL_WRITE_MASK;
+
+    Device->CreateDepthStencilState(&DepthStencilDesc, &DepthStencilState);
+}
+
 void FRendererModule::Release()
 {
-    RasterizerState->Release();
-
     DeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
 
+    ReleaseDepthStencilState();
+    ReleaseRasterizerState();
+    ReleaseDepthStencilBuffer();
     ReleaseFrameBuffer();
     ReleaseDeviceAndSwapChain();
 }
@@ -386,6 +433,30 @@ void FRendererModule::ReleaseFrameBuffer()
     }
 }
 
+void FRendererModule::ReleaseDepthStencilBuffer()
+{
+    if (DepthStencilView)
+    {
+        DepthStencilView->Release();
+        DepthStencilView = nullptr;
+    }
+
+    if (DepthStencilBuffer)
+    {
+        DepthStencilBuffer->Release();
+        DepthStencilBuffer = nullptr;
+    }
+}
+
+void FRendererModule::ReleaseDepthStencilState()
+{
+    if (DepthStencilState)
+    {
+        DepthStencilState->Release();
+        DepthStencilState = nullptr;
+    }
+}
+
 void FRendererModule::ReleaseConstantBuffer()
 {
     if (ConstantBuffer)
@@ -407,6 +478,9 @@ void FRendererModule::OnWindowResized(int32 InWidth, int32 InHeight)
         return;
     }
 
+    DeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
+
+    ReleaseDepthStencilBuffer();
     ReleaseFrameBuffer();
 
     HRESULT hr = SwapChain->ResizeBuffers(0, (UINT)InWidth, (UINT)InHeight, DXGI_FORMAT_UNKNOWN, 0);
@@ -415,8 +489,9 @@ void FRendererModule::OnWindowResized(int32 InWidth, int32 InHeight)
         return;
     }
 
-    CreateFrameBuffer();
-
     ViewportInfo.Width = (float)InWidth;
     ViewportInfo.Height = (float)InHeight;
+
+    CreateFrameBuffer();
+    CreateDepthStencilBuffer();
 }

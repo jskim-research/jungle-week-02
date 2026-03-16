@@ -1,18 +1,19 @@
 #include "Windows/WindowsWindow.h"
-#include "WindowsApplicationImpl.h"
 
 namespace
 {
     constexpr const wchar_t *WindowClassName = L"FWindowsApplicationWindowClass";
 }
 
+LRESULT CALLBACK AppWndProc(HWND HWnd, UINT Message, WPARAM WParam, LPARAM LParam);
+
 /**
  * Create the native window.
  *
  * @param InInstance The application instance handle.
  * @param InTitle The window title.
- * @param InWidth The window width.
- * @param InHeight The window height.
+ * @param InWidth The client area width.
+ * @param InHeight The client area height.
  * @return true if the window was created, otherwise false.
  */
 bool FWindowsWindow::Create(HINSTANCE InInstance, const wchar_t *InTitle, int32 InWidth,
@@ -24,7 +25,7 @@ bool FWindowsWindow::Create(HINSTANCE InInstance, const wchar_t *InTitle, int32 
     }
 
     WNDCLASSW WindowClass = {};
-    WindowClass.lpfnWndProc = FWindowsApplicationImpl::AppWndProc;
+    WindowClass.lpfnWndProc = AppWndProc;
     WindowClass.hInstance = InInstance;
     WindowClass.lpszClassName = WindowClassName;
     WindowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);

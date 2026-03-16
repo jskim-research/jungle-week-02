@@ -146,8 +146,7 @@
     <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsApplicationImpl.h" />
     <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\GenericPlatform\GenericApplication.h" />
     <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\GenericPlatform\GenericApplicationMessageHandler.h" />
-    <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\Input\InputCoreTypes.h" />
-    <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\Input\InputEvents.h" />
+    <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\Input\InputEvent.h" />
     <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\Windows\WindowsApplication.h" />
     <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\Windows\WindowsWindow.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\Class.h" />
