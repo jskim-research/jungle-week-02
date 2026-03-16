@@ -39,7 +39,8 @@ int32 FEngineLoop::Init()
     
     GEngine->Init();
 
-    Application->SetMessageHandler(GEngine->GetEditorViewport());
+    // TODO: 에디터 측 뷰포트로 수정 필요
+    // Application->SetMessageHandler(GEngine->GetEditorViewport());
 
     Renderer = new FRendererModule;
     GRenderer = Renderer;

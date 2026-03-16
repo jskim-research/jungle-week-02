@@ -16,17 +16,8 @@ void FEditorCameraController::Update(FEditorViewportCameraState &InOutCameraStat
                                      const FEditorCameraInput &InInput, float InDeltaTime)
 {
     UpdateRotation(InOutCameraState, InInput, InDeltaTime);
-
-    if (InInput.ControlMode != EEditorCameraControlMode::Rotate)
-    {
-        UpdateFreeMove(InOutCameraState, InInput, InDeltaTime);
-    }
-
-    if (InInput.ControlMode == EEditorCameraControlMode::Pan)
-    {
-        UpdatePan(InOutCameraState, InOutViewState, InInput, InDeltaTime);
-    }
-
+    UpdateFreeMove(InOutCameraState, InInput, InDeltaTime);
+    UpdatePan(InOutCameraState, InOutViewState, InInput, InDeltaTime);
     UpdateZoom(InOutCameraState, InOutViewState, InInput, InDeltaTime);
 }
 

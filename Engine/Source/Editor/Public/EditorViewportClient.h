@@ -33,6 +33,9 @@ class FEditorViewportClient
     void SetCameraLocation(const FVector &InLocation);
     void SetCameraRotation(float InYawDegrees, float InPitchDegrees, float InRollDegrees = 0.0f);
     void SetCameraFov(float InVerticalFovDegrees);
+    FVector GetCameraLocation() const;
+    void GetCameraRotation(float &OutYawDegrees, float &OutPitchDegrees, float &OutRollDegrees) const;
+    float GetCameraFov() const;
 
     void SetScreenView(FSceneView *InScreenView);
 
