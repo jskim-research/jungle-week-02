@@ -15,6 +15,8 @@
 #include "Editor/Editor.h"
 #include "Runtime/Engine/Public/Engine/World.h"
 #include "Runtime/Engine/Public/GameFramework/Actor.h"
+#include "Engine/Extras/Cube.h"
+#include "Engine/Extras/Sphere.h"
 
 FEngineLoop::FEngineLoop() {}
 
@@ -68,17 +70,38 @@ int32 FEngineLoop::Init()
     // 테스트용 큐브 생성
     GTestCube = new UStaticMesh;
     GTestCube->RenderData = new FStaticMeshRenderData;
-    GTestCube->RenderData->VertexBuffer = GetRenderer()->GetTestVertexBuffer();
-    GTestCube->RenderData->VertexNum = GetRenderer()->GetTestVertexNum();
+    GTestCube->RenderData->VertexBuffer = GetRenderer()->CreateVertexBuffer(cube_vertices, sizeof(cube_vertices));
+    GTestCube->RenderData->VertexNum = sizeof(cube_vertices) / sizeof(cube_vertices[0]);
+
+    FStaticMeshBuildVertex PlaneVertices[3] = {
+        {0.f, -1.f, -0.5f, 1, 0, 0, 1}, // 좌하
+        {0.0f, 1.f, -0.5f, 0, 1, 0, 1}, // 상
+        {-1.f, -1.f, -0.5f, 0, 0, 1, 1} // 우하
+    };
+
+    GTestPlane = new UStaticMesh;
+    GTestPlane->RenderData = new FStaticMeshRenderData;
+    GTestPlane->RenderData->VertexBuffer =
+        GetRenderer()->CreateVertexBuffer(PlaneVertices, sizeof(PlaneVertices));
+    GTestPlane->RenderData->VertexNum = sizeof(PlaneVertices) / sizeof(PlaneVertices[0]);
+
+    GTestSphere = new UStaticMesh;
+    GTestSphere->RenderData = new FStaticMeshRenderData;
+    GTestSphere->RenderData->VertexBuffer = GetRenderer()->CreateVertexBuffer(sphere_vertices, sizeof(sphere_vertices));
+    GTestSphere->RenderData->VertexNum = sizeof(sphere_vertices) / sizeof(sphere_vertices[0]);
 
     FVector V1(10, 0, 0);
-    GEngine->GetWorld().SpawnActor(AActor::StaticClass(), &V1);
+    AActor *Actor;
+    Actor = GEngine->GetWorld().SpawnActor(AActor::StaticClass(), &V1);
+    Actor->SetRootComponent(new UCubeComp);
     
     FVector V2(-10, 0, 0);
-    GEngine->GetWorld().SpawnActor(AActor::StaticClass(), &V2);
+    Actor = GEngine->GetWorld().SpawnActor(AActor::StaticClass(), &V2);
+    Actor->SetRootComponent(new USphereComp);
 
     FVector V3(-30, 30, 0);
-    GEngine->GetWorld().SpawnActor(AActor::StaticClass(), &V3);
+    Actor = GEngine->GetWorld().SpawnActor(AActor::StaticClass(), &V3);
+    Actor->SetRootComponent(new UPlaneComp);
 
     return 0;
 }

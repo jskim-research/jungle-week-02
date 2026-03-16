@@ -1,7 +1,5 @@
 ﻿#pragma once
 #include "Engine/Source/Runtime/Renderer/Public/RendererModule.h"
-#include "Engine/Extras/Cube.h"
-#include "Engine/Extras/Sphere.h"
 #include "Engine/Source/Editor/public/EditorViewport.h"
 #include "Engine/Source/Runtime/Core/CoreGlobals.h"
 #include "Engine/Source/Runtime/Engine/Public/StaticMeshSceneProxy.h"
@@ -41,8 +39,6 @@ void FRendererModule::StartupModule(HWND hWnd)
     CreateShader();
     CreateConstantBuffer();
     SUIManager::Get().Initialize(hWnd, Device, DeviceContext);
-    TestVertexBuffer = CreateVertexBuffer(cube_vertices, sizeof(cube_vertices));
-    TestVertexNum = sizeof(cube_vertices) / sizeof(cube_vertices[0]);
     QueryPerformanceFrequency(&Frequency);
 
     Scene = new FScene;
@@ -51,7 +47,6 @@ void FRendererModule::StartupModule(HWND hWnd)
 void FRendererModule::ShutdownModule()
 {
     SUIManager::Get().Shutdown();
-    ReleaseVertexBuffer(TestVertexBuffer);
     ReleaseConstantBuffer();
     ReleaseShader();
     Release();
@@ -250,17 +245,6 @@ void FRendererModule::CreateConstantBuffer()
     constantbufferdesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
 
     Device->CreateBuffer(&constantbufferdesc, nullptr, &ConstantBuffer);
-}
-
-ID3D11Buffer *FRendererModule::CreateTriangleBuffer()
-{
-    FStaticMeshBuildVertex Vertices[3] = {
-        {-0.75f, -0.75f, 0.0f, 1, 0, 0, 1}, // 좌하
-        {0.0f, 0.75f, 0.0f, 0, 1, 0, 1},    // 상
-        {0.75f, -0.75f, 0.0f, 0, 0, 1, 1}   // 우하
-    };
-
-    return CreateVertexBuffer(Vertices, sizeof(Vertices));
 }
 
 void FRendererModule::Prepare()
