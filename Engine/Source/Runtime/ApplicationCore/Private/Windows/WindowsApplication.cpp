@@ -2,10 +2,10 @@
 #include "Engine/Source/ThirdParty/imgui/imgui_impl_win32.h"
 #include "EngineGlobals.h"
 #include "Input/InputEvent.h"
+#include "Logging/LogMacros.h"
+#include "Runtime/Core/CoreGlobals.h"
 #include <Windows.h>
 #include <windowsx.h>
-#include "Runtime/Core/CoreGlobals.h"
-#include "Logging/LogMacros.h"
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam,
                                                              LPARAM lParam);
@@ -126,7 +126,10 @@ bool FWindowsApplication::ProcessMouseWheelEvent(float Delta, int32 X, int32 Y)
 LRESULT FWindowsApplication::ProcessMessage(HWND InHWnd, UINT InMessage, WPARAM InWParam,
                                             LPARAM InLParam)
 {
-    ImGui_ImplWin32_WndProcHandler(InHWnd, InMessage, InWParam, InLParam);
+    if (ImGui_ImplWin32_WndProcHandler(InHWnd, InMessage, InWParam, InLParam))
+    {
+        return 1;
+    }
 
     switch (InMessage)
     {
@@ -158,6 +161,9 @@ LRESULT FWindowsApplication::ProcessMessage(HWND InHWnd, UINT InMessage, WPARAM 
         const int32 Y = GetMouseY(InLParam);
 
         SetCapture(InHWnd);
+        LastMouseX = X;
+        LastMouseY = Y;
+        bHasLastMousePosition = true;
         ProcessMouseDownEvent(Button, X, Y);
         return 0;
     }
@@ -180,6 +186,7 @@ LRESULT FWindowsApplication::ProcessMessage(HWND InHWnd, UINT InMessage, WPARAM 
     case WM_CANCELMODE:
     {
         ReleaseCapture();
+        bHasLastMousePosition = false;
 
         if (MessageHandler != nullptr)
         {
@@ -205,6 +212,21 @@ LRESULT FWindowsApplication::ProcessMessage(HWND InHWnd, UINT InMessage, WPARAM 
         const int32 Y = GetMouseY(InLParam);
 
         ProcessMouseMoveEvent(X, Y);
+
+        const bool bHasButtonCapture = (InWParam & (MK_RBUTTON | MK_MBUTTON)) != 0;
+        if (!bRawMouseInputRegistered && bHasButtonCapture)
+        {
+            if (bHasLastMousePosition)
+            {
+                const int32 DeltaX = X - LastMouseX;
+                const int32 DeltaY = Y - LastMouseY;
+                ProcessRawMouseMoveEvent(DeltaX, DeltaY);
+            }
+        }
+
+        LastMouseX = X;
+        LastMouseY = Y;
+        bHasLastMousePosition = true;
         return 0;
     }
     case WM_MOUSEWHEEL:
@@ -333,5 +355,7 @@ void FWindowsApplication::RegisterRawMouseInput()
     Device.dwFlags = 0;
     Device.hwndTarget = Window.GetHWnd();
 
-    RegisterRawInputDevices(&Device, 1, sizeof(Device));
+    bRawMouseInputRegistered = (RegisterRawInputDevices(&Device, 1, sizeof(Device)) == TRUE);
+    UE_LOG(LogTemp, Warning, "RegisterRawMouseInput: %s",
+           bRawMouseInputRegistered ? "Success" : "Failed");
 }

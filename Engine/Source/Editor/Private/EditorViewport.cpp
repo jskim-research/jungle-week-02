@@ -28,10 +28,6 @@ bool FEditorViewport::OnKeyUp(EKey Key)
 
 bool FEditorViewport::OnMouseDown(EKey Button, int32 X, int32 Y)
 {
-    if (ImGui::GetIO().WantCaptureMouse)
-    {
-        return false;
-    }
     if (ViewportClient == nullptr)
     {
         return false;

@@ -57,4 +57,8 @@ class FWindowsApplication : public FGenericApplication
   private:
     FGenericApplicationMessageHandler *MessageHandler = nullptr;
     FWindowsWindow                     Window;
+    bool                               bRawMouseInputRegistered = false;
+    bool                               bHasLastMousePosition = false;
+    int32                              LastMouseX = 0;
+    int32                              LastMouseY = 0;
 };
