@@ -11,6 +11,7 @@
 #include "Math/Rotator.h"
 #include "Runtime/Core/Public/Math/Vector.h"
 #include "GameFramework/Actor.h"
+#include "Input/InputEvent.h"
 
 class FSceneView;
 class UWorld;

@@ -7,8 +7,6 @@
 
 void FLevelEditor::Init()
 {
-    EditorViewport.SetViewportClient(&EditorViewportClient);
-
     ControlPanel = new SControlPanel("Jungle Control Panel");
     ControlPanel->SetSize(530, 330);
     ControlPanel->SetPosition(7, 7);
