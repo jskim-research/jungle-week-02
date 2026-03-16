@@ -10,7 +10,7 @@ enum class EEditorProjectionMode
 
 struct FEditorViewportViewState
 {
-    EEditorProjectionMode ProjectionMode = EEditorProjectionMode::Orthographic;
+    EEditorProjectionMode ProjectionMode = EEditorProjectionMode::Perspective;
 
     float VerticalFovDegrees = 60.0f;
     float NearPlane = 1.0f;

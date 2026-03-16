@@ -21,9 +21,8 @@ class FEditorViewportClient
     FEditorViewportClient();
     FEditorViewportClient(const FEditorCameraControllerConfig &InConfig);
 
-    void SetScreenView(FSceneView *InScreenView);
     /**
-     * Write the current scene view used for rendering.
+     * Write the current FSceneView used for rendering.
      *
      * The FSceneView contains camera-related data such as the View and Projection
      * matrices as well as screen-space information
@@ -45,6 +44,8 @@ class FEditorViewportClient
      * \param InDeltaTime
      */
     void    Update(float InDeltaTime);
+
+    void SetScreenView(FSceneView *InScreenView);
 
     void    SetWorld(UWorld *InWorld);
     UWorld *GetWorld() const { return World; }

@@ -23,9 +23,7 @@ struct FColor
 
 struct FConstants
 {
-    FMatrix  World;
-    FMatrix  View;
-    FMatrix  Projection;
+    FMatrix  MVP;
     FVector4 Color;
 };
 
@@ -75,8 +73,7 @@ public:
 
     void RenderPrimitive(ID3D11Buffer *pBuffer, UINT numVertices);
 
-    void UpdateConstant(const FMatrix &World, const FMatrix &View, const FMatrix &Projection,
-                        const FVector4 Color);
+    void UpdateConstant(const FMatrix &mvp, const FVector4 Color);
 
     void Release();
 

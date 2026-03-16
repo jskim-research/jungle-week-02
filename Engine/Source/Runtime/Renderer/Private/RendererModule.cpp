@@ -113,7 +113,8 @@ void FRendererModule::BeginRendering()
             m.M[3][1] = StaticMeshSceneProxy->Location->Y;
             m.M[3][2] = StaticMeshSceneProxy->Location->Z;
 
-            UpdateConstant(m.GetTranspose(), v.GetTranspose(), p.GetTranspose(), Color);
+            FMatrix MVP = m * v * p;
+            UpdateConstant(MVP, Color);
             RenderPrimitive(StaticMeshSceneProxy->RenderData->VertexBuffer,
                             StaticMeshSceneProxy->RenderData->VertexNum);
         }
@@ -307,8 +308,7 @@ void FRendererModule::RenderPrimitive(ID3D11Buffer *pBuffer, UINT numVertices)
     DeviceContext->Draw(numVertices, 0);
 }
 
-void FRendererModule::UpdateConstant(const FMatrix &World, const FMatrix &View,
-                                     const FMatrix &Projection, const FVector4 Color)
+void FRendererModule::UpdateConstant(const FMatrix &mvp, const FVector4 Color)
 {
     if (ConstantBuffer)
     {
@@ -318,9 +318,7 @@ void FRendererModule::UpdateConstant(const FMatrix &World, const FMatrix &View,
                            &constantbufferMSR); // update constant buffer every frame
         FConstants *constants = (FConstants *)constantbufferMSR.pData;
         {
-            constants->World = World;
-            constants->View = View;
-            constants->Projection = Projection;
+            constants->MVP = mvp;
             constants->Color = Color;
         }
         DeviceContext->Unmap(ConstantBuffer, 0);
