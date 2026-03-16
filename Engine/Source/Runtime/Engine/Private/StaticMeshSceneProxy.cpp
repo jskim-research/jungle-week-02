@@ -8,5 +8,5 @@ FStaticMeshSceneProxy::FStaticMeshSceneProxy(UStaticMeshComponent *InComponent)
 {
     /** Prototype 패턴이라고 봐야하나? */
     RenderData = InComponent->GetStaticMesh()->RenderData;
-    Location = &InComponent->RelativeLocation;
+    Location = &InComponent->GetRelativeLocation();
 }

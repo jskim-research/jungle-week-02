@@ -16,5 +16,6 @@ struct FRotator
 
     static const FRotator Zero;
 
+    FRotator();
     FRotator(float InPitch, float InYaw, float InRoll);
 };

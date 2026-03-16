@@ -58,7 +58,7 @@ void SControlPanel::Render()
     ImGui::DragScalar("Number of spawn", ImGuiDataType_S32, &NumberOfSpawnActor, DragSpeed, &Min,
                       &Max);
 
-    // TODO: Cube, Plane, SphereComp 개선 작업 후 수정
+    // TODO: after fix Cube, Plane, SphereComp
     if (bSpawnActor)
     {
         //switch (CurrentItem)
@@ -98,7 +98,7 @@ void SControlPanel::Render()
     }
 
     /**
-     * Scene IO
+     * TODO: Scene IO
      *
      */
     if (ImGui::Button("New Scene"))
@@ -112,7 +112,7 @@ void SControlPanel::Render()
         {
             UE_LOG(LogFile, Log, "Save File Success Path: %s", FilePath.c_str());
         }
-        else
+        else 
         {
             UE_LOG(LogFile, Error, "Save File Failed.");
         }
@@ -120,7 +120,14 @@ void SControlPanel::Render()
     if (ImGui::Button("Load Scene"))
     {
         FString FilePath = SceneName + ".Scene";
-        FSceneIO::LoadSceneFromFile(FilePath, GEngine->GetWorld());
+        if (FSceneIO::LoadSceneFromFile(FilePath, GEngine->GetWorld()))
+        {
+            UE_LOG(LogFile, Log, "Load File Success Path: %s", FilePath.c_str());
+        }
+        else
+        {
+            UE_LOG(LogFile, Error, "Load File Failed.");
+        }
     }
     ImGui::Separator();
 

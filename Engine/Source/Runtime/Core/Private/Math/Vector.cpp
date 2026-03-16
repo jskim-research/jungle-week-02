@@ -1,7 +1,7 @@
 ﻿#include "Math/Vector.h"
 #include <cmath>
 
-const FVector Zero = {0.f, 0.f, 0.f};
+const FVector FVector::Zero{0.f, 0.f, 0.f};
 
 FVector::FVector(float x, float y, float z) : X(x), Y(y), Z(z) {}
 

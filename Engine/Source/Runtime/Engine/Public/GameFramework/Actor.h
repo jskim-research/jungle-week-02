@@ -2,6 +2,7 @@
 
 #include "Containers/Array.h"
 #include "Object.h"
+#include "Math/Vector.h"
 #include "Math/Rotator.h"
 
 class USceneComponent;
@@ -10,6 +11,7 @@ class UWorld;
 class AActor : public UObject
 {
   public:
+
     static UClass *StaticClass();
 
     int Test() override { return 2; }
@@ -17,9 +19,14 @@ class AActor : public UObject
     void    SetWorld(UWorld *InWorld) { World = InWorld; }
     UWorld *GetWorld() const;
 
-    /*FVector  GetActorLocation();
+    FVector  GetActorLocation();
     FRotator GetActorRotation();
-    FVector  GetActorScale3D();*/
+    FVector  GetActorScale3D();
+
+    void SetActorLocation(FVector InRelativeLocation);
+    void SetActorRotation(FRotator InRelativeRotation);
+    void SetActorScale3D(FVector InScale3D);
+
 
     void PostActorCreated();
 

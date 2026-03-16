@@ -63,7 +63,7 @@ AActor *UWorld::SpawnActor(UClass *Class, const FVector* Location)
     AActor *NewActor = NewObject<AActor>(Class);
     NewActor->SetWorld(this);
     NewActor->PostActorCreated();
-    NewActor->RootComponent->RelativeLocation = *Location;
+    NewActor->RootComponent->SetRelativeLocation(*Location);
     NewActor->RootComponent->RegisterComponent();
 
     AddActor(NewActor);

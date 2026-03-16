@@ -10,7 +10,7 @@ class FStaticMeshSceneProxy : public FPrimitiveSceneProxy
   public:
     FStaticMeshSceneProxy(UStaticMeshComponent *InComponent);
     FStaticMeshRenderData *RenderData;
-    FVector               *Location;
+    const FVector         *Location;
 
   private:
 };

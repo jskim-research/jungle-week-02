@@ -1,10 +1,12 @@
 ﻿#include "Editor/PropertyPanel.h"
+#include "EditorViewportClient.h"
+#include "GameFramework/Actor.h"
 #include "HAL/Platform.h"
 #include "Logging/LogMacros.h"
 #include "Runtime/Core/CoreGlobals.h"
+#include <EngineGlobals.h>
 #include <imgui.h>
 #include <imgui_stdlib.h>
-#include "EditorViewportClient.h"
 
 SPropertyPanel::SPropertyPanel(FString name) : SUIPanel(std::move(name)) {}
 
@@ -34,18 +36,25 @@ void SPropertyPanel::Render()
      * TODO
      * Get SRT from Picked Actor and Set Actor's SRT.
      */
+    // Test Code
+
+    // Location
     ImGui::InputFloat3("Translation", &PrimitivePos.X, "%.3f");
     if (ImGui::IsItemDeactivatedAfterEdit())
     {
         UE_LOG(LogProperty, Log, "Position: (%f, %f, %f)", PrimitivePos.X, PrimitivePos.Y,
                PrimitivePos.Z);
     }
+
+    // Rotation
     ImGui::InputFloat3("Rotation", &PrimitiveRot.X, "%.3f");
     if (ImGui::IsItemDeactivatedAfterEdit())
     {
         UE_LOG(LogProperty, Log, "Rotation: (%f, %f, %f)", PrimitiveRot.X, PrimitiveRot.Y,
                PrimitiveRot.Z);
     }
+
+    // Scale 3D
     ImGui::InputFloat3("Scale", &PrimitiveScale.X, "%.3f");
     if (ImGui::IsItemDeactivatedAfterEdit())
     {
