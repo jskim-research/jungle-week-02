@@ -239,6 +239,10 @@ LRESULT FWindowsApplication::ProcessMessage(HWND InHWnd, UINT InMessage, WPARAM 
     }
     case WM_DESTROY:
     {
+        //
+        extern bool GIsRequestingExit;
+        GIsRequestingExit = true;
+        //
         PostQuitMessage(0);
         return 0;
     }
