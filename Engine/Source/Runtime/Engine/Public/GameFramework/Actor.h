@@ -2,6 +2,7 @@
 
 #include "Containers/Array.h"
 #include "Object.h"
+#include "Math/Rotator.h"
 
 class USceneComponent;
 class UWorld;
@@ -16,6 +17,10 @@ class AActor : public UObject
     void    SetWorld(UWorld *InWorld) { World = InWorld; }
     UWorld *GetWorld() const;
 
+    /*FVector  GetActorLocation();
+    FRotator GetActorRotation();
+    FVector  GetActorScale3D();*/
+
     void PostActorCreated();
 
   public:
@@ -24,5 +29,5 @@ class AActor : public UObject
      * 언리얼 기준 World - Level - Actor 로 Actor 의 OwingLevel 로부터 GetWorld 를 얻음.
      * 현재는 Level 구조가 따로 없으므로 우선 Actor 에 바로 위치시킴
      */
-    UWorld          *World = nullptr;
+    UWorld *World = nullptr;
 };

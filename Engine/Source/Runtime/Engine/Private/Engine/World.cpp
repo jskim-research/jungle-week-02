@@ -2,6 +2,8 @@
 #include "GameFramework/Actor.h"
 #include "Runtime/CoreUObject/Public/UObject/UObjectGlobals.h"
 #include "Runtime/Engine/Public/Components/SceneComponent.h"
+#include "Logging/LogMacros.h"
+#include "Runtime/Core/CoreGlobals.h"
 
 UWorld::UWorld() = default;
 
@@ -45,7 +47,12 @@ void UWorld::RemoveActor(AActor *InActor)
     }
 }
 
-void UWorld::Clear() { Actors.clear(); }
+void UWorld::Clear()
+{
+    Actors.clear();
+    Scene->Primitives.clear();
+    UE_LOG(LogActors, Log, "Clear Actor Array %d", Actors.size());
+}
 
 TArray<AActor *> &UWorld::GetActors() { return Actors; }
 
@@ -60,7 +67,7 @@ AActor *UWorld::SpawnActor(UClass *Class, const FVector* Location)
     NewActor->RootComponent->RegisterComponent();
 
     AddActor(NewActor);
-    return nullptr; 
+    return nullptr;
 }
 
 FScene *UWorld::GetScene() const { return Scene; }

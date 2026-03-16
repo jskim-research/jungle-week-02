@@ -13,4 +13,8 @@ struct FRotator
     float Pitch;
     float Yaw;
     float Roll;
+
+    static const FRotator Zero;
+
+    FRotator(float InPitch, float InYaw, float InRoll);
 };

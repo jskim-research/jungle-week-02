@@ -16,6 +16,21 @@ UClass *AActor::StaticClass()
 
 UWorld* AActor::GetWorld() const { return World; }
 
+//FVector AActor::GetActorLocation() 
+//{
+//
+//}
+//
+//FRotator AActor::GetActorRotation() 
+//{
+//    return (RootComponent != nullptr) ? RootComponent->RelativeRotation : FRotator::Zero;
+//}
+//
+//FVector AActor::GetActorScale3D() 
+//{  
+//    return (RootComponent != nullptr) ? RootComponent->RelativeLocation : FVector::Zero;
+//}
+
 void AActor::PostActorCreated() 
 {
     /** 현재는 Child 없이 RootComponent 만 있다고 가정 */
