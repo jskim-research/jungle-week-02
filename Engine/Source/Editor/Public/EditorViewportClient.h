@@ -48,6 +48,17 @@ class FEditorViewportClient
     FViewportCameraTransform       &GetCameraTransform() { return CameraTransform; }
     const FViewportCameraTransform &GetCameraTransform() const { return CameraTransform; }
 
+    /**
+     * Sets the current scene view used for rendering.
+     *
+     * The FSceneView contains camera-related data such as the View and Projection
+     * matrices as well as screen-space information (viewport size, screen coordinates, etc).
+     * The renderer stores this pointer and later reads the data from the structure
+     * during the rendering process.
+     *
+     * \param InScreenView Pointer to the scene view containing the current camera
+     *                     and screen-space information.
+     */
     void SetScreenView(FSceneView *InScreenView);
     void Draw(float InViewportWidth, float InViewportHeight);
 
