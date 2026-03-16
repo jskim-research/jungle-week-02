@@ -150,11 +150,21 @@ private:
     ID3D11RenderTargetView *PickingRTV = nullptr;
     ID3D11Texture2D        *PickingDepthBuffer = nullptr;
     ID3D11DepthStencilView *PickingDSV = nullptr;
-    ID3D11Texture2D        *PickingReadbackTexture = nullptr;
+    //ID3D11Texture2D        *PickingReadbackTexture = nullptr;
 
     ID3D11VertexShader     *PickingVertexShader = nullptr;
     ID3D11PixelShader      *PickingPixelShader = nullptr;
     ID3D11Buffer           *PickingConstantBuffer = nullptr;
+    ID3D11Texture2D        *PickingReadbackPixel = nullptr; // 1x1 staging texture
+    uint32                  LastPickedId = 0;
+
+    public:
+    void RequestPick(int32 MouseX, int32 MouseY);
+    bool TryConsumePickResult(uint32 &OutPickId);
+
+  private:
+    ID3D11Query *PickingFence = nullptr;
+    bool         bPickRequestPending = false;
 
     LARGE_INTEGER StartTime, EndTime, Frequency;
     SIZE_T        TestVertexNum = 0;

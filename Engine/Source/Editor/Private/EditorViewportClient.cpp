@@ -249,6 +249,40 @@ void FEditorViewportClient::Update(float InDeltaTime)
 {
     UpdateInternal(CameraTransform, ViewState, Input, InDeltaTime);
 
+    if (FRendererModule *Renderer = GetRenderer())
+    {
+        uint32 PickId = 0;
+        if (Renderer->TryConsumePickResult(PickId))
+        {
+            UE_LOG(LogEditor, Log, "Pick Result: PickId=%u", PickId);
+
+            SelectedActor = nullptr;
+            SelectedComponent = nullptr;
+
+            if (PickId > 0 && World)
+            {
+                SelectedComponent = World->FindComponentByPickId(PickId);
+                if (SelectedComponent)
+                {
+                    SelectedActor = SelectedComponent->GetOwner();
+                    if (SelectedActor)
+                    {
+                        UE_LOG(LogEditor, Log, "Selected Actor UUID: %u, Address: %p",
+                               SelectedActor->UUID, SelectedActor);
+                    }
+                }
+                else
+                {
+                    UE_LOG(LogEditor, Warning, "PickId %u not found in world components", PickId);
+                }
+            }
+            else
+            {
+                UE_LOG(LogEditor, Log, "No object picked (Background)");
+            }
+        }
+    }
+
     Input.YawDelta = 0.0f;
     Input.PitchDelta = 0.0f;
     Input.RollDelta = 0.0f;
@@ -368,35 +402,51 @@ float FEditorViewportClient::Clamp(float InValue, float InMinValue, float InMaxV
 void FEditorViewportClient::ProcessClick(int32 X, int32 Y)
 {
     bPendingLeftClickRelease = false;
-    SelectedActor = nullptr;
-    SelectedComponent = nullptr;
 
-    FRendererModule* Renderer = GetRenderer();
-    if (Renderer)
+    UE_LOG(LogEditor, Log, "Pick Request: Mouse (%d, %d)", X, Y);
+
+    if (FRendererModule *Renderer = GetRenderer())
     {
-        Renderer->RenderPickingPass();
-        uint32 PickId = Renderer->ReadPickingId(X, Y);
-
-        UE_LOG(LogEditor, Log, "Mouse Click at (%d, %d), PickId: %u", X, Y, PickId);
-
-        if (PickId > 0 && World)
-        {
-            SelectedComponent = World->FindComponentByPickId(PickId);
-            if (SelectedComponent)
-            {
-                SelectedActor = SelectedComponent->GetOwner();
-                if (SelectedActor)
-                {
-                    UE_LOG(LogEditor, Log, "Selected Actor UUID: %u, Address: %p", SelectedActor->UUID, SelectedActor);
-                }
-            }
-        }
-        else if (PickId == 0)
-        {
-            UE_LOG(LogEditor, Log, "No object picked (Background)");
-        }
+        Renderer->RequestPick(X, Y);
+    }
+    else
+    {
+        UE_LOG(LogEditor, Warning, "Pick Request failed: Renderer is null");
     }
 }
+
+//void FEditorViewportClient::ProcessClick(int32 X, int32 Y)
+//{
+//    bPendingLeftClickRelease = false;
+//    SelectedActor = nullptr;
+//    SelectedComponent = nullptr;
+//
+//    FRendererModule* Renderer = GetRenderer();
+//    if (Renderer)
+//    {
+//        Renderer->RenderPickingPass();
+//        uint32 PickId = Renderer->ReadPickingId(X, Y);
+//
+//        UE_LOG(LogEditor, Log, "Mouse Click at (%d, %d), PickId: %u", X, Y, PickId);
+//
+//        if (PickId > 0 && World)
+//        {
+//            SelectedComponent = World->FindComponentByPickId(PickId);
+//            if (SelectedComponent)
+//            {
+//                SelectedActor = SelectedComponent->GetOwner();
+//                if (SelectedActor)
+//                {
+//                    UE_LOG(LogEditor, Log, "Selected Actor UUID: %u, Address: %p", SelectedActor->UUID, SelectedActor);
+//                }
+//            }
+//        }
+//        else if (PickId == 0)
+//        {
+//            UE_LOG(LogEditor, Log, "No object picked (Background)");
+//        }
+//    }
+//}
 
 bool FEditorViewportClient::IsClickRelease(int32 X, int32 Y) const
 {

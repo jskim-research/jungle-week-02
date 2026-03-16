@@ -134,6 +134,10 @@ void FRendererModule::Create(HWND hWindow)
     CreateDepthStencilState();
 
     CreatePickingResources();
+
+    D3D11_QUERY_DESC qd = {};
+    qd.Query = D3D11_QUERY_EVENT;
+    Device->CreateQuery(&qd, &PickingFence);
 }
 
 void FRendererModule::CreateDeviceAndSwapChain(HWND hWindow)
@@ -379,8 +383,13 @@ void FRendererModule::Release()
 {
     DeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
 
-    ReleasePickingResources();
+    if (PickingFence)
+    {
+        PickingFence->Release();
+        PickingFence = nullptr;
+    }
 
+    ReleasePickingResources();
     ReleaseDepthStencilState();
     ReleaseRasterizerState();
     ReleaseDepthStencilBuffer();
@@ -588,16 +597,22 @@ void FRendererModule::CreatePickingResources()
     dsvDesc.Format = depthDesc.Format;
     dsvDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
     dsvDesc.Texture2D.MipSlice = 0;
-
     Device->CreateDepthStencilView(PickingDepthBuffer, &dsvDesc, &PickingDSV);
 
-    // Picking Readback Texture
-    D3D11_TEXTURE2D_DESC readbackDesc = texDesc;
-    readbackDesc.Usage = D3D11_USAGE_STAGING;
-    readbackDesc.BindFlags = 0;
-    readbackDesc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+    D3D11_TEXTURE2D_DESC pixelReadbackDesc = {};
+    pixelReadbackDesc.Width = 1;
+    pixelReadbackDesc.Height = 1;
+    pixelReadbackDesc.MipLevels = 1;
+    pixelReadbackDesc.ArraySize = 1;
+    pixelReadbackDesc.Format = DXGI_FORMAT_R32_UINT;
+    pixelReadbackDesc.SampleDesc.Count = 1;
+    pixelReadbackDesc.SampleDesc.Quality = 0;
+    pixelReadbackDesc.Usage = D3D11_USAGE_STAGING;
+    pixelReadbackDesc.BindFlags = 0;
+    pixelReadbackDesc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+    pixelReadbackDesc.MiscFlags = 0;
 
-    Device->CreateTexture2D(&readbackDesc, nullptr, &PickingReadbackTexture);
+    Device->CreateTexture2D(&pixelReadbackDesc, nullptr, &PickingReadbackPixel);
 }
 
 void FRendererModule::ReleasePickingResources()
@@ -622,10 +637,15 @@ void FRendererModule::ReleasePickingResources()
         PickingDSV->Release();
         PickingDSV = nullptr;
     }
-    if (PickingReadbackTexture)
+    //if (PickingReadbackTexture)
+    //{
+    //    PickingReadbackTexture->Release();
+    //    PickingReadbackTexture = nullptr;
+    //}
+    if (PickingReadbackPixel)
     {
-        PickingReadbackTexture->Release();
-        PickingReadbackTexture = nullptr;
+        PickingReadbackPixel->Release();
+        PickingReadbackPixel = nullptr;
     }
 }
 
@@ -641,8 +661,8 @@ void FRendererModule::RenderPickingPass()
     DeviceContext->OMSetRenderTargets(1, &PickingRTV, PickingDSV);
 
     // Clear
-    UINT clearId[4] = {0, 0, 0, 0};
-    DeviceContext->ClearRenderTargetView(PickingRTV, (const float *)clearId);
+    const float ClearValues[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+    DeviceContext->ClearRenderTargetView(PickingRTV, ClearValues);
     DeviceContext->ClearDepthStencilView(PickingDSV, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.0f,
                                          0);
 
@@ -707,19 +727,96 @@ uint32 FRendererModule::ReadPickingId(int32 MouseX, int32 MouseY)
         MouseY >= (int32)ViewportInfo.Height)
         return 0;
 
-    // Copy to readback texture
-    DeviceContext->CopyResource(PickingReadbackTexture, PickingTexture);
+    if (!PickingTexture || !PickingReadbackPixel)
+        return 0;
 
-    D3D11_MAPPED_SUBRESOURCE ms;
-    uint32                   id = 0;
-    if (SUCCEEDED(DeviceContext->Map(PickingReadbackTexture, 0, D3D11_MAP_READ, 0, &ms)))
+    D3D11_BOX srcBox = {};
+    srcBox.left = (UINT)MouseX;
+    srcBox.right = (UINT)MouseX + 1;
+    srcBox.top = (UINT)MouseY;
+    srcBox.bottom = (UINT)MouseY + 1;
+    srcBox.front = 0;
+    srcBox.back = 1;
+
+    DeviceContext->CopySubresourceRegion(PickingReadbackPixel, 0, 0, 0, 0, PickingTexture, 0,
+                                         &srcBox);
+
+    D3D11_MAPPED_SUBRESOURCE ms = {};
+    HRESULT                  hr = DeviceContext->Map(PickingReadbackPixel, 0, D3D11_MAP_READ,
+                                                     D3D11_MAP_FLAG_DO_NOT_WAIT, &ms);
+    if (hr == DXGI_ERROR_WAS_STILL_DRAWING)
     {
-        const uint8  *pData = (const uint8 *)ms.pData;
-        const uint32 *pPixel =
-            (const uint32 *)(pData + MouseY * ms.RowPitch + MouseX * sizeof(uint32));
-        id = *pPixel;
-        DeviceContext->Unmap(PickingReadbackTexture, 0);
+        // 즉시 클릭 결과가 필요한 현재 구조에서는 fallback 필요
+        DeviceContext->Flush();
+
+        hr = DeviceContext->Map(PickingReadbackPixel, 0, D3D11_MAP_READ, 0, &ms);
+        if (FAILED(hr))
+        {
+            return LastPickedId;
+        }
+    }
+    else if (FAILED(hr))
+    {
+        return LastPickedId;
     }
 
-    return id;
+    const uint32 *pPixel = (const uint32 *)ms.pData;
+    LastPickedId = *pPixel;
+    DeviceContext->Unmap(PickingReadbackPixel, 0);
+
+    return LastPickedId;
+}
+
+void FRendererModule::RequestPick(int32 MouseX, int32 MouseY)
+{
+    if (!PickingTexture || !PickingReadbackPixel || !PickingFence)
+        return;
+
+    if (MouseX < 0 || MouseX >= (int32)ViewportInfo.Width || MouseY < 0 ||
+        MouseY >= (int32)ViewportInfo.Height)
+    {
+        LastPickedId = 0;
+        bPickRequestPending = false;
+        return;
+    }
+
+    RenderPickingPass();
+
+    D3D11_BOX srcBox = {};
+    srcBox.left = (UINT)MouseX;
+    srcBox.right = (UINT)MouseX + 1;
+    srcBox.top = (UINT)MouseY;
+    srcBox.bottom = (UINT)MouseY + 1;
+    srcBox.front = 0;
+    srcBox.back = 1;
+
+    DeviceContext->CopySubresourceRegion(PickingReadbackPixel, 0, 0, 0, 0, PickingTexture, 0,
+                                         &srcBox);
+    DeviceContext->End(PickingFence);
+
+    bPickRequestPending = true;
+}
+
+bool FRendererModule::TryConsumePickResult(uint32 &OutPickId)
+{
+    if (!bPickRequestPending || !PickingFence || !PickingReadbackPixel)
+        return false;
+
+    const HRESULT fenceHr =
+        DeviceContext->GetData(PickingFence, nullptr, 0, D3D11_ASYNC_GETDATA_DONOTFLUSH);
+    if (fenceHr != S_OK)
+        return false; // 아직 GPU 작업 미완료
+
+    D3D11_MAPPED_SUBRESOURCE ms = {};
+    const HRESULT            mapHr = DeviceContext->Map(PickingReadbackPixel, 0, D3D11_MAP_READ,
+                                                        D3D11_MAP_FLAG_DO_NOT_WAIT, &ms);
+    if (FAILED(mapHr))
+        return false;
+
+    LastPickedId = *(const uint32 *)ms.pData;
+    DeviceContext->Unmap(PickingReadbackPixel, 0);
+
+    bPickRequestPending = false;
+    OutPickId = LastPickedId;
+    return true;
 }
