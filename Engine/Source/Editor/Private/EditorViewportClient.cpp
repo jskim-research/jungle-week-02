@@ -51,14 +51,14 @@ namespace
 
 FEditorViewportClient::FEditorViewportClient()
 {
-    CameraTransform.SetLocation(FVector(0.0f, 0.0f, 0.0f));
+    CameraTransform.SetLocation(FVector(-100.0f, 0.0f, 0.0f));
     CameraTransform.SetRotation(MakeRotator(0.0f, 0.0f, 0.0f));
 }
 
 FEditorViewportClient::FEditorViewportClient(const FEditorCameraControllerConfig &InConfig)
     : Config(InConfig)
 {
-    CameraTransform.SetLocation(FVector(0.0f, 0.0f, 0.0f));
+    CameraTransform.SetLocation(FVector(-100.0f, 0.0f, 0.0f));
     CameraTransform.SetRotation(MakeRotator(0.0f, 0.0f, 0.0f));
 }
 

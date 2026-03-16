@@ -4,6 +4,7 @@
 #include "OutputLog.h"
 #include <Runtime/Core/CoreGlobals.h>
 #include <UIManager.h>
+#include "Runtime/Engine/Public/EngineGlobals.h"
 
 void FLevelEditor::Init()
 {
@@ -24,10 +25,17 @@ void FLevelEditor::Init()
     SUIManager::Get().RegisterPanel(OutputLog);
 
     GLog = OutputLog;
+
+    EditorViewport.SetViewportClient(&EditorViewportClient);
+    EditorViewportClient.SetScreenView(GSceneView);
 }
 
-void FLevelEditor::Tick()
+void FLevelEditor::Tick(float DeltaTime)
 {
+    EditorViewportClient.Update(DeltaTime);
+    
+    //TODO
+    EditorViewportClient.Draw(1024.0f, 1024.0f);
 }
 
 void FLevelEditor::Exit()

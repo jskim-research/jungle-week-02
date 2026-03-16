@@ -95,7 +95,7 @@ void FEngineLoop::Tick()
 
     if (LevelEditor != nullptr)
     {
-        LevelEditor->Tick();
+        LevelEditor->Tick(static_cast<float>(GetDeltaTime()));
     }
 
     if (Renderer != nullptr && Scene != nullptr)

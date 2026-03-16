@@ -11,7 +11,7 @@ class FLevelEditor
 {
   public:
     void Init();
-    void Tick();
+    void Tick(float DeltaTime);
     void Exit();
 
     FEditorViewport       &GetEditorViewport() { return EditorViewport; }
