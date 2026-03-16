@@ -91,6 +91,7 @@ int32 FEngineLoop::Init()
     GTestSphere->RenderData->VertexNum = sizeof(sphere_vertices) / sizeof(sphere_vertices[0]);
 
     FVector V1(10, 0, 0);
+
     AActor *Actor;
     Actor = GEngine->GetWorld().SpawnActor(AActor::StaticClass(), &V1);
     Actor->SetRootComponent(new UCubeComp);
@@ -101,6 +102,11 @@ int32 FEngineLoop::Init()
 
     FVector V3(-30, 30, 0);
     Actor = GEngine->GetWorld().SpawnActor(AActor::StaticClass(), &V3);
+    Actor->SetRootComponent(new UPlaneComp);
+
+    
+    FVector V4(-50, 30, 0);
+    Actor = GEngine->GetWorld().SpawnActor(AActor::StaticClass(), &V4);
     Actor->SetRootComponent(new UPlaneComp);
 
     return 0;

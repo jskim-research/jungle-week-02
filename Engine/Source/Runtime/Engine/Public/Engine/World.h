@@ -32,6 +32,5 @@ class UWorld
 
   private:
     TArray<AActor *> Actors;
-    TArray<FPrimitiveSceneProxy *> Primitives;
     FScene                        *Scene;
 };

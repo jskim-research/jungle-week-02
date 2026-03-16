@@ -85,6 +85,8 @@ void SControlPanel::Render()
     {
         FString FilePath = "./Saved/Scenes/" + SceneName + ".Scene";
         FSceneIO::LoadSceneFromFile(FilePath, GEngine->GetWorld());
+
+        GEngine->GetWorld().Clear();
     }
     ImGui::Separator();
 
