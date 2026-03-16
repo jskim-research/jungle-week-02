@@ -4,6 +4,11 @@
 #include "Runtime/Engine/Public/GameFramework/Actor.h"
 #include "Runtime/Engine/Public/StaticMeshSceneProxy.h"
 
+ UPlaneComp::UPlaneComp() 
+ { 
+     SetClass(UPlaneComp::StaticClass());
+ }
+
 UClass *UPlaneComp::StaticClass()
 {
     static UClass StaticCls("UPlaneComp", UPrimitiveComponent::StaticClass(), sizeof(UPlaneComp));

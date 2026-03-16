@@ -228,6 +228,7 @@
     <ClCompile Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsApplication.cpp" />
     <ClCompile Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsWindow.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\Class.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\EngineStatics.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\Object.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\ObjectArray.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\ObjectFactory.cpp" />

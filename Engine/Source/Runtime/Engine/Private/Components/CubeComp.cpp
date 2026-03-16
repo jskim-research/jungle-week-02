@@ -4,6 +4,8 @@
 #include "Runtime/Engine/Public/GameFramework/Actor.h"
 #include "Runtime/Engine/Public/StaticMeshSceneProxy.h"
 
+UCubeComp::UCubeComp() { SetClass(UCubeComp::StaticClass()); }
+
 UClass *UCubeComp::StaticClass()
 {
     static UClass StaticCls("UCubeComp", UPrimitiveComponent::StaticClass(), sizeof(UCubeComp));

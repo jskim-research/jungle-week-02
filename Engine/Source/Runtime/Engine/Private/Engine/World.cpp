@@ -1,9 +1,9 @@
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
-#include "Runtime/CoreUObject/Public/UObject/UObjectGlobals.h"
-#include "Runtime/Engine/Public/Components/SceneComponent.h"
 #include "Logging/LogMacros.h"
 #include "Runtime/Core/CoreGlobals.h"
+#include "Runtime/CoreUObject/Public/UObject/UObjectGlobals.h"
+#include "Runtime/Engine/Public/Components/SceneComponent.h"
 
 UWorld::UWorld() = default;
 
@@ -47,28 +47,36 @@ void UWorld::RemoveActor(AActor *InActor)
     }
 }
 
-void UWorld::Clear() 
-{ 
+void UWorld::ClearActors()
+{
     for (AActor *Actor : Actors)
         delete Actor;
     Actors.clear();
-
-    Scene->Primitives.clear();
 }
+
+void UWorld::ClearPrimitives() { Scene->Primitives.clear(); }
+
+void UWorld::ClearAll()
+{
+    ClearActors();
+    ClearPrimitives();
+}
+
+void UWorld::AddPrimitive(FPrimitiveSceneProxy *InPrimitive) {}
 
 TArray<AActor *> &UWorld::GetActors() { return Actors; }
 
 const TArray<AActor *> &UWorld::GetActors() const { return Actors; }
 
-AActor *UWorld::SpawnActor(UClass *Class, const FVector* Location) 
-{ 
+AActor *UWorld::SpawnActor(UClass *Class, const FVector *Location)
+{
     AActor *NewActor = NewObject<AActor>(Class);
     NewActor->SetWorld(this);
     NewActor->PostActorCreated();
-    NewActor->GetRootComponent()->SetRelativeLocation(*Location);    
+    NewActor->GetRootComponent()->SetRelativeLocation(*Location);
 
     AddActor(NewActor);
-    return NewActor; 
+    return NewActor;
 }
 
 FScene *UWorld::GetScene() const { return Scene; }

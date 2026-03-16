@@ -4,6 +4,8 @@
 #include "Runtime/Engine/Public/GameFramework/Actor.h"
 #include "Runtime/Engine/Public/StaticMeshSceneProxy.h"
 
+ USphereComp::USphereComp() { SetClass(USphereComp::StaticClass()); }
+
 UClass *USphereComp::StaticClass()
 {
     static UClass StaticCls("USphereComp", UPrimitiveComponent::StaticClass(), sizeof(USphereComp));

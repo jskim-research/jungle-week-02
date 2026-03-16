@@ -6,6 +6,7 @@ class UStaticMesh;
 class UPlaneComp : public UPrimitiveComponent
 {
   public:
+    UPlaneComp();
     static UClass *StaticClass();
 
   public:

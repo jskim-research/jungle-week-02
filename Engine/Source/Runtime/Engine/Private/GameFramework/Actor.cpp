@@ -63,7 +63,7 @@ void AActor::SetActorScale3D(FVector InScale3D)
 void AActor::PostActorCreated() 
 {
     // Default Root Component
-    RootComponent = new USceneComponent; 
+    RootComponent = new USceneComponent;
     RootComponent->SetOwner(this);
 }
 
@@ -88,6 +88,7 @@ void AActor::SetRootComponent(USceneComponent *InComponent)
         }
         else
         {
+            InComponent->SetOwner(this);
             RootComponent = InComponent;
         }
 

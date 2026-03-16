@@ -103,7 +103,7 @@ void SControlPanel::Render()
      */
     if (ImGui::Button("New Scene"))
     {
-        GEngine->GetWorld().Clear();
+        GEngine->GetWorld().ClearAll();
     }
     if (ImGui::Button("Save Scene"))
     {

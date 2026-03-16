@@ -7,8 +7,10 @@
 #include "Engine/PrimitiveType.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
+#include "Runtime/Engine/Public/EngineGlobals.h"
 #include "SceneJson.h"
 #include "SceneRawData.h"
+#include <EngineStatics.h>
 
 namespace
 {
@@ -90,7 +92,7 @@ namespace
             delete NewActor;
             return nullptr;
         }
-
+        //NewActor->SetWorld(&GEngine->GetWorld());
         ApplyTransformToSceneComponent(NewRootComponent, InRawData);
         NewActor->SetRootComponent(NewRootComponent);
 
@@ -195,12 +197,22 @@ bool FSceneIO::ApplySceneRawData(const SceneRawData &InScene, UWorld &OutWorld)
             }
             return false;
         }
-
         SpawnedActors.push_back(NewActor);
     }
 
-    OutWorld.Clear();
+    OutWorld.ClearAll();
     OutWorld.AddActors(SpawnedActors);
+
+    for (AActor *Actor : SpawnedActors)
+    {
+        Actor->SetWorld(&OutWorld);
+        if (USceneComponent *Root = Actor->GetRootComponent())
+        {
+            Root->RegisterComponent();
+        }
+    }
+
+    UEngineStatics::SetNextUUID(InScene.NextUUID); //Set UUID
     return true;
 }
 

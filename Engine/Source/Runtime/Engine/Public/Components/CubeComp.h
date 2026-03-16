@@ -6,6 +6,8 @@ class UStaticMesh;
 class UCubeComp : public UPrimitiveComponent
 {
   public:
+    UCubeComp();
+
     static UClass *StaticClass();
 
   public:
