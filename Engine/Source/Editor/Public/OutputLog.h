@@ -1,10 +1,11 @@
 #pragma once
 
 #include "Containers/Array.h"
-#include "Containers/UnrealString.h"
-#include "Logging/LogOutputDevice.h"
-#include "UIPanel.h"
 #include "HAL/Platform.h"
+#include "Logging/LogOutputDevice.h"
+#include "Misc/UnrealString.h"
+#include "UIPanel.h"
+
 
 class SUIButton;
 

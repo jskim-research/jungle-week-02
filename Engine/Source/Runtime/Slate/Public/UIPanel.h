@@ -1,6 +1,6 @@
 #pragma once
 #include "Containers/Array.h"
-#include "Containers/UnrealString.h"
+#include "Misc/UnrealString.h"
 #include "UIMaster.h"
 
 class SUIPanel : public SUIMaster
