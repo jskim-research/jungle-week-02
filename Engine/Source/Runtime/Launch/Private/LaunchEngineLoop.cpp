@@ -111,7 +111,8 @@ void FEngineLoop::Tick()
 
     if (Editor != nullptr)
     {
-        Editor->Tick(GetDeltaTime());
+        const FWindowsWindow& Window = static_cast<FWindowsApplication*>(Application)->GetWindow();
+        Editor->Tick(GetDeltaTime(), Window.GetWidth(), Window.GetHeight());
     }
 
     if (GetRenderer() != nullptr && GetRenderer()->GetScene() != nullptr)

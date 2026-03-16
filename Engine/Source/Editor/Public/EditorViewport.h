@@ -20,6 +20,8 @@ class FEditorViewport : public FGenericApplicationMessageHandler
     virtual bool OnRawMouseMove(int32 DeltaX, int32 DeltaY) override;
     virtual bool OnMouseWheel(float Delta, int32 X, int32 Y) override;
 
+    virtual bool OnSizeChanged(int32 Width, int32 Height) override;
+
     void                   SetEditorViewportClient(FEditorViewportClient *InViewportClient);
     FEditorViewportClient *GetEditorViewportClient();
 

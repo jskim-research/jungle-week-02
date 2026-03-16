@@ -20,4 +20,6 @@ class FGenericApplicationMessageHandler
     virtual bool OnMouseMove(int32 X, int32 Y) = 0;
     virtual bool OnRawMouseMove(int32 DeltaX, int32 DeltaY) = 0;
     virtual bool OnMouseWheel(float Delta, int32 X, int32 Y) = 0;
+
+    virtual bool OnSizeChanged(int32 Width, int32 Height) = 0;
 };
