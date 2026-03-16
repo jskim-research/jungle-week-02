@@ -20,8 +20,13 @@ class FWindowsWindow
     HWND GetHWnd() const { return HWnd; }
 
     int32 GetWidth() const { return Width; }
-
     int32 GetHeight() const { return Height; }
+
+    void SetSize(int32 InWidth, int32 InHeight)
+    {
+        Width = InWidth;
+        Height = InHeight;
+    }
 
   private:
     HWND  HWnd = nullptr;
