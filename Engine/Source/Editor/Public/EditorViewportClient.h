@@ -21,6 +21,31 @@ class FEditorViewportClient
     FEditorViewportClient();
     FEditorViewportClient(const FEditorCameraControllerConfig &InConfig);
 
+    void SetScreenView(FSceneView *InScreenView);
+    /**
+     * Write the current scene view used for rendering.
+     *
+     * The FSceneView contains camera-related data such as the View and Projection
+     * matrices as well as screen-space information
+     *
+     * \param InScreenView Pointer to the scene view containing the current camera
+     *                     and screen-space information.
+     */
+    void Draw(float InViewportWidth, float InViewportHeight);
+
+    /**
+     * this function is called every frame by the editor to update the camera transform based on the
+     * current CameraTransformState.
+     * 
+     * UpdateRotation(InOutCameraTransform, InInput, InDeltaTime);
+     * UpdateFreeMove(InOutCameraTransform, InInput, InDeltaTime);
+     * UpdatePan(InOutCameraTransform, InOutViewState, InInput, InDeltaTime);
+     * UpdateZoom(InOutCameraTransform, InOutViewState, InInput, InDeltaTime);
+     * 
+     * \param InDeltaTime
+     */
+    void    Update(float InDeltaTime);
+
     void    SetWorld(UWorld *InWorld);
     UWorld *GetWorld() const { return World; }
 
@@ -47,22 +72,6 @@ class FEditorViewportClient
 
     FViewportCameraTransform       &GetCameraTransform() { return CameraTransform; }
     const FViewportCameraTransform &GetCameraTransform() const { return CameraTransform; }
-
-    /**
-     * Sets the current scene view used for rendering.
-     *
-     * The FSceneView contains camera-related data such as the View and Projection
-     * matrices as well as screen-space information (viewport size, screen coordinates, etc).
-     * The renderer stores this pointer and later reads the data from the structure
-     * during the rendering process.
-     *
-     * \param InScreenView Pointer to the scene view containing the current camera
-     *                     and screen-space information.
-     */
-    void SetScreenView(FSceneView *InScreenView);
-    void Draw(float InViewportWidth, float InViewportHeight);
-
-    void Update(float InDeltaTime);
 
   private:
     void ResetVelocity();
