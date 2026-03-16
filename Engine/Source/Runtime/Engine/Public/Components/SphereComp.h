@@ -9,7 +9,7 @@ class USphereComp : public UPrimitiveComponent
     static UClass *StaticClass();
 
   public:
-    UStaticMesh *StaticMesh = nullptr;
+    void OnRegister() override;
     // todo: 기본값 설정
     float Radius = 10.0f;
 };
