@@ -7,14 +7,17 @@
 #include "OutputLog.h"
 #include <Runtime/Core/CoreGlobals.h>
 #include <UIManager.h>
+#include "Runtime/Engine/Public/EngineGlobals.h"
 
 void FEditor::Init()
 {
     EditorViewport = new FEditorViewport;
-    EditorViewport->SetEditorViewportClient(new FEditorViewportClient);
+    FEditorViewportClient* ViewportClient = new FEditorViewportClient();
+    
+    EditorViewport->SetEditorViewportClient(ViewportClient);
+    ViewportClient->SetScreenView(GSceneView);
 
     ControlPanel = new SControlPanel("Jungle Control Panel");
-    ControlPanel->SetViewportClient(GetEditorViewportClient());
     ControlPanel->SetSize(530, 330);
     ControlPanel->SetPosition(7, 7);
 
@@ -35,7 +38,12 @@ void FEditor::Init()
 
 void FEditor::Tick(float deltaTime)
 {
-    
+    if (EditorViewport && EditorViewport->GetEditorViewportClient())
+    {
+        FEditorViewportClient* Client = EditorViewport->GetEditorViewportClient();
+        Client->Update(deltaTime);
+        Client->Draw(1024.0f, 1024.0f); //TODO
+    }
 }
 
 void FEditor::Exit()
@@ -47,7 +55,11 @@ void FEditor::Exit()
     delete ControlPanel;
     delete PropertyPanel;
     delete OutputLog;
-    delete EditorViewport;
+    if (EditorViewport)
+    {
+        delete EditorViewport->GetEditorViewportClient();
+        delete EditorViewport;
+    }
 
     ControlPanel = nullptr;
     PropertyPanel = nullptr;
@@ -62,5 +74,5 @@ FEditorViewport *FEditor::GetEditorViewport()
 
 FEditorViewportClient *FEditor::GetEditorViewportClient() 
 {
-    return EditorViewport->GetEditorViewportClient();
+    return EditorViewport ? EditorViewport->GetEditorViewportClient() : nullptr;
 }

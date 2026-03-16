@@ -1,8 +1,9 @@
 #include "Camera/ViewportViewBuilder.h"
+#include "Runtime/Core/Public/Math/CameraMath.h"
 #include <cmath>
 
-FEditorComputedView FViewportViewBuilder::Build(const FEditorViewportCameraState &InCameraState,
-                                                const FEditorViewportViewState   &InViewState,
+FEditorComputedView FViewportViewBuilder::Build(const FViewportCameraTransform &InCameraState,
+                                                const FEditorViewportViewState &InViewState,
                                                 float InViewportWidth, float InViewportHeight)
 {
     FEditorComputedView Result;
@@ -18,7 +19,7 @@ FEditorComputedView FViewportViewBuilder::Build(const FEditorViewportCameraState
     FVector Forward;
     FVector Right;
     FVector Up;
-    InCameraState.GetViewBasis(Eye, Forward, Right, Up);
+    FCameraMath::GetViewBasis(InCameraState, Eye, Forward, Right, Up);
 
     Result.EyePosition = Eye;
 
@@ -28,7 +29,7 @@ FEditorComputedView FViewportViewBuilder::Build(const FEditorViewportCameraState
 
     if (InViewState.ProjectionMode == EEditorProjectionMode::Perspective)
     {
-        const float HalfFovRad = (InViewState.VerticalFovDegrees * 3.14159265f / 180.0f) * 0.5f;
+        const float HalfFovRad = FCameraMath::DegToRad(InViewState.VerticalFovDegrees) * 0.5f;
         const float TanHalfFov = std::tan(HalfFovRad);
 
         const float m00 = 1.0f / (AspectRatio * TanHalfFov);
