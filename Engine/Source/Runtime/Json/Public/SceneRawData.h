@@ -3,13 +3,14 @@
 #include "Containers/Array.h"
 #include "Engine/PrimitiveType.h"
 #include "HAL/Platform.h"
+#include "Math/Rotator.h"
 #include "Math/Vector.h"
 
 struct ActorRawData
 {
     uint32         UUID;
     FVector        Location;
-    FVector        Rotation;
+    FRotator       Rotation;
     FVector        Scale;
     EPrimitiveType Type;
 

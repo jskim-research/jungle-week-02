@@ -18,6 +18,48 @@ UClass *AActor::StaticClass()
 
 UWorld* AActor::GetWorld() const { return World; }
 
+FVector AActor::GetActorLocation() 
+{
+    return (RootComponent != nullptr) ? RootComponent->GetRelativeLocation() : FVector::Zero;
+}
+
+FRotator AActor::GetActorRotation() 
+{
+    return (RootComponent != nullptr) ? RootComponent->GetRelativeRotation() : FRotator::Zero;
+}
+
+FVector AActor::GetActorScale3D() 
+{  
+    return (RootComponent != nullptr) ? RootComponent->GetRelativeScale3D() : FVector::Zero;
+}
+
+void AActor::SetActorLocation(FVector InRelativeLocation) 
+{
+    if (RootComponent)
+    {
+        RootComponent->SetRelativeLocation(InRelativeLocation);
+    }
+}
+
+void AActor::SetActorRotation(FRotator InRelativeRotation) 
+{
+    if (RootComponent)
+    {
+        if (InRelativeRotation.Pitch >= -89.f && InRelativeRotation.Pitch <= 89.f)
+        {
+            RootComponent->SetRelativeRotation(InRelativeRotation);
+        }
+    }
+}
+
+void AActor::SetActorScale3D(FVector InScale3D) 
+{
+    if (RootComponent)
+    {
+        RootComponent->SetRelativeScale3D(InScale3D);
+    }
+}
+
 void AActor::PostActorCreated() 
 {
     // Default Root Component

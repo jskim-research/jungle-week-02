@@ -6,6 +6,8 @@ struct FVector
     float Y;
     float Z;
 
+    static const FVector Zero;
+
     FVector() = default;
 
     FVector(float x, float y, float z);

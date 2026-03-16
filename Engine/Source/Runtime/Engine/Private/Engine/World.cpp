@@ -2,6 +2,8 @@
 #include "GameFramework/Actor.h"
 #include "Runtime/CoreUObject/Public/UObject/UObjectGlobals.h"
 #include "Runtime/Engine/Public/Components/SceneComponent.h"
+#include "Logging/LogMacros.h"
+#include "Runtime/Core/CoreGlobals.h"
 
 UWorld::UWorld() = default;
 
@@ -63,7 +65,7 @@ AActor *UWorld::SpawnActor(UClass *Class, const FVector* Location)
     AActor *NewActor = NewObject<AActor>(Class);
     NewActor->SetWorld(this);
     NewActor->PostActorCreated();
-    NewActor->GetRootComponent()->RelativeLocation = *Location;    
+    NewActor->GetRootComponent()->SetRelativeLocation(*Location);    
 
     AddActor(NewActor);
     return NewActor; 

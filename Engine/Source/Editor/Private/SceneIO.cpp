@@ -20,9 +20,9 @@ namespace
             return;
         }
 
-        InComponent->RelativeLocation = InRawData.Location;
-        InComponent->RelativeRotation = InRawData.Rotation;
-        InComponent->RelativeScale3D = InRawData.Scale;
+        InComponent->SetRelativeLocation(InRawData.Location);
+        InComponent->SetRelativeRotation(InRawData.Rotation);
+        InComponent->SetRelativeScale3D(InRawData.Scale);
     }
 
     static USceneComponent *CreatePrimitiveComponent(EPrimitiveType InType)
@@ -148,9 +148,9 @@ namespace
         }
 
         OutRawData.UUID = InActor->UUID;
-        OutRawData.Location = RootComponent->RelativeLocation;
-        OutRawData.Rotation = RootComponent->RelativeRotation;
-        OutRawData.Scale = RootComponent->RelativeScale3D;
+        OutRawData.Location = RootComponent->GetRelativeLocation();
+        OutRawData.Rotation = RootComponent->GetRelativeRotation();
+        OutRawData.Scale = RootComponent->GetRelativeScale3D();
         OutRawData.Type = PrimitiveTypeValue;
 
         return true;
