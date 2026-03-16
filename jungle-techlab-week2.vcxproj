@@ -242,7 +242,6 @@
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\Vector4.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Misc\CoreGlobals.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Windows\WindowsPlatformMemory.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Core\Public\Math\Ray.h" />
     <ClCompile Include="Engine\Source\Runtime\Engine\Private\Components\CubeComp.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Engine\Private\Components\PlaneComp.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Engine\Private\Components\PrimitiveComponent.cpp" />

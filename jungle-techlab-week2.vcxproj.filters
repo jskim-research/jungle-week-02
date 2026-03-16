@@ -57,7 +57,6 @@
     <ClCompile Include="Engine\Source\ThirdParty\imgui\imgui_stdlib.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\Camera\ViewportViewBuilder.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\UObject\UObjectGlobals.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Core\Public\Math\Ray.h" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Extras\Sphere.h" />

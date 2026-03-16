@@ -18,6 +18,9 @@ class UWorld;
 class FEditorViewportClient
 {
   public:
+    FEditorViewportClient();
+    FEditorViewportClient(const FEditorCameraControllerConfig &InConfig);
+
     void    SetWorld(UWorld *InWorld);
     UWorld *GetWorld() const { return World; }
 
@@ -34,18 +37,60 @@ class FEditorViewportClient
     void SetViewLocation(const FVector &InLocation) { CameraTransform.SetLocation(InLocation); }
     void SetViewRotation(const FRotator &InRotation) { CameraTransform.SetRotation(InRotation); }
 
+    void SetCameraLocation(const FVector &InLocation);
+    void SetCameraRotation(float InYawDegrees, float InPitchDegrees, float InRollDegrees = 0.0f);
+    void SetCameraFov(float InVerticalFovDegrees);
+    
+    FVector GetCameraLocation() const;
+    void GetCameraRotation(float &OutYawDegrees, float &OutPitchDegrees, float &OutRollDegrees) const;
+    float GetCameraFov() const;
+
     FViewportCameraTransform       &GetCameraTransform() { return CameraTransform; }
     const FViewportCameraTransform &GetCameraTransform() const { return CameraTransform; }
 
+    void SetScreenView(FSceneView *InScreenView);
+    void Draw(float InViewportWidth, float InViewportHeight);
+
+    void Update(float InDeltaTime);
+
+  private:
+    void ResetVelocity();
+
+    void UpdateInternal(FViewportCameraTransform &InOutCameraTransform,
+                        FEditorViewportViewState &InOutViewState, 
+                        const FEditorCameraInput &InInput,
+                        float InDeltaTime);
+
+    void UpdateRotation(FViewportCameraTransform &InOutCameraTransform,
+                        const FEditorCameraInput &InInput, float InDeltaTime);
+
+    void UpdateFreeMove(FViewportCameraTransform &InOutCameraTransform,
+                        const FEditorCameraInput &InInput, float InDeltaTime);
+
+    void UpdatePan(FViewportCameraTransform       &InOutCameraTransform,
+                   const FEditorViewportViewState &InViewState, 
+                   const FEditorCameraInput &InInput,
+                   float InDeltaTime);
+
+    void UpdateZoom(FViewportCameraTransform &InOutCameraTransform,
+                    FEditorViewportViewState &InOutViewState, 
+                    const FEditorCameraInput &InInput,
+                    float InDeltaTime);
+
+    static float Clamp(float InValue, float InMinValue, float InMaxValue);
+
   private:
     UWorld *World = nullptr;
-    FEditorViewportClient(const FEditorCameraControllerConfig &InConfig);
+    FSceneView *ScreenView = nullptr;
 
+    FEditorCameraControllerConfig Config;
+    FEditorCameraInput Input; // To be populated by input events
     FViewportCameraTransform CameraTransform;
+    FEditorViewportViewState ViewState;
 
-    const FViewportCameraTransform &GetCameraState() const { return CameraState; }
+    FVector LinearVelocity = FVector(0.0f, 0.0f, 0.0f);
+    float   FovVelocity = 0.0f;
 
-    FViewportCameraTransform &GetMutableCameraState() { return CameraState; }
     float MoveSpeed = 300.0f;
     float TurnSpeed = 0.1f;
     float ZoomSpeed = 50.0f;
@@ -59,53 +104,6 @@ class FEditorViewportClient
 
     AActor *SelectedActor = nullptr;
 
-    void SetCameraLocation(const FVector &InLocation);
-    void SetCameraRotation(float InYawDegrees, float InPitchDegrees, float InRollDegrees = 0.0f);
-    void SetCameraFov(float InVerticalFovDegrees);
-    FVector GetCameraLocation() const;
-    void GetCameraRotation(float &OutYawDegrees, float &OutPitchDegrees, float &OutRollDegrees) const;
-    float GetCameraFov() const;
-
-    void SetScreenView(FSceneView *InScreenView);
-
-    void Draw(float InViewportWidth, float InViewportHeight);
-
-    //void InputKey();
-    //void InputAxis();
-    void SetWorld(UWorld *InWorld);
-
-  private:
-    static float Clamp(float InValue, float InMinValue, float InMaxValue);
-
-        void Update(FViewportCameraTransform &InOutCameraState,
-                FEditorViewportViewState &InOutViewState, const FEditorCameraInput &InInput,
-                float InDeltaTime);
-
-    void ResetVelocity();
-
-  private:
-    void UpdateRotation(FViewportCameraTransform &InOutCameraState,
-                        const FEditorCameraInput &InInput, float InDeltaTime);
-
-    void UpdateFreeMove(FViewportCameraTransform &InOutCameraState,
-                        const FEditorCameraInput &InInput, float InDeltaTime);
-
-    void UpdatePan(FViewportCameraTransform       &InOutCameraState,
-                   const FEditorViewportViewState &InViewState, const FEditorCameraInput &InInput,
-                   float InDeltaTime);
-
-    void UpdateZoom(FViewportCameraTransform &InOutCameraState,
-                    FEditorViewportViewState &InOutViewState, const FEditorCameraInput &InInput,
-                    float InDeltaTime);
-
-  private:
-    FEditorCameraControllerConfig Config;
-    FVector                       LinearVelocity = FVector(0.0f, 0.0f, 0.0f);
-    float                         FovVelocity = 0.0f;
-
-    FViewportCameraTransform   CameraState;
-    FEditorViewportViewState   ViewState;
-    FSceneView                *ScreenView = nullptr;
     bool bShowGrid = true;
     bool bRealtime = true;
 };
