@@ -5,6 +5,11 @@
 
 bool FEditorViewport::OnKeyDown(EKey Key, bool bIsRepeat)
 {
+    if (ImGui::GetIO().WantCaptureKeyboard)
+    {
+        return false;
+    }
+
     if (ViewportClient == nullptr)
     {
         return false;
@@ -25,6 +30,10 @@ bool FEditorViewport::OnKeyUp(EKey Key)
 
 bool FEditorViewport::OnMouseDown(EKey Button, int32 X, int32 Y)
 {
+    if (ImGui::GetIO().WantCaptureMouse)
+    {
+        return false;
+    }
     if (ViewportClient == nullptr)
     {
         return false;
