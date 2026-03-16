@@ -84,7 +84,7 @@ class FEditorViewportClient
     FSceneView *ScreenView = nullptr;
 
     FEditorCameraControllerConfig Config;
-    FEditorCameraInput Input; // To be populated by input events
+    FEditorCameraInput Input;
     FViewportCameraTransform CameraTransform;
     FEditorViewportViewState ViewState;
 
@@ -101,6 +101,12 @@ class FEditorViewportClient
 
     int32 LastMouseX = 0;
     int32 LastMouseY = 0;
+
+    // 클릭 판정을 위한 멤버 변수들
+    int32 LeftPressX = 0;
+    int32 LeftPressY = 0;
+    bool  bLeftDragged = false;
+    bool  bPendingLeftClickRelease = false;
 
     AActor *SelectedActor = nullptr;
 
