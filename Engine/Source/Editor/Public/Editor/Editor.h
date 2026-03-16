@@ -1,5 +1,5 @@
 #pragma once
-#include "Runtime\Core\Public\HAL\Platform.h"
+#include "HAL/Platform.h"
 class SControlPanel;
 class SPropertyPanel;
 class SOutputLog;
@@ -21,5 +21,5 @@ class FEditor
     SPropertyPanel *PropertyPanel = nullptr;
     SOutputLog     *OutputLog = nullptr;
 
-    FEditorViewport       *EditorViewport = nullptr;
+    FEditorViewport *EditorViewport = nullptr;
 };

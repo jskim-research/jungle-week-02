@@ -1,6 +1,7 @@
-#include "LaunchEngineLoop.h"
+﻿#include "LaunchEngineLoop.h"
 #include "Components/StaticMeshComponent.h"
-#include "Runtime/Core/CoreGlobals.h"
+#include "Editor/Editor.h"
+#include "Engine/Source/Editor/public/EditorViewport.h"
 #include "Engine/Source/Runtime/Core/Public/Logging/LogOutputDevice.h"
 #include "Engine/StaticMesh.h"
 #include "EngineGlobals.h"
@@ -8,15 +9,13 @@
 #include "Logging/LogMacros.h"
 #include "PrimitiveSceneProxy.h"
 #include "Runtime/ApplicationCore/Public/Windows/WindowsApplication.h"
+#include "Runtime/Core/CoreGlobals.h"
 #include "Runtime/Core/Public/HAL/MemoryBase.h"
 #include "Scene.h"
-#include "StaticMeshSceneProxy.h""
-#include "Engine/Source/Editor/public/EditorViewport.h"
-#include "Editor/Editor.h"
-#include "Runtime/Engine/Public/Engine/World.h"
-#include "Runtime/Engine/Public/GameFramework/Actor.h"
-#include "Engine/Extras/Cube.h"
-#include "Engine/Extras/Sphere.h"
+#include "StaticMeshSceneProxy.h"
+#include "Windows/WindowsApplication.h"
+#include "UIManager.h"
+
 
 FEngineLoop::FEngineLoop() {}
 
@@ -37,7 +36,7 @@ int32 FEngineLoop::Init()
         return 1;
     }
 
-    bResult = Application->CreateApplicationWindow(L"Test", 1024, 1024);
+    bResult = Application->CreateApplicationWindow(L"Jungle Techlab Week2", 1024, 1024);
     if (!bResult)
     {
         return 1;
@@ -53,8 +52,8 @@ int32 FEngineLoop::Init()
     Editor = new FEditor();
     Editor->Init();
 
-    // LevelEditor가 소유한 viewport / viewport client 를 애플리케이션 입력 체인에 연결
-    FEditorViewport*       EditorViewport = Editor->GetEditorViewport();
+    // LevelEditor가 소유한 viewport / viewport client를 애플리케이션 입력 체인에 연결
+    FEditorViewport       *EditorViewport = Editor->GetEditorViewport();
     FEditorViewportClient *EditorViewportClient = Editor->GetEditorViewportClient();
 
     // 현재 편집 중인 월드를 viewport client 에 연결
@@ -136,16 +135,33 @@ void FEngineLoop::Tick()
 {
     Application->PumpMessages();
 
-    GEngine->Tick(GetDeltaTime());
+    const float DeltaTime = GetDeltaTime();
+
+    GEngine->Tick(DeltaTime);
 
     if (Editor != nullptr)
     {
-        const FWindowsWindow& Window = static_cast<FWindowsApplication*>(Application)->GetWindow();
-        Editor->Tick(GetDeltaTime(), Window.GetWidth(), Window.GetHeight());
+        Editor->Tick(DeltaTime);
     }
 
-    if (GetRenderer() != nullptr && GetRenderer()->GetScene() != nullptr)
+    if (Renderer != nullptr && Editor != nullptr)
     {
-        GetRenderer()->BeginRendering();
+        FEditorViewportClient *Client = Editor->GetEditorViewportClient();
+        if (Client != nullptr)
+        {
+            const int32 Width = Application->GetWindowWidth();
+            const int32 Height = Application->GetWindowHeight();
+
+            FEditorComputedView Computed = FEditorViewportClient::BuildComputedView(
+                Client->GetCameraTransform(), Client->GetViewState(), static_cast<float>(Width),
+                static_cast<float>(Height));
+
+            FSceneView SceneView;
+            SceneView.SetComputedView(Computed);
+
+            Renderer->BeginFrame();
+            Renderer->RenderFrame(&SceneView);
+            Renderer->EndFrame();
+        }
     }
 }

@@ -12,8 +12,8 @@ struct FVector
 
     FVector(float x, float y, float z);
 
-    float   Dot(const FVector &rhs);
-    FVector Cross(const FVector &rhs);
+    float   Dot(const FVector &rhs) const;
+    FVector Cross(const FVector &rhs) const;
     float   Length() const;
     void    Normalize();
     float   LengthSquare() const;

@@ -38,18 +38,10 @@ void SControlPanel::Render()
 
     ImGui::Text("Hello Jungle World!");
 
-    /**
-     * FPS.
-     *
-     */
     ImGuiIO io = ImGui::GetIO();
     ImGui::Text("FPS %.0f (%.0f ms) ", io.Framerate, 1000.f / io.Framerate);
 
     ImGui::Separator();
-    /**
-     * Select Actor & Actor Spawn.
-     *
-     */
     ImGui::Combo("Primitive", &CurrentItem, items, IM_COUNTOF(items));
 
     bool bSpawnActor = ImGui::Button("Spawn");
@@ -187,7 +179,10 @@ void SControlPanel::Render()
     ImGui::PopStyleVar();
 }
 
-void SControlPanel::Update(float deltaTime) {}
+void SControlPanel::Update(float deltaTime)
+{
+    (void)deltaTime;
+}
 
 void SControlPanel::SetViewportClient(FEditorViewportClient *InEditorViewportClient)
 {

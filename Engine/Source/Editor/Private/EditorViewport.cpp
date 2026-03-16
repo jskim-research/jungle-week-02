@@ -1,6 +1,6 @@
 #include "EditorViewport.h"
 #include "EditorViewportClient.h"
-#include "Runtime/Engine/Public/EngineGlobals.h"
+#include "EngineGlobals.h"
 #include "ThirdParty/imgui/imgui.h"
 
 bool FEditorViewport::OnKeyDown(EKey Key, bool bIsRepeat)
@@ -54,7 +54,7 @@ bool FEditorViewport::OnMouseUp(EKey Button, int32 X, int32 Y)
 
     const bool bHandled = ViewportClient->InputKey(Button, EInputEvent::Released);
 
-    if (Button == EKey::LeftMouseButton && ViewportClient->IsClickRelease(X, Y))
+    if (Button == EKey::LeftMouseButton && ViewportClient->GetReleaseType(X, Y) == EPointerReleaseType::Click)
     {
         ViewportClient->ProcessClick(X, Y);
     }

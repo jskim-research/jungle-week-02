@@ -1,29 +1,16 @@
 #include "EditorViewportClient.h"
-#include "Editor/public/Camera/EditorViewportCameraTransform.h"
-#include "Input/InputEvent.h"
-#include "Runtime/Core/Public/HAL/Platform.h"
-#include "Runtime/Core/Public/Math/CameraMath.h"
-#include "Runtime/Core/Public/Math/Matrix.h"
-#include "Runtime/Core/Public/Math/Vector.h"
-#include "Runtime/Core/Public/Math/Rotator.h"
-#include <algorithm>
+#include "GameFramework/Actor.h"
+#include "Math/Matrix.h"
+#include "RendererModule.h"
+#include "SceneView.h"
 #include <cmath>
 
 namespace
 {
-    float ClampFloat(float InValue, float InMinValue, float InMaxValue)
-    {
-        return (InValue < InMinValue) ? InMinValue : (InValue > InMaxValue ? InMaxValue : InValue);
-    }
+    constexpr int32 ClickThresholdPixels = 4;
+    constexpr float Pi = 3.14159265358979323846f;
 
-    FRotator MakeRotator(float InYawDegrees, float InPitchDegrees, float InRollDegrees)
-    {
-        FRotator Result;
-        Result.Yaw = InYawDegrees;
-        Result.Pitch = InPitchDegrees;
-        Result.Roll = InRollDegrees;
-        return Result;
-    }
+    float DegToRad(float InDegrees) { return InDegrees * Pi / 180.0f; }
 
     void SetDigitalAxis(float &InOutAxis, EInputEvent Event, float PositiveValue)
     {
@@ -35,7 +22,8 @@ namespace
             break;
 
         case EInputEvent::Released:
-            if ((PositiveValue > 0.0f && InOutAxis > 0.0f) || (PositiveValue < 0.0f && InOutAxis < 0.0f))
+            if ((PositiveValue > 0.0f && InOutAxis > 0.0f) ||
+                (PositiveValue < 0.0f && InOutAxis < 0.0f))
             {
                 InOutAxis = 0.0f;
             }
@@ -46,20 +34,122 @@ namespace
         }
     }
 
-    constexpr int32 ClickThresholdPixels = 4;
+    FVector GetForwardVector(const FViewportCameraTransform &InCameraTransform)
+    {
+        const FRotator &Rotation = InCameraTransform.GetRotation();
+        const float     YawRad = DegToRad(Rotation.Yaw);
+        const float     PitchRad = DegToRad(Rotation.Pitch);
+
+        const float CY = std::cos(YawRad);
+        const float SY = std::sin(YawRad);
+        const float CP = std::cos(PitchRad);
+        const float SP = std::sin(PitchRad);
+
+        FVector Forward(CP * CY, CP * SY, SP);
+        Forward.Normalize();
+        return Forward;
+    }
+
+    FVector GetRightVector(const FViewportCameraTransform &InCameraTransform)
+    {
+        const FVector WorldUp(0.0f, 0.0f, 1.0f);
+        const FVector Forward = GetForwardVector(InCameraTransform);
+
+        FVector Right = WorldUp.Cross(Forward);
+        if (Right.LengthSquare() <= 0.000001f)
+        {
+            Right = FVector(0.0f, 1.0f, 0.0f);
+        }
+        Right.Normalize();
+        return Right;
+    }
+
+    FVector GetUpVector(const FViewportCameraTransform &InCameraTransform)
+    {
+        const FVector Forward = GetForwardVector(InCameraTransform);
+        const FVector Right = GetRightVector(InCameraTransform);
+
+        FVector Up = Forward.Cross(Right);
+        if (Up.LengthSquare() <= 0.000001f)
+        {
+            Up = FVector(0.0f, 0.0f, 1.0f);
+        }
+        Up.Normalize();
+        return Up;
+    }
 } // namespace
 
-FEditorViewportClient::FEditorViewportClient()
+void FEditorViewportClient::SetViewLocation(const FVector &InLocation)
 {
-    CameraTransform.SetLocation(FVector(-100.0f, 0.0f, 0.0f));
-    CameraTransform.SetRotation(MakeRotator(0.0f, 0.0f, 0.0f));
+    SetCameraLocation(InLocation);
 }
 
-FEditorViewportClient::FEditorViewportClient(const FEditorCameraControllerConfig &InConfig)
-    : Config(InConfig)
+void FEditorViewportClient::SetViewRotation(const FRotator &InRotation)
 {
-    CameraTransform.SetLocation(FVector(-100.0f, 0.0f, 0.0f));
-    CameraTransform.SetRotation(MakeRotator(0.0f, 0.0f, 0.0f));
+    CameraTransform.SetRotation(InRotation);
+    ResetVelocity();
+}
+
+void FEditorViewportClient::SetCameraLocation(const FVector &InLocation)
+{
+    CameraTransform.SetLocation(InLocation);
+    ResetVelocity();
+}
+
+FVector FEditorViewportClient::GetCameraLocation() const { return CameraTransform.GetLocation(); }
+
+void FEditorViewportClient::SetCameraRotation(float InYawDegrees, float InPitchDegrees,
+                                              float InRollDegrees)
+{
+    FRotator Rotation;
+    Rotation.Yaw = InYawDegrees;
+    Rotation.Pitch = Clamp(InPitchDegrees, Config.MinPitchDegrees, Config.MaxPitchDegrees);
+    Rotation.Roll = InRollDegrees;
+
+    CameraTransform.SetRotation(Rotation);
+    ResetVelocity();
+}
+
+void FEditorViewportClient::GetCameraRotation(float &OutYawDegrees, float &OutPitchDegrees,
+                                              float &OutRollDegrees) const
+{
+    const FRotator &Rotation = CameraTransform.GetRotation();
+    OutYawDegrees = Rotation.Yaw;
+    OutPitchDegrees = Rotation.Pitch;
+    OutRollDegrees = Rotation.Roll;
+}
+
+void FEditorViewportClient::SetCameraFov(float InVerticalFovDegrees)
+{
+    ViewState.VerticalFovDegrees = Clamp(InVerticalFovDegrees, 5.0f, 170.0f);
+}
+
+void FEditorViewportClient::SetProjectionMode(EEditorProjectionMode InProjectionMode)
+{
+    ViewState.ProjectionMode = InProjectionMode;
+}
+
+float FEditorViewportClient::GetCameraFov() const { return ViewState.VerticalFovDegrees; }
+
+void FEditorViewportClient::SetSelectedActor(AActor *InActor)
+{
+    SelectedActor = InActor;
+    UpdateGizmoFromSelection();
+}
+
+void FEditorViewportClient::UpdateGizmoFromSelection()
+{
+    if (SelectedActor == nullptr)
+    {
+        GizmoState.bVisible = false;
+        GizmoState.Origin = FVector(0.0f, 0.0f, 0.0f);
+        GizmoState.Rotation = FRotator(0.0f, 0.0f, 0.0f);
+        return;
+    }
+
+    GizmoState.bVisible = bShowGizmo;
+    GizmoState.Origin = SelectedActor->GetActorLocation();
+    GizmoState.Rotation = SelectedActor->GetActorRotation();
 }
 
 bool FEditorViewportClient::InputKey(EKey Key, EInputEvent Event)
@@ -91,42 +181,24 @@ bool FEditorViewportClient::InputKey(EKey Key, EInputEvent Event)
         return true;
 
     case EKey::RightMouseButton:
-        if (Event == EInputEvent::Pressed || Event == EInputEvent::DoubleClick)
-        {
-            bRightMouseDown = true;
-        }
-        else if (Event == EInputEvent::Released)
-        {
-            bRightMouseDown = false;
-        }
+        bRightMouseDown = (Event == EInputEvent::Pressed || Event == EInputEvent::Repeat ||
+                           Event == EInputEvent::DoubleClick);
         return true;
 
     case EKey::MiddleMouseButton:
-        if (Event == EInputEvent::Pressed || Event == EInputEvent::DoubleClick)
-        {
-            bMiddleMouseDown = true;
-        }
-        else if (Event == EInputEvent::Released)
-        {
-            bMiddleMouseDown = false;
-        }
+        bMiddleMouseDown = (Event == EInputEvent::Pressed || Event == EInputEvent::Repeat ||
+                            Event == EInputEvent::DoubleClick);
         return true;
 
     case EKey::LeftMouseButton:
         if (Event == EInputEvent::Pressed || Event == EInputEvent::DoubleClick)
         {
             bLeftMouseDown = true;
-            LeftPressX = LastMouseX;
-            LeftPressY = LastMouseY;
-            bLeftDragged = false;
-            bPendingLeftClickRelease = false;
+            MouseDownX = LastMouseX;
+            MouseDownY = LastMouseY;
         }
         else if (Event == EInputEvent::Released)
         {
-            if (bLeftMouseDown && !bLeftDragged)
-            {
-                bPendingLeftClickRelease = true;
-            }
             bLeftMouseDown = false;
         }
         return true;
@@ -153,18 +225,6 @@ bool FEditorViewportClient::MouseMove(int32 X, int32 Y)
 {
     LastMouseX = X;
     LastMouseY = Y;
-
-    if (bLeftMouseDown)
-    {
-        const int32 DeltaFromPressX = X - LeftPressX;
-        const int32 DeltaFromPressY = Y - LeftPressY;
-
-        if (std::abs(DeltaFromPressX) > ClickThresholdPixels || std::abs(DeltaFromPressY) > ClickThresholdPixels)
-        {
-            bLeftDragged = true;
-        }
-    }
-
     return bLeftMouseDown || bRightMouseDown || bMiddleMouseDown;
 }
 
@@ -173,7 +233,6 @@ bool FEditorViewportClient::CapturedMouseMove(int32 DeltaX, int32 DeltaY)
     if (bRightMouseDown)
     {
         Input.ControlMode = EEditorCameraControlMode::Rotate;
-        // TurnSpeed(0.1f)를 직접 곱하기보다 마우스 델타 그대로 보존하여 UpdateRotation의 가중치로 사용
         Input.YawDelta += static_cast<float>(DeltaX);
         Input.PitchDelta += static_cast<float>(-DeltaY);
         return true;
@@ -190,82 +249,40 @@ bool FEditorViewportClient::CapturedMouseMove(int32 DeltaX, int32 DeltaY)
     return false;
 }
 
-void FEditorViewportClient::SetCameraLocation(const FVector &InLocation)
+void FEditorViewportClient::ProcessClick(int32 X, int32 Y)
 {
-    CameraTransform.SetLocation(InLocation);
-    ResetVelocity();
+    (void)X;
+    (void)Y;
+    SelectedActor = nullptr;
+    UpdateGizmoFromSelection();
 }
 
-FVector FEditorViewportClient::GetCameraLocation() const { return CameraTransform.GetLocation(); }
-
-void FEditorViewportClient::SetCameraRotation(float InYawDegrees, float InPitchDegrees,
-                                              float InRollDegrees)
+EPointerReleaseType FEditorViewportClient::GetReleaseType(int32 X, int32 Y) const
 {
-    FRotator Rotation = MakeRotator(InYawDegrees, ClampFloat(InPitchDegrees, -89.0f, 89.0f), InRollDegrees);
-
-    CameraTransform.SetRotation(Rotation);
-    ResetVelocity();
+    const int32 DX = X - MouseDownX;
+    const int32 DY = Y - MouseDownY;
+    const int32 DistSq = DX * DX + DY * DY;
+    const int32 ThresholdSq = ClickThresholdPixels * ClickThresholdPixels;
+    return (DistSq <= ThresholdSq) ? EPointerReleaseType::Click : EPointerReleaseType::Drag;
 }
 
-void FEditorViewportClient::GetCameraRotation(float &OutYawDegrees, float &OutPitchDegrees,
-                                              float &OutRollDegrees) const
+void FEditorViewportClient::Tick(float DeltaTime)
 {
-    const FRotator &Rotation = CameraTransform.GetRotation();
-    OutYawDegrees = Rotation.Yaw;
-    OutPitchDegrees = Rotation.Pitch;
-    OutRollDegrees = Rotation.Roll;
-}
-
-void FEditorViewportClient::SetCameraFov(float InVerticalFovDegrees)
-{
-    ViewState.VerticalFovDegrees = ClampFloat(InVerticalFovDegrees, 5.0f, 170.0f);
-}
-
-void FEditorViewportClient::SetProjectionMode(EEditorProjectionMode InProjectionMode)
-{
-    ViewState.ProjectionMode = InProjectionMode;
-}
-
-float FEditorViewportClient::GetCameraFov() const { return ViewState.VerticalFovDegrees; }
-
-void FEditorViewportClient::SetScreenView(FSceneView *InScreenView) { ScreenView = InScreenView; }
-
-void FEditorViewportClient::Draw(float InViewportWidth, float InViewportHeight)
-{
-    if (ScreenView == nullptr)
+    if (bRealtime)
     {
-        return;
+        UpdateCamera(DeltaTime);
     }
 
-    const FEditorComputedView ComputedView =
-        FViewportViewBuilder::Build(CameraTransform, ViewState, InViewportWidth, InViewportHeight);
-
-    ScreenView->SetComputedView(ComputedView);
+    UpdateGizmoFromSelection();
+    Input.ResetFrameInput();
 }
 
-void FEditorViewportClient::SetWorld(UWorld *InWorld) { World = InWorld; }
-
-void FEditorViewportClient::Update(float InDeltaTime)
+void FEditorViewportClient::UpdateCamera(float InDeltaTime)
 {
-    UpdateInternal(CameraTransform, ViewState, Input, InDeltaTime);
-
-    Input.YawDelta = 0.0f;
-    Input.PitchDelta = 0.0f;
-    Input.RollDelta = 0.0f;
-    Input.Zoom = 0.0f;
-    Input.PanX = 0.0f;
-    Input.PanY = 0.0f;
-    Input.ControlMode = EEditorCameraControlMode::None;
-}
-
-void FEditorViewportClient::UpdateInternal(FViewportCameraTransform &InOutCameraTransform,
-                                           FEditorViewportViewState &InOutViewState,
-                                           const FEditorCameraInput &InInput, float InDeltaTime)
-{
-    UpdateRotation(InOutCameraTransform, InInput, InDeltaTime);
-    UpdateFreeMove(InOutCameraTransform, InInput, InDeltaTime);
-    UpdatePan(InOutCameraTransform, InOutViewState, InInput, InDeltaTime);
-    UpdateZoom(InOutCameraTransform, InOutViewState, InInput, InDeltaTime);
+    UpdateRotation(InDeltaTime);
+    UpdateFreeMove(InDeltaTime);
+    UpdatePan(InDeltaTime);
+    UpdateZoom(InDeltaTime);
 }
 
 void FEditorViewportClient::ResetVelocity()
@@ -274,113 +291,160 @@ void FEditorViewportClient::ResetVelocity()
     FovVelocity = 0.0f;
 }
 
-void FEditorViewportClient::UpdateRotation(FViewportCameraTransform &InOutCameraTransform,
-                                           const FEditorCameraInput &InInput, float InDeltaTime)
+void FEditorViewportClient::UpdateRotation(float InDeltaTime)
 {
     (void)InDeltaTime;
 
-    if (InInput.ControlMode != EEditorCameraControlMode::Rotate)
+    if (Input.ControlMode != EEditorCameraControlMode::Rotate)
     {
         return;
     }
 
-    FRotator Rotation = InOutCameraTransform.GetRotation();
-
-    // Config의 RotationSpeed를 사용하여 일관되게 처리
-    Rotation.Yaw += InInput.YawDelta * Config.RotationSpeed;
-    Rotation.Pitch += InInput.PitchDelta * Config.RotationSpeed;
-    Rotation.Pitch = ClampFloat(Rotation.Pitch, Config.MinPitchDegrees, Config.MaxPitchDegrees);
+    FRotator Rotation = CameraTransform.GetRotation();
+    Rotation.Yaw += Input.YawDelta * Config.RotationSpeed;
+    Rotation.Pitch += Input.PitchDelta * Config.RotationSpeed;
+    Rotation.Pitch = Clamp(Rotation.Pitch, Config.MinPitchDegrees, Config.MaxPitchDegrees);
     Rotation.Roll = 0.0f;
-
-    InOutCameraTransform.SetRotation(Rotation);
+    CameraTransform.SetRotation(Rotation);
 }
 
-void FEditorViewportClient::UpdateFreeMove(FViewportCameraTransform &InOutCameraTransform,
-                                           const FEditorCameraInput &InInput, float InDeltaTime)
+void FEditorViewportClient::UpdateFreeMove(float InDeltaTime)
 {
     FVector Acceleration(0.0f, 0.0f, 0.0f);
-    Acceleration += FCameraMath::GetForward(InOutCameraTransform) * InInput.MoveForward;
-    Acceleration += FCameraMath::GetRight(InOutCameraTransform) * InInput.MoveRight;
-    Acceleration += FCameraMath::GetUp(InOutCameraTransform) * InInput.MoveUpLocal;
-    Acceleration += FVector(0.0f, 0.0f, 1.0f) * InInput.MoveUpWorld;
+    Acceleration += GetForwardVector(CameraTransform) * Input.MoveForward;
+    Acceleration += GetRightVector(CameraTransform) * Input.MoveRight;
+    Acceleration += GetUpVector(CameraTransform) * Input.MoveUpLocal;
+    Acceleration += FVector(0.0f, 0.0f, 1.0f) * Input.MoveUpWorld;
 
     LinearVelocity += Acceleration * Config.TranslationAcceleration * InDeltaTime;
 
     const float DampingScale = (std::max)(0.0f, 1.0f - (Config.TranslationDamping * InDeltaTime));
     LinearVelocity *= DampingScale;
 
-    FVector Location = InOutCameraTransform.GetLocation();
+    FVector Location = CameraTransform.GetLocation();
     Location += LinearVelocity * InDeltaTime;
-    InOutCameraTransform.SetLocation(Location);
+    CameraTransform.SetLocation(Location);
 }
 
-void FEditorViewportClient::UpdatePan(FViewportCameraTransform &InOutCameraTransform,
-                                      const FEditorViewportViewState &InViewState,
-                                      const FEditorCameraInput &InInput, float InDeltaTime)
+void FEditorViewportClient::UpdatePan(float InDeltaTime)
 {
-    (void)InViewState;
     (void)InDeltaTime;
 
-    if (InInput.ControlMode != EEditorCameraControlMode::Pan)
+    if (Input.ControlMode != EEditorCameraControlMode::Pan)
     {
         return;
     }
 
-    const float PanScale = Config.PanSpeed;
-    const FVector RightOffset = FCameraMath::GetRight(InOutCameraTransform) * (-InInput.PanX * PanScale);
-    const FVector UpOffset = FCameraMath::GetUp(InOutCameraTransform) * (InInput.PanY * PanScale);
-    const FVector Delta = RightOffset + UpOffset;
+    const FVector RightOffset = GetRightVector(CameraTransform) * (-Input.PanX * Config.PanSpeed);
+    const FVector UpOffset = GetUpVector(CameraTransform) * (Input.PanY * Config.PanSpeed);
 
-    FVector Location = InOutCameraTransform.GetLocation();
-    Location += Delta;
-    InOutCameraTransform.SetLocation(Location);
+    FVector Location = CameraTransform.GetLocation();
+    Location += RightOffset + UpOffset;
+    CameraTransform.SetLocation(Location);
 }
 
-void FEditorViewportClient::UpdateZoom(FViewportCameraTransform &InOutCameraTransform,
-                                       FEditorViewportViewState &InOutViewState,
-                                       const FEditorCameraInput &InInput, float InDeltaTime)
+void FEditorViewportClient::UpdateZoom(float InDeltaTime)
 {
-    if (std::abs(InInput.Zoom) <= 0.001f)
+    if (std::abs(Input.Zoom) <= 0.001f)
     {
         return;
     }
 
-    if (InOutViewState.ProjectionMode == EEditorProjectionMode::Perspective)
+    if (ViewState.ProjectionMode == EEditorProjectionMode::Perspective)
     {
-        const float ZoomDistance = InInput.Zoom * Config.ZoomSpeed * Config.ZoomTranslationScale * InDeltaTime;
+        const float ZoomDistance =
+            Input.Zoom * Config.ZoomSpeed * Config.ZoomTranslationScale * InDeltaTime;
 
-        FVector Location = InOutCameraTransform.GetLocation();
-        Location += FCameraMath::GetForward(InOutCameraTransform) * ZoomDistance;
-        InOutCameraTransform.SetLocation(Location);
+        FVector Location = CameraTransform.GetLocation();
+        Location += GetForwardVector(CameraTransform) * ZoomDistance;
+        CameraTransform.SetLocation(Location);
     }
     else
     {
-        InOutViewState.OrthoWidth =
-            ClampFloat(InOutViewState.OrthoWidth - (InInput.Zoom * Config.ZoomSpeed * InDeltaTime), 1.0f, 1000000.0f);
+        ViewState.OrthoWidth = Clamp(
+            ViewState.OrthoWidth - (Input.Zoom * Config.ZoomSpeed * InDeltaTime), 1.0f, 1000000.0f);
     }
 }
 
 float FEditorViewportClient::Clamp(float InValue, float InMinValue, float InMaxValue)
 {
-    return ClampFloat(InValue, InMinValue, InMaxValue);
+    return (InValue < InMinValue) ? InMinValue : (InValue > InMaxValue ? InMaxValue : InValue);
 }
 
-void FEditorViewportClient::ProcessClick(int32 X, int32 Y)
+FEditorComputedView
+FEditorViewportClient::BuildComputedView(const FViewportCameraTransform &InCameraTransform,
+                                         const FEditorViewportViewState &InViewState,
+                                         float InViewportWidth, float InViewportHeight)
 {
-    (void)X;
-    (void)Y;
-    bPendingLeftClickRelease = false;
-    SelectedActor = nullptr;
+    FEditorComputedView Result;
+
+    Result.ViewWidth = InViewportWidth;
+    Result.ViewHeight = InViewportHeight;
+
+    const float SafeWidth = (InViewportWidth > 0.0f) ? InViewportWidth : 1.0f;
+    const float SafeHeight = (InViewportHeight > 0.0f) ? InViewportHeight : 1.0f;
+    const float AspectRatio = SafeWidth / SafeHeight;
+
+    const FVector Eye = InCameraTransform.GetLocation();
+    const FVector Forward = GetForwardVector(InCameraTransform);
+    const FVector Right = GetRightVector(InCameraTransform);
+    const FVector Up = GetUpVector(InCameraTransform);
+
+    Result.EyePosition = Eye;
+    Result.ViewMatrix =
+        FMatrix(Right.X, Right.Y, Right.Z, -Right.Dot(Eye), Up.X, Up.Y, Up.Z, -Up.Dot(Eye),
+                Forward.X, Forward.Y, Forward.Z, -Forward.Dot(Eye), 0.0f, 0.0f, 0.0f, 1.0f);
+
+    if (InViewState.ProjectionMode == EEditorProjectionMode::Perspective)
+    {
+        const float HalfFovRad = DegToRad(InViewState.VerticalFovDegrees) * 0.5f;
+        const float TanHalfFov = std::tan(HalfFovRad);
+
+        const float m00 = 1.0f / (AspectRatio * TanHalfFov);
+        const float m11 = 1.0f / TanHalfFov;
+        const float m22 = InViewState.FarPlane / (InViewState.FarPlane - InViewState.NearPlane);
+        const float m23 = -(InViewState.FarPlane * InViewState.NearPlane) /
+                          (InViewState.FarPlane - InViewState.NearPlane);
+        const float m32 = 1.0f;
+
+        Result.ProjectionMatrix = FMatrix(m00, 0.0f, 0.0f, 0.0f, 0.0f, m11, 0.0f, 0.0f, 0.0f, 0.0f,
+                                          m22, m23, 0.0f, 0.0f, m32, 0.0f);
+    }
+    else
+    {
+        const float OrthoHeight = InViewState.OrthoWidth / AspectRatio;
+        const float m00 = 2.0f / InViewState.OrthoWidth;
+        const float m11 = 2.0f / OrthoHeight;
+        const float m22 = 1.0f / (InViewState.FarPlane - InViewState.NearPlane);
+        const float m23 = -InViewState.NearPlane / (InViewState.FarPlane - InViewState.NearPlane);
+
+        Result.ProjectionMatrix = FMatrix(m00, 0.0f, 0.0f, 0.0f, 0.0f, m11, 0.0f, 0.0f, 0.0f, 0.0f,
+                                          m22, m23, 0.0f, 0.0f, 0.0f, 1.0f);
+    }
+
+    Result.ViewMatrix = Result.ViewMatrix.GetTranspose();
+    Result.ProjectionMatrix = Result.ProjectionMatrix.GetTranspose();
+    return Result;
 }
 
-bool FEditorViewportClient::IsClickRelease(int32 X, int32 Y) const
+void FEditorViewportClient::Draw(FRendererModule &Renderer, const FSceneView &View)
 {
-    if (!bPendingLeftClickRelease)
-        return false;
+    FEditorOverlayRenderer &OverlayRenderer = Renderer.GetEditorOverlayRenderer();
+    
+    Renderer.RenderWorld(&View);
+    
+    if (bShowGrid)
+    {
+        OverlayRenderer.DrawGrid(View, 2000.0f, 100.0f);
+    }
 
-    // 클릭 시점과 릴리즈 시점의 위치가 멀면 클릭으로 인정하지 않음
-    const int32 DeltaX = X - LeftPressX;
-    const int32 DeltaY = Y - LeftPressY;
+    if (bShowAxes)
+    {
+        OverlayRenderer.DrawWorldAxes(View, 120.0f);
+    }
 
-    return (std::abs(DeltaX) <= ClickThresholdPixels && std::abs(DeltaY) <= ClickThresholdPixels);
+    if (bShowGizmo && GizmoState.bVisible)
+    {
+        OverlayRenderer.DrawTransformGizmo(View, GizmoState);
+    }
 }

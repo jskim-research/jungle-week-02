@@ -1,13 +1,13 @@
-﻿#include "Math/Vector.h"
+#include "Math/Vector.h"
 #include <cmath>
 
 const FVector FVector::Zero{0.f, 0.f, 0.f};
 
 FVector::FVector(float x, float y, float z) : X(x), Y(y), Z(z) {}
 
-float FVector::Dot(const FVector &rhs) { return (X * rhs.X + Y * rhs.Y + Z * rhs.Z); }
+float FVector::Dot(const FVector &rhs) const { return (X * rhs.X + Y * rhs.Y + Z * rhs.Z); }
 
-FVector FVector::Cross(const FVector &rhs)
+FVector FVector::Cross(const FVector &rhs) const
 {
     return FVector{Y * rhs.Z - Z * rhs.Y, Z * rhs.X - X * rhs.Z, X * rhs.Y - Y * rhs.X};
 }

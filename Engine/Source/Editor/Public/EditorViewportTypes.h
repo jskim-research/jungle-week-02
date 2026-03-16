@@ -1,0 +1,127 @@
+#pragma once
+
+#include "HAL/Platform.h"
+#include "Math/Rotator.h"
+#include "Math/Vector.h"
+
+enum class EPointerReleaseType : uint8
+{
+    Click,
+    Drag
+};
+
+enum class EEditorProjectionMode : uint8
+{
+    Perspective,
+    Orthographic,
+};
+
+enum class EEditorCameraControlMode : uint8
+{
+    None,
+    Rotate,
+    Pan,
+    Zoom,
+};
+
+enum class EGizmoMode : uint8
+{
+    None,
+    Translate,
+    Rotate,
+    Scale
+};
+
+enum class EGizmoSpace : uint8
+{
+    World,
+    Local
+};
+
+enum class EGizmoAxis : uint8
+{
+    None,
+    X,
+    Y,
+    Z
+};
+
+struct FEditorViewportViewState
+{
+    EEditorProjectionMode ProjectionMode = EEditorProjectionMode::Perspective;
+
+    float VerticalFovDegrees = 60.0f;
+    float NearPlane = 1.0f;
+    float FarPlane = 100000.0f;
+    float OrthoWidth = 2048.0f;
+};
+
+struct FEditorCameraInput
+{
+    float MoveForward = 0.0f;
+    float MoveRight = 0.0f;
+    float MoveUpLocal = 0.0f;
+    float MoveUpWorld = 0.0f;
+
+    float YawDelta = 0.0f;
+    float PitchDelta = 0.0f;
+    float RollDelta = 0.0f;
+
+    float Zoom = 0.0f;
+    float PanX = 0.0f;
+    float PanY = 0.0f;
+
+    EEditorCameraControlMode ControlMode = EEditorCameraControlMode::None;
+
+    void ResetFrameInput()
+    {
+        YawDelta = 0.0f;
+        PitchDelta = 0.0f;
+        RollDelta = 0.0f;
+        Zoom = 0.0f;
+        PanX = 0.0f;
+        PanY = 0.0f;
+        ControlMode = EEditorCameraControlMode::None;
+    }
+};
+
+struct FEditorCameraControllerConfig
+{
+    float TranslationAcceleration = 2500.0f;
+    float TranslationDamping = 10.0f;
+
+    float RotationSpeed = 0.1f;
+    float ZoomSpeed = 2000.0f;
+
+    float MinPitchDegrees = -89.0f;
+    float MaxPitchDegrees = 89.0f;
+
+    float PanSpeed = 0.3f;
+    float ZoomTranslationScale = 1.0f;
+};
+
+struct FViewportCameraTransform
+{
+  public:
+    const FVector  &GetLocation() const { return ViewLocation; }
+    const FRotator &GetRotation() const { return ViewRotation; }
+
+    void SetLocation(const FVector &InLocation) { ViewLocation = InLocation; }
+    void SetRotation(const FRotator &InRotation) { ViewRotation = InRotation; }
+
+  private:
+    FVector  ViewLocation = FVector(-100.0f, 0.0f, 0.0f);
+    FRotator ViewRotation = FRotator(0.0f, 0.0f, 0.0f);
+};
+
+struct FGizmoState
+{
+    bool        bVisible = false;
+    EGizmoMode  Mode = EGizmoMode::Translate;
+    EGizmoSpace Space = EGizmoSpace::World;
+    EGizmoAxis  HighlightedAxis = EGizmoAxis::None;
+    EGizmoAxis  ActiveAxis = EGizmoAxis::None;
+
+    FVector  Origin = FVector(0.0f, 0.0f, 0.0f);
+    FRotator Rotation = FRotator(0.0f, 0.0f, 0.0f);
+};

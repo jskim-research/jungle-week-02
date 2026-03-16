@@ -1,4 +1,4 @@
-#include <windows.h>
+﻿#include <windows.h>
 #include "Runtime/Launch/Public/LaunchEngineLoop.h"
 #include "Runtime/Core/Public/HAL/Platform.h"
 #include "Runtime/Core/Public/HAL/PlatformMemory.h"
@@ -16,7 +16,7 @@
 #include <vector>
 
 #include "Runtime/CoreUObject/Public/Object.h"
-#include "Runtime/Engine/Public/GameFramework/Actor.h"
+#include "GameFramework/Actor.h"
 
 FEngineLoop GEngineLoop;
 

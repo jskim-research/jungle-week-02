@@ -23,6 +23,9 @@ class FWindowsApplication : public FGenericApplication
                                          int32 InHeight) override;
     virtual void DestroyApplicationWindow() override;
 
+    virtual int32 GetWindowWidth() const override { return Window.GetWidth(); }
+    virtual int32 GetWindowHeight() const override { return Window.GetHeight(); }
+
     virtual void PumpMessages() override;
 
     virtual void ShowWindow() override;

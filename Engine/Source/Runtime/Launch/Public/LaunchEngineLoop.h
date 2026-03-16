@@ -1,11 +1,12 @@
 ﻿#pragma once
 
-#include "Runtime/Renderer/Public/RendererModule.h"
+#include "Editor/Editor.h"
+#include "Engine/Source/Runtime/Renderer/Public/RendererModule.h"
 #include "HAL/Platform.h"
+#include "GenericPlatform/GenericApplication.h"
 #include "Scene.h"
 #include <vector>
 #include <windows.h>
-#include "Editor/Editor.h"
 
 class FEngine;
 class FGenericApplication;
@@ -45,6 +46,9 @@ class FEngineLoop
      */
     void   SetDeltaTime(double InDeltaTime) { DeltaTime = InDeltaTime; }
     double GetDeltaTime() const { return DeltaTime; }
+
+    int32 GetWindowWidth() const { return Application ? Application->GetWindowWidth() : 0; }
+    int32 GetWindowHeight() const { Application ? Application->GetWindowHeight() : 0; }
 
   private:
     FGenericApplication *Application = nullptr;

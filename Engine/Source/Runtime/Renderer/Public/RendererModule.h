@@ -1,127 +1,43 @@
 #pragma once
-#pragma comment(lib, "d3d11")
-#pragma comment(lib, "d3dcompiler")
 
-#include <d3d11.h>
-#include <d3dcompiler.h>
-#include "Runtime/Core/Public/Math/Vector.h"
-#include "Runtime/Core/Public/Math/Vector4.h"
-#include "Runtime/Core/Public/Math/Matrix.h"
-#include "Runtime/Engine/Public/Components.h"
-#include "Runtime/Renderer/Public/Scene.h"
+#include "D3D11DynamicRHI.h"
+#include "D3D11SimpleMeshPassRenderer.h"
+#include "EditorOverlayRenderer.h"
+#include "Math/Vector4.h"
+#include <Windows.h>
 
 class FScene;
-
-struct FColor
-{
-    float R, G, B, A;
-    FColor(float InR = 0, float InG = 0, float InB = 0, float InA = 0)
-        : R(InR), G(InG), B(InB), A(InA)
-    {
-    }
-};
-
-struct FConstants
-{
-    FMatrix  MVP;
-    FVector4 Color;
-};
+class FSceneView;
 
 class FRendererModule
 {
-public:
-    /** 시작 시 Application Handle 을 받아 초기화 */
+  public:
     void StartupModule(HWND hWnd);
-
-    /** 종료 시 해제 */
     void ShutdownModule();
 
-    /** Scene Rendering 준비 */
-    void BeginRendering();
-
-public:
-    void Create(HWND hWindow);
-
-    void CreateDeviceAndSwapChain(HWND hWindow);
-
-    void CreateFrameBuffer();
-
-    void CreateDepthStencilBuffer();
-
-    void CreateDepthStencilState();
-
-    void ReleaseDepthStencilBuffer();
-
-    void ReleaseDepthStencilState();
-
-    void CreateRasterizerState();
-
-    void SwapBuffer();
-
-    void CreateShader();
-
-    ID3D11Buffer *CreateVertexBuffer(FStaticMeshBuildVertex *vertices, UINT byteWidth);
-
-    void CreateConstantBuffer();
-
-    void Prepare();
-
-    void PrepareShader();
-
-    void RenderPrimitive(ID3D11Buffer *pBuffer, UINT numVertices);
-
-    void UpdateConstant(const FMatrix &mvp, const FVector4 Color);
-
-    void Release();
-
-    void ReleaseDeviceAndSwapChain();
-
-    void ReleaseShader();
-
-    void ReleaseRasterizerState();
-
-    void ReleaseFrameBuffer();
-
-    void ReleaseVertexBuffer(ID3D11Buffer *vertexBuffer) { vertexBuffer->Release(); }
-
-    void ReleaseConstantBuffer();
+    void BeginFrame();
+    void EndFrame();
 
     void OnWindowResized(int32 InWidth, int32 InHeight);
 
+    void    SetScene(FScene *InScene) { Scene = InScene; }
     FScene *GetScene() const { return Scene; }
 
-private:
-    // Graphics Infrastructure
-    ID3D11Device        *Device = nullptr;
-    ID3D11DeviceContext *DeviceContext = nullptr;
-    IDXGISwapChain      *SwapChain = nullptr;
+    void RenderFrame(const FSceneView *InSceneView,
+                     const FVector4   &Color = FVector4(1.0f, 1.0f, 1.0f, 1.0f));
 
-    // IA
-    ID3D11InputLayout *SimpleInputLayout;
-    unsigned int       Stride;
+    void RenderWorld(const FSceneView *InSceneView,
+                     const FVector4   &Color = FVector4(1.0f, 1.0f, 1.0f, 1.0f));
 
-    // VS
-    ID3D11VertexShader *SimpleVertexShader;
+    void RenderEditorOverlays(const FSceneView *InSceneView);
 
-    // RS
-    ID3D11RasterizerState *RasterizerState = nullptr;
-    D3D11_VIEWPORT         ViewportInfo;
+    FD3D11DynamicRHI             &GetRHI() { return RHI; }
+    FD3D11SimpleMeshPassRenderer &GetMeshRenderer() { return MeshRenderer; }
+    FEditorOverlayRenderer       &GetEditorOverlayRenderer() { return EditorOverlayRenderer; }
 
-    // PS
-    ID3D11PixelShader *SimplePixelShader;
-
-    // OM
-    ID3D11Texture2D        *FrameBuffer = nullptr;
-    ID3D11RenderTargetView *FrameBufferRTV = nullptr;
-    FLOAT                   ClearColor[4] = {0.025f, 0.025f, 0.025f, 1.0f};
-    ID3D11Texture2D         *DepthStencilBuffer = nullptr;
-    ID3D11DepthStencilView  *DepthStencilView = nullptr;
-    ID3D11DepthStencilState *DepthStencilState = nullptr;
-
-    ID3D11Buffer *ConstantBuffer = nullptr;
-
-    LARGE_INTEGER StartTime, EndTime, Frequency;
-    SIZE_T        TestVertexNum = 0;
-
-    FScene *Scene;
+  private:
+    FD3D11DynamicRHI             RHI;
+    FD3D11SimpleMeshPassRenderer MeshRenderer;
+    FEditorOverlayRenderer       EditorOverlayRenderer;
+    FScene                      *Scene = nullptr;
 };

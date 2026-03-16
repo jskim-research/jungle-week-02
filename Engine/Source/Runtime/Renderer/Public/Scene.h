@@ -1,7 +1,7 @@
 #pragma once
 #include "Components/PrimitiveComponent.h"
 #include "Containers/Array.h"
-#include "Engine/Source/Runtime/Engine/Public/PrimitiveSceneProxy.h"
+#include "PrimitiveSceneProxy.h"
 
 class FScene
 {

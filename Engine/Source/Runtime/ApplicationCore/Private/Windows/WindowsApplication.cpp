@@ -1,8 +1,12 @@
 #include "Windows/WindowsApplication.h"
+#include "Engine/Source/ThirdParty/imgui/imgui_impl_win32.h"
 #include "Input/InputEvent.h"
 #include <Windows.h>
 #include <windowsx.h>
-#include "imgui.h"
+#include "EngineGlobals.h"
+
+extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam,
+                                                             LPARAM lParam);
 
 namespace
 {
@@ -125,6 +129,11 @@ bool FWindowsApplication::ProcessMouseWheelEvent(float Delta, int32 X, int32 Y)
 LRESULT FWindowsApplication::ProcessMessage(HWND InHWnd, UINT InMessage, WPARAM InWParam,
                                             LPARAM InLParam)
 {
+    if (ImGui_ImplWin32_WndProcHandler(InHWnd, InMessage, InWParam, InLParam))
+    {
+        return 1;
+    }
+
     switch (InMessage)
     {
     case WM_KEYDOWN:
@@ -235,6 +244,7 @@ LRESULT FWindowsApplication::ProcessMessage(HWND InHWnd, UINT InMessage, WPARAM 
         {
             MessageHandler->OnSizeChanged(Width, Height);
         }
+
         return 0;
     }
     case WM_DESTROY:

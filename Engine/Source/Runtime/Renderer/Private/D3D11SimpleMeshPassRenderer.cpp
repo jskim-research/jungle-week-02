@@ -1,0 +1,346 @@
+#include "D3D11SimpleMeshPassRenderer.h"
+#include "D3D11DynamicRHI.h"
+#include "StaticMeshResources.h"
+#include <d3dcompiler.h>
+
+namespace
+{
+    constexpr const wchar_t *ShaderFilePath = L"Engine/Shaders/Shader.hlsl";
+    constexpr const char    *VertexShaderEntry = "mainVS";
+    constexpr const char    *PixelShaderEntry = "mainPS";
+    constexpr const char    *VertexShaderTarget = "vs_5_0";
+    constexpr const char    *PixelShaderTarget = "ps_5_0";
+} // namespace
+
+void FD3D11SimpleMeshPassRenderer::Initialize(FD3D11DynamicRHI *InRHI)
+{
+    RHI = InRHI;
+    Stride = sizeof(FStaticMeshBuildVertex);
+
+    CreateShader();
+    CreateConstantBuffer();
+}
+
+void FD3D11SimpleMeshPassRenderer::Shutdown()
+{
+    ReleaseConstantBuffer();
+    ReleaseShader();
+
+    RHI = nullptr;
+    Stride = 0;
+}
+
+void FD3D11SimpleMeshPassRenderer::PrepareShader()
+{
+    ID3D11DeviceContext *DeviceContext = GetDeviceContext();
+    if (DeviceContext == nullptr)
+    {
+        return;
+    }
+
+    DeviceContext->IASetInputLayout(SimpleInputLayout);
+    DeviceContext->VSSetShader(SimpleVertexShader, nullptr, 0);
+    DeviceContext->PSSetShader(SimplePixelShader, nullptr, 0);
+
+    if (ConstantBuffer != nullptr)
+    {
+        DeviceContext->VSSetConstantBuffers(0, 1, &ConstantBuffer);
+        DeviceContext->PSSetConstantBuffers(0, 1, &ConstantBuffer);
+    }
+}
+
+void FD3D11SimpleMeshPassRenderer::RenderPrimitive(ID3D11Buffer *VertexBuffer, UINT NumVertices)
+{
+    if (VertexBuffer == nullptr || NumVertices == 0)
+    {
+        return;
+    }
+
+    ID3D11DeviceContext *DeviceContext = GetDeviceContext();
+    if (DeviceContext == nullptr)
+    {
+        return;
+    }
+
+    UINT Offset = 0;
+
+    DeviceContext->IASetVertexBuffers(0, 1, &VertexBuffer, &Stride, &Offset);
+    DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    DeviceContext->Draw(NumVertices, 0);
+}
+
+void FD3D11SimpleMeshPassRenderer::UpdateConstant(const FMatrix &World, const FMatrix &View,
+                                                  const FMatrix &Projection, const FVector4 &Color)
+{
+    if (ConstantBuffer == nullptr)
+    {
+        return;
+    }
+
+    ID3D11DeviceContext *DeviceContext = GetDeviceContext();
+    if (DeviceContext == nullptr)
+    {
+        return;
+    }
+
+    FConstants Constants = {};
+    Constants.World = World;
+    Constants.View = View;
+    Constants.Projection = Projection;
+    Constants.Color = Color;
+
+    DeviceContext->UpdateSubresource(ConstantBuffer, 0, nullptr, &Constants, 0, 0);
+}
+
+ID3D11Buffer *FD3D11SimpleMeshPassRenderer::CreateVertexBuffer(FStaticMeshBuildVertex *Vertices,
+                                                               UINT                    ByteWidth)
+{
+    if (Vertices == nullptr || ByteWidth == 0)
+    {
+        return nullptr;
+    }
+
+    ID3D11Device *Device = GetDevice();
+    if (Device == nullptr)
+    {
+        return nullptr;
+    }
+
+    D3D11_BUFFER_DESC BufferDesc = {};
+    BufferDesc.ByteWidth = ByteWidth;
+    BufferDesc.Usage = D3D11_USAGE_DEFAULT;
+    BufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+    BufferDesc.CPUAccessFlags = 0;
+    BufferDesc.MiscFlags = 0;
+    BufferDesc.StructureByteStride = 0;
+
+    D3D11_SUBRESOURCE_DATA InitData = {};
+    InitData.pSysMem = Vertices;
+
+    ID3D11Buffer *VertexBuffer = nullptr;
+    HRESULT       Hr = Device->CreateBuffer(&BufferDesc, &InitData, &VertexBuffer);
+    if (FAILED(Hr))
+    {
+        return nullptr;
+    }
+
+    return VertexBuffer;
+}
+
+void FD3D11SimpleMeshPassRenderer::ReleaseVertexBuffer(ID3D11Buffer *VertexBuffer)
+{
+    if (VertexBuffer != nullptr)
+    {
+        VertexBuffer->Release();
+    }
+}
+
+void FD3D11SimpleMeshPassRenderer::CreateShader()
+{
+    ID3DBlob *VertexShaderBlob = nullptr;
+    ID3DBlob *PixelShaderBlob = nullptr;
+
+    const bool bCompiledVS = CompileShaderFromFile(ShaderFilePath, VertexShaderEntry,
+                                                   VertexShaderTarget, VertexShaderBlob);
+    if (!bCompiledVS)
+    {
+        return;
+    }
+
+    const bool bCreatedVS = CreateVertexShaderInternal(VertexShaderBlob);
+    if (!bCreatedVS)
+    {
+        ReleaseBlob(VertexShaderBlob);
+        return;
+    }
+
+    const bool bCompiledPS =
+        CompileShaderFromFile(ShaderFilePath, PixelShaderEntry, PixelShaderTarget, PixelShaderBlob);
+    if (!bCompiledPS)
+    {
+        ReleaseShader();
+        ReleaseBlob(VertexShaderBlob);
+        return;
+    }
+
+    const bool bCreatedPS = CreatePixelShaderInternal(PixelShaderBlob);
+    if (!bCreatedPS)
+    {
+        ReleaseShader();
+        ReleaseBlob(VertexShaderBlob);
+        ReleaseBlob(PixelShaderBlob);
+        return;
+    }
+
+    const bool bCreatedLayout = CreateInputLayoutInternal(VertexShaderBlob);
+    if (!bCreatedLayout)
+    {
+        ReleaseShader();
+        ReleaseBlob(VertexShaderBlob);
+        ReleaseBlob(PixelShaderBlob);
+        return;
+    }
+
+    ReleaseBlob(VertexShaderBlob);
+    ReleaseBlob(PixelShaderBlob);
+}
+
+void FD3D11SimpleMeshPassRenderer::CreateConstantBuffer()
+{
+    ID3D11Device *Device = GetDevice();
+    if (Device == nullptr)
+    {
+        return;
+    }
+
+    D3D11_BUFFER_DESC BufferDesc = {};
+    BufferDesc.ByteWidth = sizeof(FConstants);
+    BufferDesc.Usage = D3D11_USAGE_DEFAULT;
+    BufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+    BufferDesc.CPUAccessFlags = 0;
+    BufferDesc.MiscFlags = 0;
+    BufferDesc.StructureByteStride = 0;
+
+    HRESULT Hr = Device->CreateBuffer(&BufferDesc, nullptr, &ConstantBuffer);
+    if (FAILED(Hr))
+    {
+        ConstantBuffer = nullptr;
+    }
+}
+
+void FD3D11SimpleMeshPassRenderer::ReleaseShader()
+{
+    if (SimpleInputLayout != nullptr)
+    {
+        SimpleInputLayout->Release();
+        SimpleInputLayout = nullptr;
+    }
+
+    if (SimpleVertexShader != nullptr)
+    {
+        SimpleVertexShader->Release();
+        SimpleVertexShader = nullptr;
+    }
+
+    if (SimplePixelShader != nullptr)
+    {
+        SimplePixelShader->Release();
+        SimplePixelShader = nullptr;
+    }
+}
+
+void FD3D11SimpleMeshPassRenderer::ReleaseConstantBuffer()
+{
+    if (ConstantBuffer != nullptr)
+    {
+        ConstantBuffer->Release();
+        ConstantBuffer = nullptr;
+    }
+}
+
+ID3D11Device *FD3D11SimpleMeshPassRenderer::GetDevice() const
+{
+    if (RHI == nullptr)
+    {
+        return nullptr;
+    }
+
+    return RHI->GetDevice();
+}
+
+ID3D11DeviceContext *FD3D11SimpleMeshPassRenderer::GetDeviceContext() const
+{
+    if (RHI == nullptr)
+    {
+        return nullptr;
+    }
+
+    return RHI->GetDeviceContext();
+}
+
+void FD3D11SimpleMeshPassRenderer::ReleaseBlob(ID3DBlob *&Blob)
+{
+    if (Blob != nullptr)
+    {
+        Blob->Release();
+        Blob = nullptr;
+    }
+}
+
+bool FD3D11SimpleMeshPassRenderer::CompileShaderFromFile(const wchar_t *FileName,
+                                                         const char *EntryPoint, const char *Target,
+                                                         ID3DBlob *&OutShaderBlob)
+{
+    OutShaderBlob = nullptr;
+
+    ID3DBlob *ErrorBlob = nullptr;
+
+    HRESULT Hr = D3DCompileFromFile(FileName, nullptr, nullptr, EntryPoint, Target, 0, 0,
+                                    &OutShaderBlob, &ErrorBlob);
+
+    ReleaseBlob(ErrorBlob);
+
+    return SUCCEEDED(Hr) && OutShaderBlob != nullptr;
+}
+
+bool FD3D11SimpleMeshPassRenderer::CreateVertexShaderInternal(ID3DBlob *VertexShaderBlob)
+{
+    if (VertexShaderBlob == nullptr)
+    {
+        return false;
+    }
+
+    ID3D11Device *Device = GetDevice();
+    if (Device == nullptr)
+    {
+        return false;
+    }
+
+    HRESULT Hr =
+        Device->CreateVertexShader(VertexShaderBlob->GetBufferPointer(),
+                                   VertexShaderBlob->GetBufferSize(), nullptr, &SimpleVertexShader);
+    return SUCCEEDED(Hr);
+}
+
+bool FD3D11SimpleMeshPassRenderer::CreatePixelShaderInternal(ID3DBlob *PixelShaderBlob)
+{
+    if (PixelShaderBlob == nullptr)
+    {
+        return false;
+    }
+
+    ID3D11Device *Device = GetDevice();
+    if (Device == nullptr)
+    {
+        return false;
+    }
+
+    HRESULT Hr =
+        Device->CreatePixelShader(PixelShaderBlob->GetBufferPointer(),
+                                  PixelShaderBlob->GetBufferSize(), nullptr, &SimplePixelShader);
+    return SUCCEEDED(Hr);
+}
+
+bool FD3D11SimpleMeshPassRenderer::CreateInputLayoutInternal(ID3DBlob *VertexShaderBlob)
+{
+    if (VertexShaderBlob == nullptr)
+    {
+        return false;
+    }
+
+    ID3D11Device *Device = GetDevice();
+    if (Device == nullptr)
+    {
+        return false;
+    }
+
+    D3D11_INPUT_ELEMENT_DESC Layout[] = {
+        {"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
+        {"COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0},
+    };
+
+    HRESULT Hr =
+        Device->CreateInputLayout(Layout, ARRAYSIZE(Layout), VertexShaderBlob->GetBufferPointer(),
+                                  VertexShaderBlob->GetBufferSize(), &SimpleInputLayout);
+    return SUCCEEDED(Hr);
+}

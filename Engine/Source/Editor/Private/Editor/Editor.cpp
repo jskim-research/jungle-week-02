@@ -1,13 +1,12 @@
 #include "Editor/Editor.h"
 #include "Editor/ControlPanel.h"
 #include "Editor/PropertyPanel.h"
-#include "EditorViewport.h"
+#include "Editor/EditorViewport.h"
 #include "EditorViewportClient.h"
 #include "EngineGlobals.h"
 #include "OutputLog.h"
 #include <Runtime/Core/CoreGlobals.h>
 #include <UIManager.h>
-#include "Runtime/Engine/Public/EngineGlobals.h"
 
 void FEditor::Init()
 {
@@ -16,6 +15,10 @@ void FEditor::Init()
     
     EditorViewport->SetEditorViewportClient(ViewportClient);
     ViewportClient->SetScreenView(GSceneView);
+
+    FEditorViewportClient *ViewportClient = new FEditorViewportClient();
+    ViewportClient->SetWorld(&GEngine->GetWorld());
+    EditorViewport->SetEditorViewportClient(ViewportClient);
 
     ControlPanel = new SControlPanel("Jungle Control Panel");
     ControlPanel->SetViewportClient(ViewportClient);
@@ -57,7 +60,8 @@ void FEditor::Exit()
     delete ControlPanel;
     delete PropertyPanel;
     delete OutputLog;
-    if (EditorViewport)
+
+    if (EditorViewport != nullptr)
     {
         delete EditorViewport->GetEditorViewportClient();
         delete EditorViewport;
@@ -69,12 +73,9 @@ void FEditor::Exit()
     EditorViewport = nullptr;
 }
 
-FEditorViewport *FEditor::GetEditorViewport() 
-{
-    return EditorViewport;
-}
+FEditorViewport *FEditor::GetEditorViewport() { return EditorViewport; }
 
-FEditorViewportClient *FEditor::GetEditorViewportClient() 
+FEditorViewportClient *FEditor::GetEditorViewportClient()
 {
     return EditorViewport ? EditorViewport->GetEditorViewportClient() : nullptr;
 }

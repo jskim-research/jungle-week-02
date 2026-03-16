@@ -17,6 +17,9 @@ class FGenericApplication
     virtual bool CreateApplicationWindow(const wchar_t *InTitle, int32 InWidth, int32 InHeight) = 0;
     virtual void DestroyApplicationWindow() = 0;
 
+    virtual int32 GetWindowWidth() const = 0;
+    virtual int32 GetWindowHeight() const = 0;
+
     virtual void PumpMessages() = 0;
 
     virtual void ShowWindow() = 0;

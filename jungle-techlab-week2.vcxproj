@@ -102,7 +102,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Engine\Source;$(ProjectDir)Engine\Source\Editor\Public;$(ProjectDir)Engine\Source\Runtime\ApplicationCore\Public;$(ProjectDir)Engine\Source\Runtime\Core\Public;$(ProjectDir)Engine\Source\Runtime\CoreUObject\Public;$(ProjectDir)Engine\Source\Runtime\Engine\Public;$(ProjectDir)Engine\Source\Runtime\Json\Public;$(ProjectDir)Engine\Source\Runtime\Launch\Public;$(ProjectDir)Engine\Source\Runtime\RHI\Public;$(ProjectDir)Engine\Source\Runtime\RenderCore\Public;$(ProjectDir)Engine\Source\Runtime\Renderer\Public;$(ProjectDir)Engine\Source\Runtime\Slate\Public;$(ProjectDir)Engine\Source\Runtime\SlateCore\Public;$(ProjectDir)Engine\Source\ThirdParty\imgui;$(ProjectDir)Engine\Source\ThirdParty\nlohmann;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Engine\Source;$(ProjectDir)Engine\Source\Editor\Public;$(ProjectDir)Engine\Source\Runtime\ApplicationCore\Public;$(ProjectDir)Engine\Source\Runtime\Core\Public;$(ProjectDir)Engine\Source\Runtime\CoreUObject\Public;$(ProjectDir)Engine\Source\Runtime\CoreEngine\Public;$(ProjectDir)Engine\Source\Runtime\Json\Public;$(ProjectDir)Engine\Source\Runtime\Launch\Public;$(ProjectDir)Engine\Source\Runtime\Renderer\Public;$(ProjectDir)Engine\Source\Runtime\Slate\Public;$(ProjectDir)Engine\Source\Runtime\SlateCore\Public;$(ProjectDir)Engine\Source\ThirdParty\imgui;$(ProjectDir)Engine\Source\ThirdParty\nlohmann;$(ProjectDir)Engine\Extras;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
@@ -128,7 +128,7 @@
     <ClInclude Include="Engine\Extras\Cube.h" />
     <ClInclude Include="Engine\Extras\Sphere.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\ComputedView.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\ViewportViewBuilder.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\ComputedView.h" />
     <ClInclude Include="Engine\Source\Editor\Public\EditorViewport.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraConfig.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraInput.h" />
@@ -137,6 +137,7 @@
     <ClInclude Include="Engine\Source\Editor\Public\Editor\ControlPanel.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Editor\Editor.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Editor\PropertyPanel.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Gizmo.h" />
     <ClInclude Include="Engine\Source\Editor\Public\LevelEditor\ControlPanel.h" />
     <ClInclude Include="Engine\Source\Editor\Public\LevelEditor\Editor.h" />
     <ClInclude Include="Engine\Source\Editor\Public\LevelEditor\PropertyPanel.h" />
@@ -148,6 +149,7 @@
     <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\Input\InputEvent.h" />
     <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\Windows\WindowsApplication.h" />
     <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\Windows\WindowsWindow.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\StaticMeshResources.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\Class.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\EngineStatics.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\Object.h" />
@@ -178,31 +180,34 @@
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Math\CameraMath.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Templates\Tuple.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Windows\WindowsPlatformMemory.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\ActorComponent.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\CubeComp.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\MeshComponent.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\PlaneComp.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\PrimitiveComponent.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\SceneComponent.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\SphereComp.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Components\StaticMeshComponent.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\EngineGlobals.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\Engine.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\PrimitiveType.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\Components.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\Components\ActorComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\Components\CubeComp.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\Components\MeshComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\Components\PlaneComp.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\Components\PrimitiveComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\Components\SceneComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\Components\SphereComp.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\Components\StaticMeshComponent.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\EngineGlobals.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\Engine\Engine.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\Engine\PrimitiveType.h" />
     <ClInclude Include="Engine\Source\Editor\Public\SceneIO.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\StaticMesh.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\Engine\World.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\GameFramework\Actor.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\PrimitiveSceneProxy.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\StaticMeshResources.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\StaticMeshSceneProxy.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\Engine\StaticMesh.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\Engine\World.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\GameFramework\Actor.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\PrimitiveSceneProxy.h" />
+    <ClInclude Include="Engine\Source\Runtime\Engine\Public\StaticMeshRenderData.h" />
+    <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\StaticMeshSceneProxy.h" />
     <ClInclude Include="Engine\Source\Runtime\Json\Public\SceneJson.h" />
     <ClInclude Include="Engine\Source\Runtime\Json\Public\SceneRawData.h" />
     <ClInclude Include="Engine\Source\Runtime\Launch\Public\LaunchEngineLoop.h" />
+    <ClInclude Include="Engine\Source\Runtime\Renderer\Public\D3D11DynamicRHI.h" />
+    <ClInclude Include="Engine\Source\Runtime\Renderer\Public\EditorOverlayRenderer.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\RendererModule.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\Scene.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\SceneView.h" />
+    <ClInclude Include="Engine\Source\Runtime\Renderer\Public\D3D11SimpleMeshPassRenderer.h" />
     <ClInclude Include="Engine\Source\Runtime\SlateCore\Public\UIManager.h" />
     <ClInclude Include="Engine\Source\Runtime\Slate\Public\UIMaster.h" />
     <ClInclude Include="Engine\Source\Runtime\Slate\Public\UIPanel.h" />
@@ -224,7 +229,6 @@
     <ClCompile Include="Engine\Source\Editor\Private\Editor\Editor.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\OutputLog.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\Editor\PropertyPanel.cpp" />
-    <ClCompile Include="Engine\Source\Editor\Private\Camera\ViewportViewBuilder.cpp" />
     <ClCompile Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsApplication.cpp" />
     <ClCompile Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsWindow.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\Class.cpp" />
@@ -243,25 +247,25 @@
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\Vector4.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Misc\CoreGlobals.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Windows\WindowsPlatformMemory.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Engine\Private\Components\ActorComponent.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Engine\Private\Components\CubeComp.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Engine\Private\Components\PlaneComp.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Engine\Private\Components\PrimitiveComponent.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Engine\Private\Components\SceneComponent.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Engine\Private\Components\SphereComp.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Engine\Private\Components\StaticMeshComponent.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Engine\Private\EngineGlobals.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Engine\Private\Engine\Engine.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Engine\Private\Engine\PrimitiveType.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\Components\CubeComp.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\Components\PlaneComp.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\Components\PrimitiveComponent.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\Components\SceneComponent.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\Components\SphereComp.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\EngineGlobals.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\Engine\Engine.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\Engine\PrimitiveType.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\SceneIO.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Engine\Private\Engine\World.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Engine\Private\GameFramework\Actor.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Engine\Private\PrimitiveSceneProxy.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Engine\Private\StaticMeshSceneProxy.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\Engine\World.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\GameFramework\Actor.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Json\Private\SceneJson.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Launch\Private\LaunchEngineLoop.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Launch\Private\Windows\Launch.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Renderer\Private\D3D11DynamicRHI.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Renderer\Private\D3D11SimpleMeshPassRenderer.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Renderer\Private\EditorOverlayRenderer.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Renderer\Private\RendererModule.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Renderer\Private\SceneView.cpp" />
     <ClCompile Include="Engine\Source\Runtime\SlateCore\Private\UIManager.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\UIHorizontalPanel.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Slate\Private\UIMaster.cpp" />
