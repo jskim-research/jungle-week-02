@@ -4,6 +4,7 @@ class SControlPanel;
 class SPropertyPanel;
 class SOutputLog;
 class FEditorViewport;
+class FEditorViewportClient;
 
 class FEditor
 {
@@ -13,7 +14,7 @@ class FEditor
     void Exit();
 
     FEditorViewport       *GetEditorViewport();
-    const FEditorViewport *GetEditorViewport() const;
+    FEditorViewportClient *GetEditorViewportClient();
 
   private:
     SControlPanel  *ControlPanel = nullptr;

@@ -4,6 +4,7 @@
 #include "Runtime/Core/CoreGlobals.h"
 #include <imgui.h>
 #include <imgui_stdlib.h>
+#include "EditorViewportClient.h"
 
 SPropertyPanel::SPropertyPanel(FString name) : SUIPanel(std::move(name)) {}
 
@@ -29,13 +30,11 @@ void SPropertyPanel::Render()
         return;
     }
 
-    /*
-    * TODO
-    * if, Picking Actor  is Exist-> Get Actor Info
-    */
-    // Get Pos, Rot, Scale from Picked Actor
+    /**
+     * TODO
+     * Get SRT from Picked Actor and Set Actor's SRT.
+     */
     ImGui::InputFloat3("Translation", &PrimitivePos.X, "%.3f");
-
     if (ImGui::IsItemDeactivatedAfterEdit())
     {
         UE_LOG(LogProperty, Log, "Position: (%f, %f, %f)", PrimitivePos.X, PrimitivePos.Y,
@@ -59,3 +58,8 @@ void SPropertyPanel::Render()
 }
 
 void SPropertyPanel::Update(float deltaTime) {}
+
+void SPropertyPanel::SetViewportClient(FEditorViewportClient *InEditorViewportClient) 
+{
+    EditorViewportClient = InEditorViewportClient;
+}

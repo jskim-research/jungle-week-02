@@ -2,6 +2,7 @@
 #include "Editor/ControlPanel.h"
 #include "Editor/PropertyPanel.h"
 #include "EditorViewport.h"
+#include "EditorViewportClient.h"
 #include "EngineGlobals.h"
 #include "OutputLog.h"
 #include <Runtime/Core/CoreGlobals.h>
@@ -14,6 +15,7 @@ void FEditor::Init()
     EditorViewport->GetViewportClient()->SetScreenView(GSceneView);
 
     ControlPanel = new SControlPanel("Jungle Control Panel");
+    ControlPanel->SetViewportClient(EditorViewport->GetViewportClient());
     ControlPanel->SetSize(530, 330);
     ControlPanel->SetPosition(7, 7);
 
@@ -55,4 +57,12 @@ void FEditor::Exit()
     PropertyPanel = nullptr;
     OutputLog = nullptr;
     EditorViewport = nullptr;
+}
+
+FEditorViewport *FEditor::GetEditorViewport() 
+{ return EditorViewport; }
+
+FEditorViewportClient *FEditor::GetEditorViewportClient() 
+{
+    return EditorViewport->GetViewportClient();
 }

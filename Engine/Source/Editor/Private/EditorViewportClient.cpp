@@ -52,6 +52,11 @@ void FEditorViewportClient::SetCameraFov(float InVerticalFovDegrees)
     ViewState.VerticalFovDegrees = Clamp(InVerticalFovDegrees, 5.0f, 170.0f);
 }
 
+void FEditorViewportClient::SetProjectionMode(EEditorProjectionMode ProjectionMode)
+{
+    ViewState.ProjectionMode = ProjectionMode;
+}
+
 float FEditorViewportClient::GetCameraFov() const
 {
     return ViewState.VerticalFovDegrees;

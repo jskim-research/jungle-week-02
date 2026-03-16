@@ -3,6 +3,8 @@
 #include "UIPanel.h"
 #include <Math/Vector.h>
 
+class FEditorViewportClient;
+
 class SPropertyPanel : public SUIPanel
 {
   public:
@@ -11,9 +13,12 @@ class SPropertyPanel : public SUIPanel
 
     void Render() override;
     void Update(float deltaTime) override;
+    void SetViewportClient(FEditorViewportClient *InEditorViewportClient);
 
   private:
     FVector PrimitivePos;
     FVector PrimitiveRot;
     FVector PrimitiveScale;
+
+    FEditorViewportClient *EditorViewportClient;
 };
