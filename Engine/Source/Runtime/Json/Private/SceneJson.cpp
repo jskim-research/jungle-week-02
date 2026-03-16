@@ -1,4 +1,4 @@
-#include "SceneJson.h"
+﻿#include "SceneJson.h"
 #include "Engine/PrimitiveType.h"
 #include "json.hpp"
 #include <fstream>
@@ -12,8 +12,9 @@ using json = nlohmann::json;
 namespace
 {
     json FVectorToJson(const FVector &V) { return json::array({V.X, V.Y, V.Z}); }
+    json FRotatorToJson(const FRotator &R) { return json::array({R.Roll, R.Pitch, R.Yaw}); }
 
-    bool JsonToFVector(const json &J, FVector &OutV)
+    bool JsonTo3Floats(const json &J, float &A, float &B, float &C)
     {
         if (!J.is_array() || J.size() != 3)
         {
@@ -22,9 +23,9 @@ namespace
 
         try
         {
-            OutV.X = J[0].get<float>();
-            OutV.Y = J[1].get<float>();
-            OutV.Z = J[2].get<float>();
+            A = J[0].get<float>();
+            B = J[1].get<float>();
+            C = J[2].get<float>();
         }
         catch (...)
         {
@@ -32,6 +33,17 @@ namespace
         }
 
         return true;
+    }
+
+    bool JsonToFVector(const json &J, FVector &OutV)
+    {
+        return JsonTo3Floats(J, OutV.X, OutV.Y, OutV.Z);
+    }
+
+    // JSON: [X축 회전, Y축 회전, Z축 회전]
+    bool JsonToRotator(const json &J, FRotator &OutR)
+    {
+        return JsonTo3Floats(J, OutR.Roll, OutR.Pitch, OutR.Yaw);
     }
 } // namespace
 
@@ -60,7 +72,7 @@ namespace SceneJson
 
             json ActorJson;
             ActorJson["Location"] = FVectorToJson(Actor.Location);
-            ActorJson["Rotation"] = FVectorToJson(Actor.Rotation);
+            ActorJson["Rotation"] = FRotatorToJson(Actor.Rotation);
             ActorJson["Scale"] = FVectorToJson(Actor.Scale);
             ActorJson["Type"] = TypeString;
 
@@ -179,7 +191,7 @@ namespace SceneJson
                     return false;
                 }
 
-                if (!JsonToFVector(ActorJson.at("Rotation"), Actor.Rotation))
+                if (!JsonToRotator(ActorJson.at("Rotation"), Actor.Rotation))
                 {
                     return false;
                 }
