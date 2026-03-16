@@ -7,20 +7,23 @@
 #include "OutputLog.h"
 #include <Runtime/Core/CoreGlobals.h>
 #include <UIManager.h>
+#include "Runtime/Engine/Public/EngineGlobals.h"
 
 void FEditor::Init()
 {
     EditorViewport = new FEditorViewport;
-    /*EditorViewport->SetWorld(&GEngine->GetWorld());
-    EditorViewport->GetViewportClient()->SetScreenView(GSceneView);*/
-    EditorViewport->SetEditorViewportClient(new FEditorViewportClient);
+    FEditorViewportClient* ViewportClient = new FEditorViewportClient();
+    
+    EditorViewport->SetEditorViewportClient(ViewportClient);
+    ViewportClient->SetScreenView(GSceneView);
 
     ControlPanel = new SControlPanel("Jungle Control Panel");
-    //ControlPanel->SetViewportClient(GetEditorViewportClient());
+    ControlPanel->SetViewportClient(ViewportClient);
     ControlPanel->SetSize(530, 330);
     ControlPanel->SetPosition(7, 7);
 
     PropertyPanel = new SPropertyPanel("Jungle Property Window");
+    PropertyPanel->SetViewportClient(ViewportClient);
     PropertyPanel->SetPosition(636, 7);
     PropertyPanel->SetSize(300, 200);
 
@@ -35,12 +38,14 @@ void FEditor::Init()
     GLog = OutputLog;
 }
 
-void FEditor::Tick(float deltaTime)
+void FEditor::Tick(float deltaTime, int32 Width, int32 Height)
 {
-    /*if (EditorViewport)
+    if (EditorViewport && EditorViewport->GetEditorViewportClient())
     {
-        EditorViewport->Tick(deltaTime);
-    }*/
+        FEditorViewportClient* Client = EditorViewport->GetEditorViewportClient();
+        Client->Update(deltaTime);
+        Client->Draw(static_cast<float>(Width), static_cast<float>(Height));
+    }
 }
 
 void FEditor::Exit()
@@ -52,12 +57,16 @@ void FEditor::Exit()
     delete ControlPanel;
     delete PropertyPanel;
     delete OutputLog;
-    //delete EditorViewport;
+    if (EditorViewport)
+    {
+        delete EditorViewport->GetEditorViewportClient();
+        delete EditorViewport;
+    }
 
     ControlPanel = nullptr;
     PropertyPanel = nullptr;
     OutputLog = nullptr;
-    //EditorViewport = nullptr;
+    EditorViewport = nullptr;
 }
 
 FEditorViewport *FEditor::GetEditorViewport() 
@@ -67,5 +76,5 @@ FEditorViewport *FEditor::GetEditorViewport()
 
 FEditorViewportClient *FEditor::GetEditorViewportClient() 
 {
-    return EditorViewport->GetEditorViewportClient();
+    return EditorViewport ? EditorViewport->GetEditorViewportClient() : nullptr;
 }

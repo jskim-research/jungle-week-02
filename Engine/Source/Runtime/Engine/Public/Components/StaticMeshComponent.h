@@ -12,4 +12,6 @@ class UStaticMeshComponent : public UMeshComponent
     void SetStaticMesh(UStaticMesh *InMesh) { StaticMesh = InMesh; }
 
     UStaticMesh *GetStaticMesh() const { return StaticMesh; }
+
+    void OnRegister() override;
 };

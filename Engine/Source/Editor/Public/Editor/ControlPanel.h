@@ -33,10 +33,10 @@ class SControlPanel : public SUIPanel
     const float FOVMax = 170.f;
     int32       CurrentItem = 0;
 
-    FEditorViewportClient *EditorViewportClient;
+    FEditorViewportClient *EditorViewportClient = nullptr;
 
     // TODO: Get FOV info from camera
-    float FOV;
+    float FOV = 5.f;
     // TODO: Get Location, rotation info from camera
     FVector  CameraPos;
     FRotator CameraRot;

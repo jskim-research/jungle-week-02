@@ -1,7 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <ClCompile Include="Engine\Source\Editor\Private\Camera\EditorCameraController.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Misc\CoreGlobals.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Launch\Private\LaunchEngineLoop.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Launch\Private\Windows\Launch.cpp" />
@@ -56,7 +55,6 @@
   <ItemGroup>
     <ClInclude Include="Engine\Extras\Sphere.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraConfig.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraController.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraInput.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportViewState.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\SceneComponent.h" />
@@ -120,7 +118,7 @@
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\Scene.h" />
     <ClInclude Include="Engine\Extras\Cube.h" />
     <ClInclude Include="Engine\Source\Editor\Public\EditorViewport.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportCameraState.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportCameraTransform.h" />
     <ClInclude Include="Engine\Source\Editor\Public\EditorViewportClient.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Logging\LogMacros.h" />
     <ClInclude Include="Engine\Source\Editor\Public\LevelEditor\ControlPanel.h" />
@@ -139,6 +137,8 @@
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\UObject\UObjectGlobals.h" />
     <ClInclude Include="Engine\Source\Editor\Public\SceneIO.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\SceneView.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Math\Rotator.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Math\CameraMath.h" />
     <ClInclude Include="Engine\Source\Editor\Public\LevelEditor\Editor.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Editor\PropertyPanel.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Editor\ControlPanel.h" />

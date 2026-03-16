@@ -1,9 +1,8 @@
 #pragma once
 #include "Editor/public/Camera/ComputedView.h"
 #include "Editor/public/Camera/EditorCameraConfig.h"
-#include "Editor/public/Camera/EditorCameraController.h"
 #include "Editor/public/Camera/EditorCameraInput.h"
-#include "Editor/public/Camera/EditorViewportCameraState.h"
+#include "Editor/public/Camera/EditorViewportCameraTransform.h"
 #include "Editor/public/Camera/EditorViewportViewState.h"
 #include "Editor/public/Camera/ViewportViewBuilder.h"
 #include "Engine/Source/Runtime/Core/Public/HAL/Platform.h"
@@ -16,24 +15,13 @@
 class FSceneView;
 class UWorld;
 
-struct FViewportCameraTransform
-{
-public:
-    const FVector& GetLocation() const { return ViewLocation; }
-    const FRotator& GetRotation() const { return ViewRotation; }
-
-    void SetLocation(const FVector& InLocation) { ViewLocation = InLocation; }
-    void SetRotation(const FRotator& InRotation) { ViewRotation = InRotation; }
-
-private:
-    FVector  ViewLocation;
-    FRotator ViewRotation;
-};
-
 class FEditorViewportClient
 {
   public:
-    void    SetWorld(UWorld *InWorld) { World = InWorld; }
+    FEditorViewportClient();
+    FEditorViewportClient(const FEditorCameraControllerConfig &InConfig);
+
+    void    SetWorld(UWorld *InWorld);
     UWorld *GetWorld() const { return World; }
 
     bool InputKey(EKey Key, EInputEvent Event);
@@ -49,13 +37,59 @@ class FEditorViewportClient
     void SetViewLocation(const FVector &InLocation) { CameraTransform.SetLocation(InLocation); }
     void SetViewRotation(const FRotator &InRotation) { CameraTransform.SetRotation(InRotation); }
 
+    void SetCameraLocation(const FVector &InLocation);
+    void SetCameraRotation(float InYawDegrees, float InPitchDegrees, float InRollDegrees = 0.0f);
+    void SetCameraFov(float InVerticalFovDegrees);
+    
+    FVector GetCameraLocation() const;
+    void GetCameraRotation(float &OutYawDegrees, float &OutPitchDegrees, float &OutRollDegrees) const;
+    float GetCameraFov() const;
+
     FViewportCameraTransform       &GetCameraTransform() { return CameraTransform; }
     const FViewportCameraTransform &GetCameraTransform() const { return CameraTransform; }
 
+    void SetScreenView(FSceneView *InScreenView);
+    void Draw(float InViewportWidth, float InViewportHeight);
+
+    void Update(float InDeltaTime);
+
+  private:
+    void ResetVelocity();
+
+    void UpdateInternal(FViewportCameraTransform &InOutCameraTransform,
+                        FEditorViewportViewState &InOutViewState, 
+                        const FEditorCameraInput &InInput,
+                        float InDeltaTime);
+
+    void UpdateRotation(FViewportCameraTransform &InOutCameraTransform,
+                        const FEditorCameraInput &InInput, float InDeltaTime);
+
+    void UpdateFreeMove(FViewportCameraTransform &InOutCameraTransform,
+                        const FEditorCameraInput &InInput, float InDeltaTime);
+
+    void UpdatePan(FViewportCameraTransform       &InOutCameraTransform,
+                   const FEditorViewportViewState &InViewState, 
+                   const FEditorCameraInput &InInput,
+                   float InDeltaTime);
+
+    void UpdateZoom(FViewportCameraTransform &InOutCameraTransform,
+                    FEditorViewportViewState &InOutViewState, 
+                    const FEditorCameraInput &InInput,
+                    float InDeltaTime);
+
+    static float Clamp(float InValue, float InMinValue, float InMaxValue);
+
   private:
     UWorld *World = nullptr;
+    FSceneView *ScreenView = nullptr;
 
+    FEditorCameraControllerConfig Config;
+    FEditorCameraInput Input;
     FViewportCameraTransform CameraTransform;
+    FEditorViewportViewState ViewState;
+
+    FVector LinearVelocity = FVector(0.0f, 0.0f, 0.0f);
+    float   FovVelocity = 0.0f;
 
     float MoveSpeed = 300.0f;
     float TurnSpeed = 0.1f;
@@ -67,6 +101,12 @@ class FEditorViewportClient
 
     int32 LastMouseX = 0;
     int32 LastMouseY = 0;
+
+    // 클릭 판정을 위한 멤버 변수들
+    int32 LeftPressX = 0;
+    int32 LeftPressY = 0;
+    bool  bLeftDragged = false;
+    bool  bPendingLeftClickRelease = false;
 
     AActor *SelectedActor = nullptr;
 

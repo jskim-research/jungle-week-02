@@ -78,67 +78,70 @@ void SControlPanel::Render()
     }
     if (ImGui::Button("Save Scene"))
     {
-        FString FilePath = SceneName + ".Scene";
+        FString FilePath = "./Saved/Scenes/" + SceneName + ".Scene";
         FSceneIO::SaveSceneToFile(FilePath, GEngine->GetWorld());
     }
     if (ImGui::Button("Load Scene"))
     {
-        FString FilePath = SceneName + ".Scene";
+        FString FilePath = "./Saved/Scenes/" + SceneName + ".Scene";
         FSceneIO::LoadSceneFromFile(FilePath, GEngine->GetWorld());
     }
     ImGui::Separator();
 
-    /**
-     * Projection Mode.
-     *
-     */
-    if (ImGui::Checkbox("Orthogonal", &bIsOrthogonal))
+    if (EditorViewportClient)
     {
-        if (bIsOrthogonal)
+        /**
+         * TODO: Projection Mode.
+         *
+         */
+        if (ImGui::Checkbox("Orthogonal", &bIsOrthogonal))
         {
-            //EditorViewportClient->SetProjectionMode(EEditorProjectionMode::Orthographic);
+            if (bIsOrthogonal)
+            {
+                // EditorViewportClient->SetProjectionMode(EEditorProjectionMode::Orthographic);
+            }
+            else
+            {
+                // EditorViewportClient->SetProjectionMode(EEditorProjectionMode::Perspective);
+            }
         }
-        else
+
+        /**
+         * TODO: Camera FOV.
+         *
+         */
+        // FOV = EditorViewportClient->GetCameraFov();
+        if (ImGui::DragScalar("FOV", ImGuiDataType_Float, &FOV, DragSpeed, &FOVMin, &FOVMax))
         {
-            // EditorViewportClient->SetProjectionMode(EEditorProjectionMode::Perspective);
+            // EditorViewportClient->SetCameraFov(FOV);
         }
-    }
 
-    /**
-     * Camera FOV.
-     *
-     */
-    //FOV = EditorViewportClient->GetCameraFov();
-    if (ImGui::DragScalar("FOV", ImGuiDataType_Float, &FOV, DragSpeed, &FOVMin, &FOVMax))
-    {
-        //EditorViewportClient->SetCameraFov(FOV);
-    }
+        /**
+         * Camera Location.
+         *
+         */
+        CameraPos = EditorViewportClient->GetViewLocation();
+        ImGui::InputFloat3("Camera Location", &CameraPos.X, "%.3f");
+        if (ImGui::IsItemDeactivatedAfterEdit())
+        {
+            EditorViewportClient->SetViewLocation(CameraPos);
 
-    /**
-     * Camera Location.
-     *
-     */
-    //CameraPos = EditorViewportClient->GetCameraLocation();
-    ImGui::InputFloat3("Camera Location", &CameraPos.X, "%.3f");
-    if (ImGui::IsItemDeactivatedAfterEdit())
-    {
-        //EditorViewportClient->SetCameraLocation(CameraPos);
+            UE_LOG(LogProperty, Log, "Camera Position: (%f, %f, %f)", CameraPos.X, CameraPos.Y,
+                   CameraPos.Z);
+        }
+        /**
+         * Camera Rotation.
+         *
+         */
+        CameraRot = EditorViewportClient->GetViewRotation();
+        ImGui::InputFloat3("Camera Rotation", &CameraRot.Pitch, "%.3f");
+        if (ImGui::IsItemDeactivatedAfterEdit())
+        {
+            EditorViewportClient->SetViewRotation(CameraRot);
 
-        UE_LOG(LogProperty, Log, "Camera Position: (%f, %f, %f)", CameraPos.X, CameraPos.Y,
-               CameraPos.Z);
-    }
-    /**
-     * Camera Rotation.
-     *
-     */
-    //EditorViewportClient->GetCameraRotation(CameraRot.Yaw, CameraRot.Pitch, CameraRot.Roll);
-    ImGui::InputFloat3("Camera Rotation", &CameraRot.Pitch, "%.3f");
-    if (ImGui::IsItemDeactivatedAfterEdit())
-    {
-       // EditorViewportClient->SetCameraRotation(CameraRot.Yaw, CameraRot.Pitch, CameraRot.Roll);
-
-        UE_LOG(LogProperty, Log, "Camera Position: (%f, %f, %f)", CameraRot.Pitch, CameraRot.Yaw,
-               CameraRot.Roll);
+            UE_LOG(LogProperty, Log, "Camera Position: (%f, %f, %f)", CameraRot.Pitch, CameraRot.Yaw,
+                   CameraRot.Roll);
+        }
     }
 
     ImGui::End();
