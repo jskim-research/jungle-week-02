@@ -42,7 +42,10 @@ void FRendererModule::StartupModule(HWND hWnd)
     CreateConstantBuffer();
     SUIManager::Get().Initialize(hWnd, Device, DeviceContext);
     TestVertexBuffer = CreateVertexBuffer(cube_vertices, sizeof(cube_vertices));
+    TestVertexNum = sizeof(cube_vertices) / sizeof(cube_vertices[0]);
     QueryPerformanceFrequency(&Frequency);
+
+    Scene = new FScene;
 }
 
 void FRendererModule::ShutdownModule()
@@ -54,7 +57,7 @@ void FRendererModule::ShutdownModule()
     Release();
 }
 
-void FRendererModule::BeginRendering(FScene *Scene)
+void FRendererModule::BeginRendering()
 {
     MSG msg;
     // 테스트
@@ -82,10 +85,11 @@ void FRendererModule::BeginRendering(FScene *Scene)
     /*
         Rendering
     */
-
     Prepare();
     PrepareShader();
+
     /* TEST : CUBE */
+
     FMatrix m = FMatrix::Identity;
     m.M[0][0] = 10.0f;
     m.M[1][1] = 10.0f;
@@ -100,8 +104,19 @@ void FRendererModule::BeginRendering(FScene *Scene)
         v = GSceneView->GetViewMatrix();
         p = GSceneView->GetProjectionMatrix();
 
-        UpdateConstant(m.GetTranspose(), v.GetTranspose(), p.GetTranspose(), Color);
-        RenderPrimitive(TestVertexBuffer, sizeof(cube_vertices) / sizeof(cube_vertices[0]));
+        for (FPrimitiveSceneProxy *PrimitiveSceneProxy : Scene->Primitives)
+        {
+            FStaticMeshSceneProxy *StaticMeshSceneProxy =
+                static_cast<FStaticMeshSceneProxy *>(PrimitiveSceneProxy);
+
+            m.M[3][0] = StaticMeshSceneProxy->Location->X;
+            m.M[3][1] = StaticMeshSceneProxy->Location->Y;
+            m.M[3][2] = StaticMeshSceneProxy->Location->Z;
+
+            UpdateConstant(m.GetTranspose(), v.GetTranspose(), p.GetTranspose(), Color);
+            RenderPrimitive(StaticMeshSceneProxy->RenderData->VertexBuffer,
+                            StaticMeshSceneProxy->RenderData->VertexNum);
+        }
     }
 
     SUIManager::Get().BeginFrame();

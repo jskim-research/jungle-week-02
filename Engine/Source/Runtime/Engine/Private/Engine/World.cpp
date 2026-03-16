@@ -1,5 +1,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
+#include "Runtime/CoreUObject/Public/UObject/UObjectGlobals.h"
+#include "Runtime/Engine/Public/Components/SceneComponent.h"
 
 UWorld::UWorld() = default;
 
@@ -48,3 +50,17 @@ void UWorld::Clear() { Actors.clear(); }
 TArray<AActor *> &UWorld::GetActors() { return Actors; }
 
 const TArray<AActor *> &UWorld::GetActors() const { return Actors; }
+
+AActor *UWorld::SpawnActor(UClass *Class, const FVector* Location) 
+{ 
+    AActor *NewActor = NewObject<AActor>(Class);
+    NewActor->SetWorld(this);
+    NewActor->PostActorCreated();
+    NewActor->RootComponent->RelativeLocation = *Location;
+    NewActor->RootComponent->RegisterComponent();
+
+    AddActor(NewActor);
+    return nullptr; 
+}
+
+FScene *UWorld::GetScene() const { return Scene; }

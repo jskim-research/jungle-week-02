@@ -4,10 +4,11 @@
 
 #include <d3d11.h>
 #include <d3dcompiler.h>
-#include "Engine/Source/Runtime/Core/Public/Math/Vector.h"
-#include "Engine/Source/Runtime/Core/Public/Math/Vector4.h"
-#include "Engine/Source/Runtime/Core/Public/Math/Matrix.h"
-#include "Engine/Source/Runtime/Engine/Public/Components.h"
+#include "Runtime/Core/Public/Math/Vector.h"
+#include "Runtime/Core/Public/Math/Vector4.h"
+#include "Runtime/Core/Public/Math/Matrix.h"
+#include "Runtime/Engine/Public/Components.h"
+#include "Runtime/Renderer/Public/Scene.h"
 
 class FScene;
 
@@ -38,7 +39,7 @@ public:
     void ShutdownModule();
 
     /** Scene Rendering 준비 */
-    void BeginRendering(FScene* Scene);
+    void BeginRendering();
 
 public:
     void Create(HWND hWindow);
@@ -93,6 +94,10 @@ public:
 
     void OnWindowResized(int32 InWidth, int32 InHeight);
 
+    ID3D11Buffer *GetTestVertexBuffer() const { return TestVertexBuffer; }
+    SIZE_T        GetTestVertexNum() const { return TestVertexNum; }
+
+    FScene *GetScene() const { return Scene; }
 
 private:
     // Graphics Infrastructure
@@ -126,4 +131,7 @@ private:
 
     LARGE_INTEGER StartTime, EndTime, Frequency;
     ID3D11Buffer *TestVertexBuffer = nullptr;
+    SIZE_T        TestVertexNum = 0;
+
+    FScene *Scene;
 };
