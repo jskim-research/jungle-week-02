@@ -1,5 +1,7 @@
 #include "EditorViewport.h"
 #include "EditorViewportClient.h"
+#include "Runtime/Engine/Public/EngineGlobals.h"
+#include "ThirdParty/imgui/imgui.h"
 
 bool FEditorViewport::OnKeyDown(EKey Key, bool bIsRepeat)
 {
@@ -99,4 +101,12 @@ bool FEditorViewport::OnMouseWheel(float Delta, int32 X, int32 Y)
 
     ViewportClient->MouseMove(X, Y);
     return ViewportClient->InputAxis(EKey::MouseWheelAxis, Delta);
+}
+
+FEditorViewportClient *FEditorViewport::GetEditorViewportClient() 
+{ return ViewportClient; }
+
+void FEditorViewport::SetEditorViewportClient(FEditorViewportClient* InViewportClient) 
+{
+    ViewportClient = InViewportClient;
 }

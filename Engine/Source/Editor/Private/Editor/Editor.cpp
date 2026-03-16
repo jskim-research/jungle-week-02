@@ -1,14 +1,23 @@
-#include "LevelEditor/LevelEditor.h"
-#include "LevelEditor/ControlPanel.h"
-#include "LevelEditor/PropertyPanel.h"
+#include "Editor/Editor.h"
+#include "Editor/ControlPanel.h"
+#include "Editor/PropertyPanel.h"
+#include "EditorViewport.h"
+#include "EditorViewportClient.h"
+#include "EngineGlobals.h"
 #include "OutputLog.h"
 #include <Runtime/Core/CoreGlobals.h>
 #include <UIManager.h>
 #include "Runtime/Engine/Public/EngineGlobals.h"
 
-void FLevelEditor::Init()
+void FEditor::Init()
 {
+    EditorViewport = new FEditorViewport;
+    /*EditorViewport->SetWorld(&GEngine->GetWorld());
+    EditorViewport->GetViewportClient()->SetScreenView(GSceneView);*/
+    EditorViewport->SetEditorViewportClient(new FEditorViewportClient);
+
     ControlPanel = new SControlPanel("Jungle Control Panel");
+    //ControlPanel->SetViewportClient(GetEditorViewportClient());
     ControlPanel->SetSize(530, 330);
     ControlPanel->SetPosition(7, 7);
 
@@ -30,15 +39,15 @@ void FLevelEditor::Init()
     EditorViewportClient.SetScreenView(GSceneView);
 }
 
-void FLevelEditor::Tick(float DeltaTime)
+void FEditor::Tick(float deltaTime)
 {
-    EditorViewportClient.Update(DeltaTime);
-    
-    //TODO
-    EditorViewportClient.Draw(1024.0f, 1024.0f);
+    /*if (EditorViewport)
+    {
+        EditorViewport->Tick(deltaTime);
+    }*/
 }
 
-void FLevelEditor::Exit()
+void FEditor::Exit()
 {
     SUIManager::Get().UnregisterPanel(ControlPanel);
     SUIManager::Get().UnregisterPanel(PropertyPanel);
@@ -47,8 +56,20 @@ void FLevelEditor::Exit()
     delete ControlPanel;
     delete PropertyPanel;
     delete OutputLog;
+    //delete EditorViewport;
 
     ControlPanel = nullptr;
     PropertyPanel = nullptr;
     OutputLog = nullptr;
+    //EditorViewport = nullptr;
+}
+
+FEditorViewport *FEditor::GetEditorViewport() 
+{
+    return EditorViewport;
+}
+
+FEditorViewportClient *FEditor::GetEditorViewportClient() 
+{
+    return EditorViewport->GetEditorViewportClient();
 }

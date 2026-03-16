@@ -6,6 +6,7 @@
 # ThirdParty/
 
 # User-specific files
+.vscode
 *.rsuser
 *.suo
 *.user
