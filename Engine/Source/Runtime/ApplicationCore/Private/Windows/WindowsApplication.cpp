@@ -2,6 +2,7 @@
 #include "Input/InputEvent.h"
 #include <Windows.h>
 #include <windowsx.h>
+#include "imgui.h"
 
 namespace
 {
@@ -12,8 +13,14 @@ namespace
     int32 GetMouseY(LPARAM InLParam) { return static_cast<int32>(GET_Y_LPARAM(InLParam)); }
 } // namespace
 
+extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam,
+                                                             LPARAM lParam);
+
 LRESULT CALLBACK AppWndProc(HWND HWnd, UINT Message, WPARAM WParam, LPARAM LParam)
 {
+    if (ImGui_ImplWin32_WndProcHandler(HWnd, Message, WParam, LParam))
+        return true;
+
     if (GWindowsApplication != nullptr)
     {
         return GWindowsApplication->ProcessMessage(HWnd, Message, WParam, LParam);

@@ -11,12 +11,10 @@
 void FEditor::Init()
 {
     EditorViewport = new FEditorViewport;
-    /*EditorViewport->SetWorld(&GEngine->GetWorld());
-    EditorViewport->GetViewportClient()->SetScreenView(GSceneView);*/
     EditorViewport->SetEditorViewportClient(new FEditorViewportClient);
 
     ControlPanel = new SControlPanel("Jungle Control Panel");
-    //ControlPanel->SetViewportClient(GetEditorViewportClient());
+    ControlPanel->SetViewportClient(GetEditorViewportClient());
     ControlPanel->SetSize(530, 330);
     ControlPanel->SetPosition(7, 7);
 
@@ -37,10 +35,7 @@ void FEditor::Init()
 
 void FEditor::Tick(float deltaTime)
 {
-    /*if (EditorViewport)
-    {
-        EditorViewport->Tick(deltaTime);
-    }*/
+    
 }
 
 void FEditor::Exit()
@@ -52,12 +47,12 @@ void FEditor::Exit()
     delete ControlPanel;
     delete PropertyPanel;
     delete OutputLog;
-    //delete EditorViewport;
+    delete EditorViewport;
 
     ControlPanel = nullptr;
     PropertyPanel = nullptr;
     OutputLog = nullptr;
-    //EditorViewport = nullptr;
+    EditorViewport = nullptr;
 }
 
 FEditorViewport *FEditor::GetEditorViewport() 

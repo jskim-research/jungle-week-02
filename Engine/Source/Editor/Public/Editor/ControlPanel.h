@@ -36,7 +36,7 @@ class SControlPanel : public SUIPanel
     FEditorViewportClient *EditorViewportClient;
 
     // TODO: Get FOV info from camera
-    float FOV;
+    float FOV = 5.f;
     // TODO: Get Location, rotation info from camera
     FVector  CameraPos;
     FRotator CameraRot;

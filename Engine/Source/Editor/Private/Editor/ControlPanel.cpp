@@ -89,7 +89,7 @@ void SControlPanel::Render()
     ImGui::Separator();
 
     /**
-     * Projection Mode.
+     * TODO: Projection Mode.
      *
      */
     if (ImGui::Checkbox("Orthogonal", &bIsOrthogonal))
@@ -100,12 +100,12 @@ void SControlPanel::Render()
         }
         else
         {
-            // EditorViewportClient->SetProjectionMode(EEditorProjectionMode::Perspective);
+             //EditorViewportClient->SetProjectionMode(EEditorProjectionMode::Perspective);
         }
     }
 
     /**
-     * Camera FOV.
+     * TODO: Camera FOV.
      *
      */
     //FOV = EditorViewportClient->GetCameraFov();
@@ -118,11 +118,11 @@ void SControlPanel::Render()
      * Camera Location.
      *
      */
-    //CameraPos = EditorViewportClient->GetCameraLocation();
+    CameraPos = EditorViewportClient->GetViewLocation();
     ImGui::InputFloat3("Camera Location", &CameraPos.X, "%.3f");
     if (ImGui::IsItemDeactivatedAfterEdit())
     {
-        //EditorViewportClient->SetCameraLocation(CameraPos);
+        EditorViewportClient->SetViewLocation(CameraPos);
 
         UE_LOG(LogProperty, Log, "Camera Position: (%f, %f, %f)", CameraPos.X, CameraPos.Y,
                CameraPos.Z);
@@ -131,11 +131,11 @@ void SControlPanel::Render()
      * Camera Rotation.
      *
      */
-    //EditorViewportClient->GetCameraRotation(CameraRot.Yaw, CameraRot.Pitch, CameraRot.Roll);
+    CameraRot = EditorViewportClient->GetViewRotation();
     ImGui::InputFloat3("Camera Rotation", &CameraRot.Pitch, "%.3f");
     if (ImGui::IsItemDeactivatedAfterEdit())
     {
-       // EditorViewportClient->SetCameraRotation(CameraRot.Yaw, CameraRot.Pitch, CameraRot.Roll);
+       EditorViewportClient->SetViewRotation(CameraRot);
 
         UE_LOG(LogProperty, Log, "Camera Position: (%f, %f, %f)", CameraRot.Pitch, CameraRot.Yaw,
                CameraRot.Roll);
