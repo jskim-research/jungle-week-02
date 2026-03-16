@@ -4,6 +4,7 @@
 #include "Object.h"
 
 class USceneComponent;
+class UWorld;
 
 class AActor : public UObject
 {
@@ -12,6 +13,16 @@ class AActor : public UObject
 
     int Test() override { return 2; }
 
+    void    SetWorld(UWorld *InWorld) { World = InWorld; }
+    UWorld *GetWorld() const;
+
+    void PostActorCreated();
+
   public:
     USceneComponent *RootComponent = nullptr;
+    /**
+     * 언리얼 기준 World - Level - Actor 로 Actor 의 OwingLevel 로부터 GetWorld 를 얻음.
+     * 현재는 Level 구조가 따로 없으므로 우선 Actor 에 바로 위치시킴
+     */
+    UWorld          *World = nullptr;
 };

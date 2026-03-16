@@ -1,8 +1,9 @@
 #pragma once
 #include "Math/Vector.h"
 #include "Object.h"
+#include "ActorComponent.h"
 
-class USceneComponent : public UObject
+class USceneComponent : public UActorComponent
 {
   public:
     static UClass *StaticClass();

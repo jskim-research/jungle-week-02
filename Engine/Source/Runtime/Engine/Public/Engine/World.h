@@ -1,8 +1,12 @@
 #pragma once
 
 #include "Containers/Array.h"
+#include "Math/Vector.h"
+#include "Runtime/Engine/Public/PrimitiveSceneProxy.h"
+#include "Runtime/Renderer/Public/Scene.h"
 
 class AActor;
+class UClass;
 
 class UWorld
 {
@@ -15,9 +19,19 @@ class UWorld
     void RemoveActor(AActor *InActor);
     void Clear();
 
+    void AddPrimitive(FPrimitiveSceneProxy *InPrimitive);
+
     TArray<AActor *>       &GetActors();
     const TArray<AActor *> &GetActors() const;
 
+    /** Rotation 등 Transform 은 향후 수정 */
+    AActor *SpawnActor(UClass *Class, const FVector *Location);
+
+    FScene *GetScene() const;
+    void    SetScene(FScene *InScene) { Scene = InScene; }
+
   private:
     TArray<AActor *> Actors;
+    TArray<FPrimitiveSceneProxy *> Primitives;
+    FScene                        *Scene;
 };
