@@ -76,9 +76,9 @@ void AActor::SetRootComponent(USceneComponent *InComponent)
         if (RootComponent)
         {
             InComponent->SetOwner(RootComponent->GetOwner());
-            InComponent->RelativeLocation = RootComponent->RelativeLocation;
-            InComponent->RelativeRotation = RootComponent->RelativeRotation;
-            InComponent->RelativeScale3D = RootComponent->RelativeScale3D;
+            InComponent->SetRelativeLocation(RootComponent->GetRelativeLocation());
+            InComponent->SetRelativeRotation(RootComponent->GetRelativeRotation());
+            InComponent->SetRelativeScale3D(RootComponent->GetRelativeScale3D());
             
             RootComponent->DestroyComponent();
             delete RootComponent;

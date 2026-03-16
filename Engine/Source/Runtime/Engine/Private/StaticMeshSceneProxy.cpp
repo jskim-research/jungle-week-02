@@ -16,19 +16,19 @@ FStaticMeshSceneProxy::FStaticMeshSceneProxy(UCubeComp *InComponent)
     : FPrimitiveSceneProxy(InComponent)
 {
     RenderData = GTestCube->RenderData;
-    Location = &InComponent->RelativeLocation;
+    Location = &InComponent->GetRelativeLocation();
 }
 
 FStaticMeshSceneProxy::FStaticMeshSceneProxy(USphereComp *InComponent)
     : FPrimitiveSceneProxy(InComponent)
 {
     RenderData = GTestSphere->RenderData;
-    Location = &InComponent->RelativeLocation;
+    Location = &InComponent->GetRelativeLocation();
 }
 
 FStaticMeshSceneProxy::FStaticMeshSceneProxy(UPlaneComp *InComponent)
     : FPrimitiveSceneProxy(InComponent)
 {
     RenderData = GTestPlane->RenderData;
-    Location = &InComponent->RelativeLocation;
+    Location = &InComponent->GetRelativeLocation();
 }
