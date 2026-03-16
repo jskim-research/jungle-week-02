@@ -4,7 +4,7 @@ class SControlPanel;
 class SPropertyPanel;
 class SOutputLog;
 
-class FLevelEditor
+class FEditor
 {
   public:
     void Init();
@@ -12,7 +12,7 @@ class FLevelEditor
     void Exit();
 
   private:
-    SControlPanel  *ControlPanel;
-    SPropertyPanel *PropertyPanel;
-    SOutputLog     *OutputLog;
+    SControlPanel  *ControlPanel = nullptr;
+    SPropertyPanel *PropertyPanel = nullptr;
+    SOutputLog     *OutputLog = nullptr;
 };

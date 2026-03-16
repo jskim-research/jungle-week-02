@@ -1,12 +1,12 @@
-#include "LevelEditor/ControlPanel.h"
+#include "Editor/ControlPanel.h"
 #include "EngineGlobals.h"
 #include "HAL/Platform.h"
 #include "Logging/LogMacros.h"
 #include "Runtime/Core/CoreGlobals.h"
-#include "UIHorizontalPanel.h"
+#include "SceneJson.h"
 #include <imgui.h>
 #include <imgui_stdlib.h>
-#include "SceneJson.h"
+#include "Editor/Public/SceneIO.h"
 
 SControlPanel::SControlPanel(FString name) : SUIPanel(std::move(name)) {}
 
@@ -38,17 +38,7 @@ void SControlPanel::Render()
     ImGui::Separator();
 
     const char *items[] = {"Sphere", "Cube", "Plane"};
-    static int  item_current = 0;
-    ImGui::Combo("Primitive", &item_current, items, IM_COUNTOF(items));
-    switch (item_current)
-    {
-    case 0:
-        break;
-    case 1:
-        break;
-    case 2:
-        break;
-    }
+    ImGui::Combo("Primitive", &CurrentItem, items, IM_COUNTOF(items));
 
     if (ImGui::Button("Spawn"))
     {
@@ -69,6 +59,7 @@ void SControlPanel::Render()
         UE_LOG(LogControlPanel, Log, "SceneName : %s", SceneName.c_str());
     }
 
+    // Use Scene IO
     if (ImGui::Button("New Scene"))
     {
         // TODO : New Scene
@@ -87,15 +78,27 @@ void SControlPanel::Render()
     {
         if (bIsOrthogonal)
         {
+            // InViewState.ProjectionMode = EEditorProjectionMode::Orthographic;
         }
         else
         {
+            // InViewState.ProjectionMode = EEditorProjectionMode::Perspective;
         }
     }
     ImGui::DragScalar("FOV", ImGuiDataType_Float, &FOV, drag_speed, &FOVMin, &FOVMax);
 
-    ImGui::InputFloat3("Camera Location", camPos, "%.3f");
-    ImGui::InputFloat3("Camera Rotation", camRot, "%.3f");
+    ImGui::InputFloat3("Camera Location", &CameraPos.X, "%.3f");
+    if (ImGui::IsItemDeactivatedAfterEdit())
+    {
+        UE_LOG(LogProperty, Log, "Camera Position: (%f, %f, %f)", CameraPos.X, CameraPos.Y,
+               CameraPos.Z);
+    }
+    ImGui::InputFloat3("Camera Rotation", &CameraRot.X, "%.3f");
+    if (ImGui::IsItemDeactivatedAfterEdit())
+    {
+        UE_LOG(LogProperty, Log, "Camera Position: (%f, %f, %f)", CameraRot.X, CameraRot.Y,
+               CameraRot.Z);
+    }
 
     ImGui::End();
     ImGui::PopStyleVar();

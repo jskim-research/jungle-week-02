@@ -1,11 +1,11 @@
-#include "LevelEditor/LevelEditor.h"
-#include "LevelEditor/ControlPanel.h"
-#include "LevelEditor/PropertyPanel.h"
+#include "Editor/Editor.h"
+#include "Editor/ControlPanel.h"
+#include "Editor/PropertyPanel.h"
 #include "OutputLog.h"
 #include <Runtime/Core/CoreGlobals.h>
 #include <UIManager.h>
 
-void FLevelEditor::Init()
+void FEditor::Init()
 {
     ControlPanel = new SControlPanel("Jungle Control Panel");
     ControlPanel->SetSize(530, 330);
@@ -26,12 +26,11 @@ void FLevelEditor::Init()
     GLog = OutputLog;
 }
 
-void FLevelEditor::Tick() 
-{
+void FEditor::Tick() {
 
 }
 
-void FLevelEditor::Exit()
+void FEditor::Exit()
 {
     SUIManager::Get().UnregisterPanel(ControlPanel);
     SUIManager::Get().UnregisterPanel(PropertyPanel);

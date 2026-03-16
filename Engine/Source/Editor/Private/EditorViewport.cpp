@@ -1,6 +1,7 @@
 #include "Editor/public/EditorViewport.h"
 #include "Editor/public/EditorViewportClient.h"
 #include "Runtime/Engine/Public/EngineGlobals.h"
+#include "ThirdParty/imgui/imgui.h"
 
 FEditorViewport::FEditorViewport()
     : ViewportClient(new FEditorViewportClient())
@@ -166,12 +167,22 @@ void FEditorViewport::ResetTransientInput()
 
 bool FEditorViewport::HandleImGuiKeyDown(const FKeyEvent &InKeyEvent)
 {
+    if (ImGui::GetIO().WantCaptureKeyboard)
+    {
+        return true;
+    }
+
     (void)InKeyEvent;
     return false;
 }
 
 bool FEditorViewport::HandleImGuiMouseDown(const FPointerEvent &InMouseEvent)
 {
+    if (ImGui::GetIO().WantCaptureMouse)
+    {
+        return true;
+    }
+
     (void)InMouseEvent;
     return false;
 }

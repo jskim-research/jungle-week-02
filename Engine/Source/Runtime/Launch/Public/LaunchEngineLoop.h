@@ -6,7 +6,7 @@
 #include "Scene.h"
 #include <vector>
 #include <windows.h>
-#include "LevelEditor/LevelEditor.h"
+#include "Editor/Editor.h"
 
 class FEngine;
 class FGenericApplication;
@@ -55,7 +55,7 @@ class FEngineLoop
   private:
     FGenericApplication *Application = nullptr;
     FEngine             *Engine = nullptr;
-    FLevelEditor        *LevelEditor = nullptr;
+    FEditor             *Editor = nullptr;
     bool                 bIsRunning = false;
 
     /** 원래는 FApp 에서 관리하는데, 임시로 여기에 둠 */
