@@ -78,12 +78,12 @@ void SControlPanel::Render()
     }
     if (ImGui::Button("Save Scene"))
     {
-        FString FilePath = SceneName + ".Scene";
+        FString FilePath = "./Saved/Scenes/" + SceneName + ".Scene";
         FSceneIO::SaveSceneToFile(FilePath, GEngine->GetWorld());
     }
     if (ImGui::Button("Load Scene"))
     {
-        FString FilePath = SceneName + ".Scene";
+        FString FilePath = "./Saved/Scenes/" + SceneName + ".Scene";
         FSceneIO::LoadSceneFromFile(FilePath, GEngine->GetWorld());
     }
     ImGui::Separator();
