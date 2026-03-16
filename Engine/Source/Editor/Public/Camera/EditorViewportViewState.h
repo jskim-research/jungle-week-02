@@ -16,9 +16,4 @@ struct FEditorViewportViewState
     float NearPlane = 1.0f;
     float FarPlane = 100000.0f;
     float OrthoWidth = 2048.0f;
-
-    float GetOrbitDistance(const FVector &InPosition, const FVector &InPivot) const
-    {
-        return (InPosition - InPivot).Length();
-    }
 };
