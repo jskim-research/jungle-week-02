@@ -118,10 +118,8 @@ bool FEditorViewport::OnMouseWheel(const FMouseWheelEvent &InWheelEvent)
 
 bool FEditorViewport::OnWindowResized(int32 InWidth, int32 InHeight)
 {
-    if (GRenderer != nullptr)
-    {
-        GRenderer->OnWindowResized(InWidth, InHeight);
-    }
+    GetRenderer()->OnWindowResized(InWidth, InHeight);
+
     return true;
 }
 

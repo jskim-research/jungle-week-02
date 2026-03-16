@@ -48,14 +48,13 @@ int32 FEngineLoop::Init()
     Application->ShowWindow();
     
     GEngine->Init();
-
+    
+    /** GEngine Init 이후에 작동하는 코드임 */
     Application->SetMessageHandler(GEngine->GetEditorViewport());
 
-    Renderer = new FRendererModule;
-    GRenderer = Renderer;
-    Renderer->StartupModule((HWND)Application->GetNativeWindowHandle());
+    GetRenderer()->StartupModule((HWND)Application->GetNativeWindowHandle());
+    GEngine->GetWorld().SetScene(GetRenderer()->GetScene());
 
-    GEngine->GetWorld().SetScene(new FScene);
     LevelEditor = new FLevelEditor();
     LevelEditor->Init();
 
@@ -66,8 +65,8 @@ int32 FEngineLoop::Init()
     // 테스트용 큐브 생성
     GTestCube = new UStaticMesh;
     GTestCube->RenderData = new FStaticMeshRenderData;
-    GTestCube->RenderData->VertexBuffer = Renderer->GetTestVertexBuffer();
-    GTestCube->RenderData->VertexNum = Renderer->GetTestVertexNum();
+    GTestCube->RenderData->VertexBuffer = GetRenderer()->GetTestVertexBuffer();
+    GTestCube->RenderData->VertexNum = GetRenderer()->GetTestVertexNum();
 
     FVector V1(10, 0, 0);
     GEngine->GetWorld().SpawnActor(AActor::StaticClass(), &V1);
@@ -95,7 +94,7 @@ void FEngineLoop::Tick()
 
     GEngine->Tick(GetDeltaTime());
 
-    Renderer->BeginRendering(GEngine->GetWorld().GetScene());
+    GetRenderer()->BeginRendering();
 
     LevelEditor->Tick();
 }

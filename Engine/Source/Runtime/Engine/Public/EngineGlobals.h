@@ -6,5 +6,6 @@
 
 extern FEngine *GEngine;
 extern FSceneView *GSceneView;
-extern FRendererModule *GRenderer;
 extern UStaticMesh     *GTestCube;
+
+FRendererModule* GetRenderer();

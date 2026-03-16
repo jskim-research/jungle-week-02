@@ -44,6 +44,8 @@ void FRendererModule::StartupModule(HWND hWnd)
     TestVertexBuffer = CreateVertexBuffer(cube_vertices, sizeof(cube_vertices));
     TestVertexNum = sizeof(cube_vertices) / sizeof(cube_vertices[0]);
     QueryPerformanceFrequency(&Frequency);
+
+    Scene = new FScene;
 }
 
 void FRendererModule::ShutdownModule()
@@ -55,7 +57,7 @@ void FRendererModule::ShutdownModule()
     Release();
 }
 
-void FRendererModule::BeginRendering(FScene *Scene)
+void FRendererModule::BeginRendering()
 {
     MSG msg;
     // 테스트

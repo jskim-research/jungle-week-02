@@ -47,9 +47,6 @@ class FEngineLoop
     double GetDeltaTime() const { return DeltaTime; }
 
   private:
-    FRendererModule *Renderer;
-
-  private:
     FGenericApplication *Application = nullptr;
     FEngine             *Engine = nullptr;
     FLevelEditor        *LevelEditor = nullptr;
