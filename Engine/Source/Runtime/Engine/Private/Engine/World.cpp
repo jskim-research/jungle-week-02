@@ -45,7 +45,14 @@ void UWorld::RemoveActor(AActor *InActor)
     }
 }
 
-void UWorld::Clear() { Actors.clear(); }
+void UWorld::Clear() 
+{ 
+    for (AActor *Actor : Actors)
+        delete Actor;
+    Actors.clear();
+
+    Scene->Primitives.clear();
+}
 
 TArray<AActor *> &UWorld::GetActors() { return Actors; }
 
