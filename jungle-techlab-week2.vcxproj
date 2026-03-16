@@ -230,6 +230,7 @@
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\Class.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\Object.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\ObjectArray.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\ObjectFactory.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\UObject\UObjectGlobals.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Logging\LogOutputDevice.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\GenericPlatform\GenericPlatformMemory.cpp" />

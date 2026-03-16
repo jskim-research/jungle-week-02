@@ -9,15 +9,12 @@
 #include "PrimitiveSceneProxy.h"
 #include "Runtime/ApplicationCore/Public/Windows/WindowsApplication.h"
 #include "Runtime/Core/Public/HAL/MemoryBase.h"
-#include "Runtime/Engine/Public/EngineGlobals.h"
 #include "Scene.h"
 #include "StaticMeshSceneProxy.h""
 #include "Engine/Source/Editor/public/EditorViewport.h"
-#include "Windows/WindowsApplication.h"
 #include "Editor/Editor.h"
 #include "Runtime/Engine/Public/Engine/World.h"
 #include "Runtime/Engine/Public/GameFramework/Actor.h"
-
 
 FEngineLoop::FEngineLoop() {}
 

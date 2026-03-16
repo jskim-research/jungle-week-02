@@ -2,6 +2,7 @@
 #include "Runtime/CoreUObject/Public/Class.h"
 #include "Runtime/Core/Public/HAL/UnrealMemory.h"
 #include <cassert>
+#include <new>
 
 template <typename T> T* NewObject(const UClass* Class)
 {

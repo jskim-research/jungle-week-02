@@ -26,7 +26,7 @@ void operator delete(void *Ptr) noexcept
 void *operator new[](size_t Size) 
 {
     if (GMalloc)
-        FMemory::Malloc(Size);
+        return FMemory::Malloc(Size);
 
 	return std::malloc(Size);
 }
