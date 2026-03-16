@@ -1,6 +1,7 @@
 #include "EditorViewport.h"
+#include "ApplicationCore/InputEvent.h"
 #include "EditorViewportClient.h"
-#include "Input/InputEvents.h"
+
 
 bool FEditorViewport::OnKeyDown(EKey Key, bool bIsRepeat)
 {

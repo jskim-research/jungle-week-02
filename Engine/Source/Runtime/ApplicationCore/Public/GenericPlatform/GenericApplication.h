@@ -1,7 +1,7 @@
 #pragma once
 
 #include "HAL/Platform.h"
-#include "Input/InputEvents.h"
+#include "Input/InputEvent.h"
 #include <cstdint>
 
 class FGenericApplicationMessageHandler;

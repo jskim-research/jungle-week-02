@@ -1,8 +1,8 @@
 #pragma once
 
+#include "HAL/Platform.h"
 #include <cstdint>
 
-// todo: InputEvent와 파일 통합하기?
 enum class EKey
 {
     Invalid,
@@ -20,4 +20,13 @@ enum class EKey
     MiddleMouseButton,
 
     MouseWheelAxis
+};
+
+enum class EInputEvent
+{
+    Pressed,
+    Released,
+    Repeat,
+    DoubleClick,
+    Axis
 };

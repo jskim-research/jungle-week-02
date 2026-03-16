@@ -1,5 +1,5 @@
 #include "Windows/WindowsApplication.h"
-#include "Input/InputEvents.h"
+#include "Input/InputEvent.h"
 #include <Windows.h>
 #include <windowsx.h>
 
