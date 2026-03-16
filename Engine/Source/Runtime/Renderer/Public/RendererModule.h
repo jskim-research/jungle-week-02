@@ -47,6 +47,14 @@ public:
 
     void CreateFrameBuffer();
 
+    void CreateDepthStencilBuffer();
+
+    void CreateDepthStencilState();
+
+    void ReleaseDepthStencilBuffer();
+
+    void ReleaseDepthStencilState();
+
     void CreateRasterizerState();
 
     void SwapBuffer();
@@ -110,6 +118,9 @@ private:
     ID3D11Texture2D        *FrameBuffer = nullptr;
     ID3D11RenderTargetView *FrameBufferRTV = nullptr;
     FLOAT                   ClearColor[4] = {0.025f, 0.025f, 0.025f, 1.0f};
+    ID3D11Texture2D         *DepthStencilBuffer = nullptr;
+    ID3D11DepthStencilView  *DepthStencilView = nullptr;
+    ID3D11DepthStencilState *DepthStencilState = nullptr;
 
     ID3D11Buffer *ConstantBuffer = nullptr;
 
