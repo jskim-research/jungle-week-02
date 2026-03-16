@@ -12,12 +12,12 @@
 void FEditor::Init()
 {
     EditorViewport = new FEditorViewport;
-    /*EditorViewport->SetWorld(&GEngine->GetWorld());
-    EditorViewport->GetViewportClient()->SetScreenView(GSceneView);*/
-    EditorViewport->SetEditorViewportClient(new FEditorViewportClient);
+    FEditorViewportClient* ViewportClient = new FEditorViewportClient();
+    
+    EditorViewport->SetEditorViewportClient(ViewportClient);
+    ViewportClient->SetScreenView(GSceneView);
 
     ControlPanel = new SControlPanel("Jungle Control Panel");
-    //ControlPanel->SetViewportClient(GetEditorViewportClient());
     ControlPanel->SetSize(530, 330);
     ControlPanel->SetPosition(7, 7);
 
@@ -34,17 +34,16 @@ void FEditor::Init()
     SUIManager::Get().RegisterPanel(OutputLog);
 
     GLog = OutputLog;
-
-    EditorViewport.SetViewportClient(&EditorViewportClient);
-    EditorViewportClient.SetScreenView(GSceneView);
 }
 
 void FEditor::Tick(float deltaTime)
 {
-    /*if (EditorViewport)
+    if (EditorViewport && EditorViewport->GetEditorViewportClient())
     {
-        EditorViewport->Tick(deltaTime);
-    }*/
+        FEditorViewportClient* Client = EditorViewport->GetEditorViewportClient();
+        Client->Update(deltaTime);
+        Client->Draw(1024.0f, 1024.0f); // 윈도우 크기는 나중에 동적으로 가져오도록 개선 필요
+    }
 }
 
 void FEditor::Exit()
@@ -56,12 +55,19 @@ void FEditor::Exit()
     delete ControlPanel;
     delete PropertyPanel;
     delete OutputLog;
-    //delete EditorViewport;
+    
+    if (EditorViewport)
+    {
+        // ViewportClient는 EditorViewport가 소유하고 관리한다고 가정하거나 
+        // 여기서 명시적으로 지워줘야 합니다.
+        delete EditorViewport->GetEditorViewportClient();
+        delete EditorViewport;
+    }
 
     ControlPanel = nullptr;
     PropertyPanel = nullptr;
     OutputLog = nullptr;
-    //EditorViewport = nullptr;
+    EditorViewport = nullptr;
 }
 
 FEditorViewport *FEditor::GetEditorViewport() 
@@ -71,5 +77,5 @@ FEditorViewport *FEditor::GetEditorViewport()
 
 FEditorViewportClient *FEditor::GetEditorViewportClient() 
 {
-    return EditorViewport->GetEditorViewportClient();
+    return EditorViewport ? EditorViewport->GetEditorViewportClient() : nullptr;
 }
