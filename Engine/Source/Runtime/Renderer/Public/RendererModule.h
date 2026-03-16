@@ -7,6 +7,7 @@
 #include "Runtime/Core/Public/Math/Vector.h"
 #include "Runtime/Core/Public/Math/Vector4.h"
 #include "Runtime/Core/Public/Math/Matrix.h"
+#include "Runtime/Core/Public/Math/Ray.h"
 #include "Runtime/Engine/Public/Components.h"
 #include "Runtime/Renderer/Public/Scene.h"
 
