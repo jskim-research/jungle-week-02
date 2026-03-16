@@ -38,13 +38,13 @@ void FEditor::Init()
     GLog = OutputLog;
 }
 
-void FEditor::Tick(float deltaTime)
+void FEditor::Tick(float deltaTime, int32 Width, int32 Height)
 {
     if (EditorViewport && EditorViewport->GetEditorViewportClient())
     {
         FEditorViewportClient* Client = EditorViewport->GetEditorViewportClient();
         Client->Update(deltaTime);
-        Client->Draw(1024.0f, 1024.0f); //TODO
+        Client->Draw(static_cast<float>(Width), static_cast<float>(Height));
     }
 }
 

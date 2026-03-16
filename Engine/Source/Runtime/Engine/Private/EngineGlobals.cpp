@@ -4,6 +4,8 @@ FEngine *GEngine = nullptr;
 FSceneView *GSceneView = nullptr;
 FRendererModule *GRenderer = nullptr;
 UStaticMesh     *GTestCube = nullptr;
+UStaticMesh     *GTestSphere = nullptr;
+UStaticMesh     *GTestPlane = nullptr;
 
 FRendererModule *CachedRendererModule = nullptr;
 

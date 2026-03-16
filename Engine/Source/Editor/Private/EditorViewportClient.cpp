@@ -249,7 +249,6 @@ void FEditorViewportClient::Update(float InDeltaTime)
 {
     UpdateInternal(CameraTransform, ViewState, Input, InDeltaTime);
 
-    // 델타성 값들은 프레임마다 초기화
     Input.YawDelta = 0.0f;
     Input.PitchDelta = 0.0f;
     Input.RollDelta = 0.0f;
@@ -257,7 +256,6 @@ void FEditorViewportClient::Update(float InDeltaTime)
     Input.PanX = 0.0f;
     Input.PanY = 0.0f;
     Input.ControlMode = EEditorCameraControlMode::None;
-    // MoveForward, MoveRight 등의 키보드 입력 상태는 Released 전까지 유지되어야 하므로 리셋하지 않음
 }
 
 void FEditorViewportClient::UpdateInternal(FViewportCameraTransform &InOutCameraTransform,

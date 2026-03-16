@@ -92,7 +92,7 @@ namespace
         }
 
         ApplyTransformToSceneComponent(NewRootComponent, InRawData);
-        NewActor->RootComponent = NewRootComponent;
+        NewActor->SetRootComponent(NewRootComponent);
 
         return NewActor;
     }
@@ -129,7 +129,7 @@ namespace
             return false;
         }
 
-        const USceneComponent *RootComponent = InActor->RootComponent;
+        const USceneComponent *RootComponent = InActor->GetRootComponent();
         if (RootComponent == nullptr)
         {
             return false;

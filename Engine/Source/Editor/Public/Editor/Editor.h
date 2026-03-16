@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Runtime\Core\Public\HAL\Platform.h"
 class SControlPanel;
 class SPropertyPanel;
 class SOutputLog;
@@ -10,7 +10,7 @@ class FEditor
 {
   public:
     void Init();
-    void Tick(float deltaTime);
+    void Tick(float deltaTime, int32 Width, int32 Height);
     void Exit();
 
     FEditorViewport       *GetEditorViewport();

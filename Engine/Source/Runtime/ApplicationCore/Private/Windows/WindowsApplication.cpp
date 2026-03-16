@@ -226,11 +226,23 @@ LRESULT FWindowsApplication::ProcessMessage(HWND InHWnd, UINT InMessage, WPARAM 
     }
     case WM_SIZE:
     {
-        Window.SetSize(LOWORD(InLParam), HIWORD(InLParam));
+        const int32 Width = LOWORD(InLParam);
+        const int32 Height = HIWORD(InLParam);
+
+        Window.SetSize(Width, Height);
+
+        if (MessageHandler != nullptr)
+        {
+            MessageHandler->OnSizeChanged(Width, Height);
+        }
         return 0;
     }
     case WM_DESTROY:
     {
+        //
+        extern bool GIsRequestingExit;
+        GIsRequestingExit = true;
+        //
         PostQuitMessage(0);
         return 0;
     }
