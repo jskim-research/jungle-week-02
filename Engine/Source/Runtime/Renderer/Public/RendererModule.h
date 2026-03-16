@@ -91,7 +91,18 @@ public:
     void ReleaseVertexBuffer(ID3D11Buffer *vertexBuffer) { vertexBuffer->Release(); }
 
     void ReleaseConstantBuffer();
+    bool IntersectRayAABB(
+    const FRay& Ray,
+    const FVector& BoxMin,
+    const FVector& BoxMax,
+    float& OutT);
 
+bool IntersectRayTriangle(
+    const FRay& Ray,
+    const FVector& V0,
+    const FVector& V1,
+    const FVector& V2,
+    float& OutT);
     void OnWindowResized(int32 InWidth, int32 InHeight);
 
     ID3D11Buffer *GetTestVertexBuffer() const { return TestVertexBuffer; }
