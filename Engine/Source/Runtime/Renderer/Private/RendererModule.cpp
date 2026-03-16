@@ -96,10 +96,12 @@ void FRendererModule::BeginRendering(FScene *Scene)
     FVector4 Color(1.0f, 1.0f, 1.0f, 1.0f);
     //상훈
     
-    if (GEngine && GEngine->GetEditorViewport() && GEngine->GetEditorViewport()->GetViewportClient())
+    /*if (GEngine && GEngine->GetEditorViewport() &&
+        GEngine->GetEditorViewport()->GetViewportClient())
     {
-        GEngine->GetEditorViewport()->GetViewportClient()->Draw(ViewportInfo.Width, ViewportInfo.Height);
-    }
+        GEngine->GetEditorViewport()->GetViewportClient()->Draw(ViewportInfo.Width,
+                                                                ViewportInfo.Height);
+    }*/
     
     if (GSceneView)
     {
