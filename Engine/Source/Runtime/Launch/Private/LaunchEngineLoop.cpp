@@ -1,18 +1,14 @@
 #include "LaunchEngineLoop.h"
 #include "Components/StaticMeshComponent.h"
-#include "Engine/Source/Editor/Public/OutputLog.h"
 #include "Engine/Source/Runtime/Core/CoreGlobals.h"
 #include "Engine/Source/Runtime/Core/Public/Logging/LogOutputDevice.h"
 #include "Engine/StaticMesh.h"
 #include "HAL/Platform.h"
-#include "Editor/Editor.h"
 #include "Logging/LogMacros.h"
 #include "PrimitiveSceneProxy.h"
 #include "Runtime/ApplicationCore/Public/Windows/WindowsApplication.h"
 #include "Runtime/Core/Public/HAL/MemoryBase.h"
 #include "Runtime/Engine/Public/EngineGlobals.h"
-#include "Runtime/Slate/Public/UIPanel.h"
-#include "Runtime/SlateCore/Public/UIManager.h"
 #include "Scene.h"
 #include "StaticMeshSceneProxy.h""
 #include "Engine/Source/Editor/public/EditorViewport.h"
@@ -74,5 +70,5 @@ void FEngineLoop::Tick()
 
     Renderer->BeginRendering(Scene);
 
-    Editor->Tick();
+    Editor->Tick(GetDeltaTime());
 }

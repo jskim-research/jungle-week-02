@@ -1,12 +1,18 @@
 #include "Editor/Editor.h"
 #include "Editor/ControlPanel.h"
 #include "Editor/PropertyPanel.h"
+#include "EditorViewport.h"
+#include "EngineGlobals.h"
 #include "OutputLog.h"
 #include <Runtime/Core/CoreGlobals.h>
 #include <UIManager.h>
 
 void FEditor::Init()
 {
+    EditorViewport = new FEditorViewport();
+    EditorViewport->SetWorld(&GEngine->GetWorld());
+    EditorViewport->GetViewportClient()->SetScreenView(GSceneView);
+
     ControlPanel = new SControlPanel("Jungle Control Panel");
     ControlPanel->SetSize(530, 330);
     ControlPanel->SetPosition(7, 7);
@@ -14,7 +20,7 @@ void FEditor::Init()
     PropertyPanel = new SPropertyPanel("Jungle Property Window");
     PropertyPanel->SetPosition(636, 7);
     PropertyPanel->SetSize(300, 200);
-     
+
     OutputLog = new SOutputLog("Jungle Console Log");
     OutputLog->SetSize(1000, 300);
     OutputLog->SetPosition(12, 720);
@@ -26,8 +32,12 @@ void FEditor::Init()
     GLog = OutputLog;
 }
 
-void FEditor::Tick() {
-
+void FEditor::Tick(float deltaTime)
+{
+    if (EditorViewport)
+    {
+        EditorViewport->Tick(deltaTime);
+    }
 }
 
 void FEditor::Exit()
@@ -39,8 +49,10 @@ void FEditor::Exit()
     delete ControlPanel;
     delete PropertyPanel;
     delete OutputLog;
+    delete EditorViewport;
 
     ControlPanel = nullptr;
     PropertyPanel = nullptr;
     OutputLog = nullptr;
+    EditorViewport = nullptr;
 }
