@@ -112,6 +112,16 @@ bool FEditorViewport::OnMouseWheel(float Delta, int32 X, int32 Y)
     return ViewportClient->InputAxis(EKey::MouseWheelAxis, Delta);
 }
 
+bool FEditorViewport::OnSizeChanged(int32 Width, int32 Height)
+{
+    if (FRendererModule *Renderer = GetRenderer())
+    {
+        Renderer->OnWindowResized(Width, Height);
+        return true;
+    }
+    return false;
+}
+
 FEditorViewportClient *FEditorViewport::GetEditorViewportClient() 
 { return ViewportClient; }
 

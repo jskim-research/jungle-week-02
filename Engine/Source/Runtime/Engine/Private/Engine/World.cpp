@@ -45,7 +45,14 @@ void UWorld::RemoveActor(AActor *InActor)
     }
 }
 
-void UWorld::Clear() { Actors.clear(); }
+void UWorld::Clear() 
+{ 
+    for (AActor *Actor : Actors)
+        delete Actor;
+    Actors.clear();
+
+    Scene->Primitives.clear();
+}
 
 TArray<AActor *> &UWorld::GetActors() { return Actors; }
 
@@ -56,11 +63,10 @@ AActor *UWorld::SpawnActor(UClass *Class, const FVector* Location)
     AActor *NewActor = NewObject<AActor>(Class);
     NewActor->SetWorld(this);
     NewActor->PostActorCreated();
-    NewActor->RootComponent->RelativeLocation = *Location;
-    NewActor->RootComponent->RegisterComponent();
+    NewActor->GetRootComponent()->RelativeLocation = *Location;    
 
     AddActor(NewActor);
-    return nullptr; 
+    return NewActor; 
 }
 
 FScene *UWorld::GetScene() const { return Scene; }

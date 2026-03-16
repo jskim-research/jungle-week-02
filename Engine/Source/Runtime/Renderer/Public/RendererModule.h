@@ -23,9 +23,7 @@ struct FColor
 
 struct FConstants
 {
-    FMatrix  World;
-    FMatrix  View;
-    FMatrix  Projection;
+    FMatrix  MVP;
     FVector4 Color;
 };
 
@@ -66,17 +64,13 @@ public:
 
     void CreateConstantBuffer();
 
-    // 테스트 용
-    ID3D11Buffer *CreateTriangleBuffer();
-
     void Prepare();
 
     void PrepareShader();
 
     void RenderPrimitive(ID3D11Buffer *pBuffer, UINT numVertices);
 
-    void UpdateConstant(const FMatrix &World, const FMatrix &View, const FMatrix &Projection,
-                        const FVector4 Color);
+    void UpdateConstant(const FMatrix &mvp, const FVector4 Color);
 
     void Release();
 
@@ -104,9 +98,6 @@ bool IntersectRayTriangle(
     const FVector& V2,
     float& OutT);
     void OnWindowResized(int32 InWidth, int32 InHeight);
-
-    ID3D11Buffer *GetTestVertexBuffer() const { return TestVertexBuffer; }
-    SIZE_T        GetTestVertexNum() const { return TestVertexNum; }
 
     FScene *GetScene() const { return Scene; }
 
@@ -141,7 +132,6 @@ private:
     ID3D11Buffer *ConstantBuffer = nullptr;
 
     LARGE_INTEGER StartTime, EndTime, Frequency;
-    ID3D11Buffer *TestVertexBuffer = nullptr;
     SIZE_T        TestVertexNum = 0;
 
     FScene *Scene;

@@ -1,7 +1,5 @@
 ﻿#pragma once
 #include "Engine/Source/Runtime/Renderer/Public/RendererModule.h"
-#include "Engine/Extras/Cube.h"
-#include "Engine/Extras/Sphere.h"
 #include "Engine/Source/Editor/public/EditorViewport.h"
 #include "Engine/Source/Runtime/Core/CoreGlobals.h"
 #include "Engine/Source/Runtime/Engine/Public/StaticMeshSceneProxy.h"
@@ -41,8 +39,6 @@ void FRendererModule::StartupModule(HWND hWnd)
     CreateShader();
     CreateConstantBuffer();
     SUIManager::Get().Initialize(hWnd, Device, DeviceContext);
-    TestVertexBuffer = CreateVertexBuffer(cube_vertices, sizeof(cube_vertices));
-    TestVertexNum = sizeof(cube_vertices) / sizeof(cube_vertices[0]);
     QueryPerformanceFrequency(&Frequency);
 
     Scene = new FScene;
@@ -51,7 +47,6 @@ void FRendererModule::StartupModule(HWND hWnd)
 void FRendererModule::ShutdownModule()
 {
     SUIManager::Get().Shutdown();
-    ReleaseVertexBuffer(TestVertexBuffer);
     ReleaseConstantBuffer();
     ReleaseShader();
     Release();
@@ -113,7 +108,8 @@ void FRendererModule::BeginRendering()
             m.M[3][1] = StaticMeshSceneProxy->Location->Y;
             m.M[3][2] = StaticMeshSceneProxy->Location->Z;
 
-            UpdateConstant(m.GetTranspose(), v.GetTranspose(), p.GetTranspose(), Color);
+            FMatrix MVP = m * v * p;
+            UpdateConstant(MVP, Color);
             RenderPrimitive(StaticMeshSceneProxy->RenderData->VertexBuffer,
                             StaticMeshSceneProxy->RenderData->VertexNum);
         }
@@ -252,17 +248,6 @@ void FRendererModule::CreateConstantBuffer()
     Device->CreateBuffer(&constantbufferdesc, nullptr, &ConstantBuffer);
 }
 
-ID3D11Buffer *FRendererModule::CreateTriangleBuffer()
-{
-    FStaticMeshBuildVertex Vertices[3] = {
-        {-0.75f, -0.75f, 0.0f, 1, 0, 0, 1}, // 좌하
-        {0.0f, 0.75f, 0.0f, 0, 1, 0, 1},    // 상
-        {0.75f, -0.75f, 0.0f, 0, 0, 1, 1}   // 우하
-    };
-
-    return CreateVertexBuffer(Vertices, sizeof(Vertices));
-}
-
 void FRendererModule::Prepare()
 {
     DeviceContext->ClearRenderTargetView(FrameBufferRTV, ClearColor);
@@ -307,8 +292,7 @@ void FRendererModule::RenderPrimitive(ID3D11Buffer *pBuffer, UINT numVertices)
     DeviceContext->Draw(numVertices, 0);
 }
 
-void FRendererModule::UpdateConstant(const FMatrix &World, const FMatrix &View,
-                                     const FMatrix &Projection, const FVector4 Color)
+void FRendererModule::UpdateConstant(const FMatrix &mvp, const FVector4 Color)
 {
     if (ConstantBuffer)
     {
@@ -318,9 +302,7 @@ void FRendererModule::UpdateConstant(const FMatrix &World, const FMatrix &View,
                            &constantbufferMSR); // update constant buffer every frame
         FConstants *constants = (FConstants *)constantbufferMSR.pData;
         {
-            constants->World = World;
-            constants->View = View;
-            constants->Projection = Projection;
+            constants->MVP = mvp;
             constants->Color = Color;
         }
         DeviceContext->Unmap(ConstantBuffer, 0);

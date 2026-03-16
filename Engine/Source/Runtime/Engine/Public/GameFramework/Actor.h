@@ -18,11 +18,15 @@ class AActor : public UObject
 
     void PostActorCreated();
 
-  public:
-    USceneComponent *RootComponent = nullptr;
     /**
      * 언리얼 기준 World - Level - Actor 로 Actor 의 OwingLevel 로부터 GetWorld 를 얻음.
      * 현재는 Level 구조가 따로 없으므로 우선 Actor 에 바로 위치시킴
      */
     UWorld          *World = nullptr;
+
+    USceneComponent *GetRootComponent() const;
+    void SetRootComponent(USceneComponent *InComponent);
+    
+  private:
+    USceneComponent *RootComponent = nullptr;
 };
