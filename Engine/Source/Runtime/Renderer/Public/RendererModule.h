@@ -85,6 +85,8 @@ public:
 
     void OnWindowResized(int32 InWidth, int32 InHeight);
 
+    ID3D11Buffer *GetTestVertexBuffer() const { return TestVertexBuffer; }
+    SIZE_T        GetTestVertexNum() const { return TestVertexNum; }
 
 private:
     // Graphics Infrastructure
@@ -115,4 +117,6 @@ private:
 
     LARGE_INTEGER StartTime, EndTime, Frequency;
     ID3D11Buffer *TestVertexBuffer = nullptr;
+    SIZE_T        TestVertexNum = 0;
+
 };

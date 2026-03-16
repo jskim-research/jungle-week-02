@@ -5,4 +5,5 @@ class UPrimitiveComponent : public USceneComponent
 {
   public:
     static UClass *StaticClass();
+    void           OnRegister() override;
 };

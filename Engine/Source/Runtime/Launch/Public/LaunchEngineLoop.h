@@ -1,7 +1,6 @@
 ﻿#pragma once
 
-#include "Engine/Source/Runtime/Core/Public/HAL/Platform.h"
-#include "Engine/Source/Runtime/Renderer/Public/RendererModule.h"
+#include "Runtime/Renderer/Public/RendererModule.h"
 #include "HAL/Platform.h"
 #include "Scene.h"
 #include <vector>
@@ -49,8 +48,6 @@ class FEngineLoop
 
   private:
     FRendererModule *Renderer;
-    // 테스트용 (실제론 UWorld 밑으로 가야함)
-    FScene *Scene;
 
   private:
     FGenericApplication *Application = nullptr;

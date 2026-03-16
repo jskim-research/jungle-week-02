@@ -7,8 +7,14 @@ class AActor;
 class UActorComponent : public UObject
 {
   public:
-    AActor *own;
+    void SetOwner(AActor *InOwner) { Owner = InOwner; }
+    AActor *GetOwner() const { return Owner; }
+    void RegisterComponent();
+    virtual void    OnRegister();
+
+    bool IsRegistered() const;
 
   public:
-    // 컴포넌트 생명 주기 함수는 생략
+    AActor *Owner;
+    bool    bRegistered = false;
 };

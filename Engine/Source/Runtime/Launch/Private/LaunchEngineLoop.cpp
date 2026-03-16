@@ -22,9 +22,10 @@
 #include "Runtime/SlateCore/Public/UIManager.h"
 #include "Scene.h"
 #include "StaticMeshSceneProxy.h"
-#include "Runtime/Core/Public/HAL/MemoryBase.h"
-#include "Runtime/Engine/Public/EngineGlobals.h"
 #include "Engine/Source/Editor/public/EditorViewport.h"
+#include "Runtime/Engine/Public/Engine/World.h"
+#include "Runtime/Engine/Public/GameFramework/Actor.h"
+
 
 FEngineLoop::FEngineLoop() {}
 
@@ -54,13 +55,28 @@ int32 FEngineLoop::Init()
     GRenderer = Renderer;
     Renderer->StartupModule((HWND)Application->GetNativeWindowHandle());
 
-    Scene = new FScene();
+    GEngine->GetWorld().SetScene(new FScene);
     LevelEditor = new FLevelEditor();
     LevelEditor->Init();
 
     UE_LOG(LogTemp, Log, "Hello Jungle %d! This is Log Verbosity", 2026);
     UE_LOG(LogTemp, Warning, "Hello Jungle %d! This is Warning Verbosity", 2026);
     UE_LOG(LogTemp, Error, "Hello Jungle %d! This is Error Verbosity", 2026);
+
+    // 테스트용 큐브 생성
+    GTestCube = new UStaticMesh;
+    GTestCube->RenderData = new FStaticMeshRenderData;
+    GTestCube->RenderData->VertexBuffer = Renderer->GetTestVertexBuffer();
+    GTestCube->RenderData->VertexNum = Renderer->GetTestVertexNum();
+
+    FVector V1(10, 0, 0);
+    GEngine->GetWorld().SpawnActor(AActor::StaticClass(), &V1);
+    
+    FVector V2(-10, 0, 0);
+    GEngine->GetWorld().SpawnActor(AActor::StaticClass(), &V2);
+
+    FVector V3(-30, 30, 0);
+    GEngine->GetWorld().SpawnActor(AActor::StaticClass(), &V3);
 
     return 0;
 }
@@ -79,7 +95,7 @@ void FEngineLoop::Tick()
 
     GEngine->Tick(GetDeltaTime());
 
-    Renderer->BeginRendering(Scene);
+    Renderer->BeginRendering(GEngine->GetWorld().GetScene());
 
     LevelEditor->Tick();
 }
