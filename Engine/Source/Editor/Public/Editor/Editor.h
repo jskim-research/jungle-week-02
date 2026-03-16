@@ -21,5 +21,5 @@ class FEditor
     SPropertyPanel *PropertyPanel = nullptr;
     SOutputLog     *OutputLog = nullptr;
 
-    FEditorViewport *EditorViewport;
+    FEditorViewport       *EditorViewport;
 };

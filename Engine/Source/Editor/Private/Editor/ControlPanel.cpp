@@ -96,11 +96,11 @@ void SControlPanel::Render()
     {
         if (bIsOrthogonal)
         {
-            EditorViewportClient->SetProjectionMode(EEditorProjectionMode::Orthographic);
+            //EditorViewportClient->SetProjectionMode(EEditorProjectionMode::Orthographic);
         }
         else
         {
-            EditorViewportClient->SetProjectionMode(EEditorProjectionMode::Perspective);
+            // EditorViewportClient->SetProjectionMode(EEditorProjectionMode::Perspective);
         }
     }
 
@@ -108,21 +108,21 @@ void SControlPanel::Render()
      * Camera FOV.
      *
      */
-    FOV = EditorViewportClient->GetCameraFov();
+    //FOV = EditorViewportClient->GetCameraFov();
     if (ImGui::DragScalar("FOV", ImGuiDataType_Float, &FOV, DragSpeed, &FOVMin, &FOVMax))
     {
-        EditorViewportClient->SetCameraFov(FOV);
+        //EditorViewportClient->SetCameraFov(FOV);
     }
 
     /**
      * Camera Location.
      *
      */
-    CameraPos = EditorViewportClient->GetCameraLocation();
+    //CameraPos = EditorViewportClient->GetCameraLocation();
     ImGui::InputFloat3("Camera Location", &CameraPos.X, "%.3f");
     if (ImGui::IsItemDeactivatedAfterEdit())
     {
-        EditorViewportClient->SetCameraLocation(CameraPos);
+        //EditorViewportClient->SetCameraLocation(CameraPos);
 
         UE_LOG(LogProperty, Log, "Camera Position: (%f, %f, %f)", CameraPos.X, CameraPos.Y,
                CameraPos.Z);
@@ -131,11 +131,11 @@ void SControlPanel::Render()
      * Camera Rotation.
      *
      */
-    EditorViewportClient->GetCameraRotation(CameraRot.Yaw, CameraRot.Pitch, CameraRot.Roll);
+    //EditorViewportClient->GetCameraRotation(CameraRot.Yaw, CameraRot.Pitch, CameraRot.Roll);
     ImGui::InputFloat3("Camera Rotation", &CameraRot.Pitch, "%.3f");
     if (ImGui::IsItemDeactivatedAfterEdit())
     {
-        EditorViewportClient->SetCameraRotation(CameraRot.Yaw, CameraRot.Pitch, CameraRot.Roll);
+       // EditorViewportClient->SetCameraRotation(CameraRot.Yaw, CameraRot.Pitch, CameraRot.Roll);
 
         UE_LOG(LogProperty, Log, "Camera Position: (%f, %f, %f)", CameraRot.Pitch, CameraRot.Yaw,
                CameraRot.Roll);

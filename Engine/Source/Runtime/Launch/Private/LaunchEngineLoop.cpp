@@ -14,6 +14,7 @@
 #include "StaticMeshSceneProxy.h""
 #include "Engine/Source/Editor/public/EditorViewport.h"
 #include "Windows/WindowsApplication.h"
+#include "Editor/Editor.h"
 
 FEngineLoop::FEngineLoop() {}
 
@@ -49,18 +50,19 @@ int32 FEngineLoop::Init()
     Renderer->StartupModule((HWND)Application->GetNativeWindowHandle());
 
     Scene = new FScene();
+
     Editor = new FEditor();
     Editor->Init();
 
     // LevelEditor가 소유한 viewport / viewport client를 애플리케이션 입력 체인에 연결
-    FEditorViewport       &EditorViewport = Editor->GetEditorViewport();
-    FEditorViewportClient &EditorViewportClient = Editor->GetEditorViewportClient();
+    FEditorViewport*       EditorViewport = Editor->GetEditorViewport();
+    FEditorViewportClient *EditorViewportClient = Editor->GetEditorViewportClient();
 
     // 현재 편집 중인 월드를 viewport client에 연결
-    EditorViewportClient.SetWorld(&GEngine->GetWorld());
+    EditorViewportClient->SetWorld(&GEngine->GetWorld());
 
     // 플랫폼 애플리케이션이 바로 editor viewport를 message handler로 호출
-    Application->SetMessageHandler(&EditorViewport);
+    Application->SetMessageHandler(EditorViewport);
 
     UE_LOG(LogTemp, Log, "Hello Jungle %d! This is Log Verbosity", 2026);
     UE_LOG(LogTemp, Warning, "Hello Jungle %d! This is Warning Verbosity", 2026);

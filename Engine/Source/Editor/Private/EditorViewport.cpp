@@ -102,3 +102,11 @@ bool FEditorViewport::OnMouseWheel(float Delta, int32 X, int32 Y)
     ViewportClient->MouseMove(X, Y);
     return ViewportClient->InputAxis(EKey::MouseWheelAxis, Delta);
 }
+
+FEditorViewportClient *FEditorViewport::GetEditorViewportClient() 
+{ return ViewportClient; }
+
+void FEditorViewport::SetEditorViewportClient(FEditorViewportClient* InViewportClient) 
+{
+    ViewportClient = InViewportClient;
+}
