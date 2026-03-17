@@ -67,11 +67,11 @@ void FRendererModule::RenderFrame(const FSceneView *InSceneView,
         return;
     }
 
-    RenderWorld(InSceneView, Color);
+    RenderWorld(InSceneView, Color, true);
     RenderEditorOverlays(InSceneView, InGizmoState);
 }
 
-void FRendererModule::RenderWorld(const FSceneView *InSceneView, const FVector4 &Color)
+void FRendererModule::RenderWorld(const FSceneView *InSceneView, const FVector4 &Color, bool bUseInstancing)
 {
     if (Scene == nullptr || InSceneView == nullptr)
     {
@@ -99,14 +99,29 @@ void FRendererModule::RenderWorld(const FSceneView *InSceneView, const FVector4 
         {
             continue;
         }
+        
+        if (bUseInstancing)
+        {
+            MeshRenderer.UpdateConstant(FMatrix::Identity, View.GetTranspose(),
+                                        Projection.GetTranspose(), true);
 
-        MeshRenderer.UpdateConstant(PrimitiveSceneProxy->GetModelMatrix().GetTranspose(),
-                                    View.GetTranspose(), Projection.GetTranspose());
+            MeshRenderer.RegisterInstance(StaticMeshSceneProxy->RenderData->VertexBuffer,
+                                          StaticMeshSceneProxy->RenderData->Vertices.size(),
+                                          PrimitiveSceneProxy->GetModelMatrix());
+        }
+        else
+        {
+            MeshRenderer.UpdateConstant(PrimitiveSceneProxy->GetModelMatrix().GetTranspose(),
+                                        View.GetTranspose(), Projection.GetTranspose(), false);
 
-        MeshRenderer.RenderPrimitive(
-            StaticMeshSceneProxy->RenderData->VertexBuffer,
-            static_cast<UINT>(StaticMeshSceneProxy->RenderData->Vertices.size()));
+            MeshRenderer.RenderPrimitive(
+                StaticMeshSceneProxy->RenderData->VertexBuffer,
+                static_cast<UINT>(StaticMeshSceneProxy->RenderData->Vertices.size()));
+        }
     }
+
+    if (bUseInstancing)
+        MeshRenderer.Draw();
 }
 
 void FRendererModule::RenderEditorOverlays(const FSceneView *InSceneView, const FGizmoState& InGizmoState)

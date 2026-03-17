@@ -57,6 +57,9 @@ void FD3D11SimpleMeshPassRenderer::Initialize(FD3D11DynamicRHI *InRHI)
 
     CreateShader();
     CreateConstantBuffer();
+    CreateInstanceBuffer();
+
+
 }
 
 void FD3D11SimpleMeshPassRenderer::Shutdown()
@@ -66,6 +69,28 @@ void FD3D11SimpleMeshPassRenderer::Shutdown()
 
     RHI = nullptr;
     Stride = 0;
+
+    if (InstanceBuffer)
+    {
+        InstanceBuffer->Release();
+        InstanceBuffer = nullptr;
+    }
+}
+
+void FD3D11SimpleMeshPassRenderer::Draw() 
+{
+    if (InstanceMap.empty())
+        return;
+
+    for (auto &Pair : InstanceMap)
+    {
+        auto &VertexBuffer = Pair.first;
+        auto &InstanceDataArray = Pair.second;
+
+        RenderInstance(VertexBuffer, InstanceDataArray.VertexNum);
+    }
+
+    InstanceMap.clear();
 }
 
 void FD3D11SimpleMeshPassRenderer::PrepareShader()
@@ -107,8 +132,64 @@ void FD3D11SimpleMeshPassRenderer::RenderPrimitive(ID3D11Buffer *VertexBuffer, U
     DeviceContext->Draw(NumVertices, 0);
 }
 
+void FD3D11SimpleMeshPassRenderer::RegisterInstance(ID3D11Buffer *VertexBuffer, UINT NumVertices, const FMatrix& InModelMatrix) 
+{
+    auto &Data = InstanceMap[VertexBuffer];
+
+    // 최초 등록 시만 설정
+    if (Data.VertexNum == 0)
+    {
+        Data.VertexNum = NumVertices;
+    }
+
+    Data.Matrices.push_back(InModelMatrix);
+}
+
+void FD3D11SimpleMeshPassRenderer::RenderInstance(ID3D11Buffer *VertexBuffer, UINT NumVertices) 
+{
+    HRESULT Hr;
+
+    if (VertexBuffer == nullptr || InstanceBuffer == nullptr || NumVertices == 0)
+    {
+        return;
+    }
+
+    ID3D11DeviceContext *DeviceContext = GetDeviceContext();
+    if (DeviceContext == nullptr)
+    {
+        return;
+    }
+
+    const FInstanceDataArray &InstanceDataArray = InstanceMap[VertexBuffer];
+    D3D11_MAPPED_SUBRESOURCE Mapped;
+
+    Hr = DeviceContext->Map(InstanceBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &Mapped);
+
+    if (FAILED(Hr))
+    {
+        return;
+    }
+
+    FInstanceBufferType *Data = (FInstanceBufferType*)Mapped.pData;
+    for (SIZE_T i = 0; i < InstanceDataArray.Matrices.size(); i++)
+    {
+        Data->ModelMatrix = InstanceDataArray.Matrices[i].GetTranspose();
+        Data++;
+    }
+    DeviceContext->Unmap(InstanceBuffer, 0);
+
+    ID3D11Buffer *Buffers[2] = {VertexBuffer, InstanceBuffer};
+    UINT Strides[2] = {sizeof(FStaticMeshBuildVertex), sizeof(FInstanceBufferType)};
+    UINT Offsets[2] = {0, 0};
+
+    DeviceContext->IASetVertexBuffers(0, 2, Buffers, Strides, Offsets);
+    DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+    DeviceContext->DrawInstanced(NumVertices, InstanceDataArray.Matrices.size(), 0, 0);
+}
+
 void FD3D11SimpleMeshPassRenderer::UpdateConstant(const FMatrix &World, const FMatrix &View,
-                                                  const FMatrix &Projection)
+                                                  const FMatrix &Projection, bool bUseInstance)
 {
     if (ConstantBuffer == nullptr)
     {
@@ -124,6 +205,7 @@ void FD3D11SimpleMeshPassRenderer::UpdateConstant(const FMatrix &World, const FM
     FMatrix    MVP = World * View * Projection;
     FConstants Constants = {};
     Constants.MVP = MVP;
+    Constants.UseInstance = bUseInstance;
 
     DeviceContext->UpdateSubresource(ConstantBuffer, 0, nullptr, &Constants, 0, 0);
 }
@@ -241,6 +323,29 @@ void FD3D11SimpleMeshPassRenderer::CreateConstantBuffer()
     if (FAILED(Hr))
     {
         ConstantBuffer = nullptr;
+    }
+}
+
+void FD3D11SimpleMeshPassRenderer::CreateInstanceBuffer()
+{
+    ID3D11Device *Device = GetDevice();
+    if (Device == nullptr)
+    {
+        return;
+    }
+
+    D3D11_BUFFER_DESC BufferDesc = {};
+    BufferDesc.ByteWidth = sizeof(FInstanceBufferType) * CurrentMaxInstanceNum;
+    BufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+    BufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+    BufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+    BufferDesc.MiscFlags = 0;
+    BufferDesc.StructureByteStride = 0;
+
+    HRESULT Hr = Device->CreateBuffer(&BufferDesc, nullptr, &InstanceBuffer);
+    if (FAILED(Hr))
+    {
+        InstanceBuffer = nullptr;
     }
 }
 
@@ -373,6 +478,11 @@ bool FD3D11SimpleMeshPassRenderer::CreateInputLayoutInternal(ID3DBlob *VertexSha
     D3D11_INPUT_ELEMENT_DESC Layout[] = {
         {"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
         {"COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0},
+
+        {"INSTANCE", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, 0, D3D11_INPUT_PER_INSTANCE_DATA, 1},
+        {"INSTANCE", 1, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, 16, D3D11_INPUT_PER_INSTANCE_DATA, 1},
+        {"INSTANCE", 2, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, 32, D3D11_INPUT_PER_INSTANCE_DATA, 1},
+        {"INSTANCE", 3, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, 48, D3D11_INPUT_PER_INSTANCE_DATA, 1},
     };
 
     HRESULT Hr =
