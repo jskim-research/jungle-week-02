@@ -3,6 +3,7 @@
 
 class SControlPanel;
 class SPropertyPanel;
+class SStatPanel;
 class SOutputLog;
 class FEditorViewport;
 class FEditorViewportClient;
@@ -20,6 +21,7 @@ class FEditor
   private:
     SControlPanel  *ControlPanel = nullptr;
     SPropertyPanel *PropertyPanel = nullptr;
+    SStatPanel     *StatPanel = nullptr;
     SOutputLog     *OutputLog = nullptr;
 
     FEditorViewport       *EditorViewport = nullptr;
