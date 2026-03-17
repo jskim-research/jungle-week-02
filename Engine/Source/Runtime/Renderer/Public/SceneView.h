@@ -17,6 +17,9 @@ class FSceneView
     float GetCameraWidth() const { return ViewWidth; }
     float GetCameraHeight() const { return ViewHeight; }
 
+    FVector4 ProjectWorldToClip(const FVector &WorldPoint) const;
+    bool     IsWorldPointVisible(const FVector &WorldPoint) const;
+
   private:
     FMatrix ViewMatrix;
     FMatrix ProjectionMatrix;

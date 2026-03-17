@@ -1,5 +1,6 @@
 #pragma once
-#include "Engine/Source/Runtime/Core/Public/HAL/Platform.h"
+#include "HAL/Platform.h"
+#include "Vector4.h"
 
 struct FVector4;
 
@@ -18,9 +19,10 @@ struct FMatrix
 
     void SetIdentity();
 
-    FMatrix operator*(const FMatrix &m);
-    FMatrix operator*(const FMatrix &m) const;
-    FMatrix operator*=(const FMatrix &m);
+    FMatrix  operator*(const FMatrix &m);
+    FMatrix  operator*(const FMatrix &m) const;
+    FMatrix  operator*=(const FMatrix &m);
+    FVector4 operator*(const FVector4 &V) const;
 
     float   Determinant() const;
     FMatrix Inverse();

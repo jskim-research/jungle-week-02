@@ -2,25 +2,113 @@
 #include "D3D11DynamicRHI.h"
 #include "D3D11SimpleMeshPassRenderer.h"
 #include "EditorViewportClient.h"
+#include "Math/MathConstants.h"
 #include "SceneView.h"
-#include <cmath>
 #include <cassert>
+#include <cmath>
 
 namespace
 {
-    constexpr float Pi = 3.14159265358979323846f;
     constexpr float FullAlpha = 1.0f;
 
     const FColor GridMinorLineColor(0.25f, 0.25f, 0.25f, FullAlpha);
     const FColor GridMajorLineColor(0.40f, 0.40f, 0.40f, FullAlpha);
 
-    const FColor WorldXAxisColor(1.0f, 0.2f, 0.2f, FullAlpha);
-    const FColor WorldYAxisColor(0.2f, 1.0f, 0.2f, FullAlpha);
-    const FColor WorldZAxisColor(0.2f, 0.6f, 1.0f, FullAlpha);
+    const FColor WorldXAxisColor(1.0f, 0.0f, 0.0f, FullAlpha);
+    const FColor WorldYAxisColor(0.0f, 1.0f, 0.0f, FullAlpha);
+    const FColor WorldZAxisColor(0.0f, 0.0f, 1.0f, FullAlpha);
 
     const FColor GizmoXAxisColor(1.0f, 0.15f, 0.15f, FullAlpha);
     const FColor GizmoYAxisColor(0.15f, 1.0f, 0.15f, FullAlpha);
     const FColor GizmoZAxisColor(0.25f, 0.55f, 1.0f, FullAlpha);
+} // namespace
+
+namespace
+{
+    constexpr int32 AxisRefineSteps = 24;
+    constexpr float AxisInitialSearchLength = 1000.0f;
+
+    FVector FindAxisVisibilityBoundary(const FSceneView &View, const FVector &Origin,
+                                       const FVector &AxisDirection, float VisibleT,
+                                       float NonVisibleT)
+    {
+        FVector Dir = AxisDirection;
+        Dir.Normalize();
+
+        float VisibleBoundT = VisibleT;
+        float NonVisibleBoundT = NonVisibleT;
+
+        // Origin + Dir * VisibleBoundT    는 visible
+        // Origin + Dir * NonVisibleBoundT 는 non-visible
+        for (int32 Step = 0; Step < AxisRefineSteps; ++Step)
+        {
+            const float MidT = 0.5f * (VisibleBoundT + NonVisibleBoundT);
+
+            if (View.IsWorldPointVisible(Origin + Dir * MidT))
+            {
+                VisibleBoundT = MidT;
+            }
+            else
+            {
+                NonVisibleBoundT = MidT;
+            }
+        }
+
+        return Origin + Dir * VisibleBoundT;
+    }
+
+    FVector FindVisibleEndOfAxis(const FSceneView &View, const FVector &Origin,
+                                 const FVector &AxisDirection)
+    {
+        FVector Dir = AxisDirection;
+        Dir.Normalize();
+
+        float VisibleT = 0.0f;
+        float NonVisibleT = AxisInitialSearchLength;
+
+        // visible / non-visible 구간 찾기
+        for (int32 Expand = 0; Expand < 12; ++Expand)
+        {
+            if (!View.IsWorldPointVisible(Origin + Dir * NonVisibleT))
+            {
+                break;
+            }
+
+            VisibleT = NonVisibleT;
+            NonVisibleT *= 2.0f;
+        }
+
+        return FindAxisVisibilityBoundary(View, Origin, Dir, VisibleT, NonVisibleT);
+    }
+
+    FVector FindVisibleStartOfAxis(const FSceneView &View, const FVector &Origin,
+                                   const FVector &AxisDirection)
+    {
+        FVector Dir = AxisDirection;
+        Dir.Normalize();
+
+        if (View.IsWorldPointVisible(Origin))
+        {
+            return Origin;
+        }
+
+        float NonVisibleT = 0.0f;
+        float VisibleT = AxisInitialSearchLength;
+
+        // non-visible / visible 구간 찾기
+        for (int32 Expand = 0; Expand < 12; ++Expand)
+        {
+            if (View.IsWorldPointVisible(Origin + Dir * VisibleT))
+            {
+                break;
+            }
+
+            NonVisibleT = VisibleT;
+            VisibleT *= 2.0f;
+        }
+
+        return FindAxisVisibilityBoundary(View, Origin, Dir, VisibleT, NonVisibleT);
+    }
 } // namespace
 
 struct FDebugLineVertex
@@ -42,7 +130,7 @@ void FEditorOverlayRenderer::Initialize(FD3D11DynamicRHI             *InRHI,
     MeshRenderer = InMeshRenderer;
 
     /** 미리 메모리 할당 */
-    const int32      LineVertexNum = MaxLineNum * 2;
+    const int32 LineVertexNum = MaxLineNum * 2;
 
     D3D11_BUFFER_DESC Desc = {};
     Desc.Usage = D3D11_USAGE_DYNAMIC;
@@ -62,7 +150,6 @@ void FEditorOverlayRenderer::Initialize(FD3D11DynamicRHI             *InRHI,
 
     assert(!FAILED(RHI->GetDevice()->CreateBuffer(&Desc, nullptr, &TriangleBuffer)) &&
            "Failed to create triangle buffer");
-
 }
 
 void FEditorOverlayRenderer::Shutdown()
@@ -101,12 +188,48 @@ void FEditorOverlayRenderer::DrawGrid(const FSceneView &View, float HalfExtent, 
     }
 }
 
-// TODO: 무한한 길이로 수정 (화면 바로 바깥까지)
-void FEditorOverlayRenderer::DrawWorldAxes(const FSceneView &View, float AxisLength)
+void FEditorOverlayRenderer::DrawWorldAxes(const FSceneView &View)
 {
-    DrawLine(View, FVector(0.0f, 0.0f, 0.0f), FVector(AxisLength, 0.0f, 0.0f), WorldXAxisColor);
-    DrawLine(View, FVector(0.0f, 0.0f, 0.0f), FVector(0.0f, AxisLength, 0.0f), WorldYAxisColor);
-    DrawLine(View, FVector(0.0f, 0.0f, 0.0f), FVector(0.0f, 0.0f, AxisLength), WorldZAxisColor);
+    const FVector Origin(0.0f, 0.0f, 0.0f);
+
+    const FVector XAxis(1.0f, 0.0f, 0.0f);
+    const FVector YAxis(0.0f, 1.0f, 0.0f);
+    const FVector ZAxis(0.0f, 0.0f, 1.0f);
+
+    constexpr float AxisRadius = 2.0f;
+
+    const bool bOriginVisible = View.IsWorldPointVisible(Origin);
+
+    if (bOriginVisible)
+    {
+        const FVector XEnd = FindVisibleEndOfAxis(View, Origin, XAxis);
+        const FVector YEnd = FindVisibleEndOfAxis(View, Origin, YAxis);
+        const FVector ZEnd = FindVisibleEndOfAxis(View, Origin, ZAxis);
+
+        DrawCylinderAxis(View, Origin, XAxis, (XEnd - Origin).Length(), AxisRadius,
+                         WorldXAxisColor);
+        DrawCylinderAxis(View, Origin, YAxis, (YEnd - Origin).Length(), AxisRadius,
+                         WorldYAxisColor);
+        DrawCylinderAxis(View, Origin, ZAxis, (ZEnd - Origin).Length(), AxisRadius,
+                         WorldZAxisColor);
+    }
+    else
+    {
+        const FVector XStart = FindVisibleStartOfAxis(View, Origin, XAxis);
+        const FVector YStart = FindVisibleStartOfAxis(View, Origin, YAxis);
+        const FVector ZStart = FindVisibleStartOfAxis(View, Origin, ZAxis);
+
+        const FVector XEnd = FindVisibleEndOfAxis(View, XStart, XAxis);
+        const FVector YEnd = FindVisibleEndOfAxis(View, YStart, YAxis);
+        const FVector ZEnd = FindVisibleEndOfAxis(View, ZStart, ZAxis);
+
+        DrawCylinderAxis(View, XStart, XAxis, (XEnd - XStart).Length(), AxisRadius,
+                         WorldXAxisColor);
+        DrawCylinderAxis(View, YStart, YAxis, (YEnd - YStart).Length(), AxisRadius,
+                         WorldYAxisColor);
+        DrawCylinderAxis(View, ZStart, ZAxis, (ZEnd - ZStart).Length(), AxisRadius,
+                         WorldZAxisColor);
+    }
 }
 
 void FEditorOverlayRenderer::DrawTransformGizmo(const FSceneView  &View,
@@ -208,7 +331,7 @@ void FEditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState &Giz
 
     FDebugTriangleVertex *TriangleDest = (FDebugTriangleVertex *)Mapped.pData;
 
-    for (const FDebugTriangle& Triangle : Triangles)
+    for (const FDebugTriangle &Triangle : Triangles)
     {
         for (int32 i = 0; i < 3; i++)
         {
@@ -234,7 +357,6 @@ void FEditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState &Giz
     Context->Draw(TriangleVertexNum, 0);
 
     Triangles.clear();
-   
 }
 
 void FEditorOverlayRenderer::DrawTranslationGizmo(const FSceneView  &View,
@@ -313,8 +435,10 @@ void FEditorOverlayRenderer::DrawCylinderAxis(const FSceneView &View, const FVec
 
     for (int32 Index = 0; Index < Segments; ++Index)
     {
-        const float T0 = (2.0f * Pi * static_cast<float>(Index)) / static_cast<float>(Segments);
-        const float T1 = (2.0f * Pi * static_cast<float>(Index + 1)) / static_cast<float>(Segments);
+        const float T0 =
+            (2.0f * Math::Pi * static_cast<float>(Index)) / static_cast<float>(Segments);
+        const float T1 =
+            (2.0f * Math::Pi * static_cast<float>(Index + 1)) / static_cast<float>(Segments);
 
         const FVector Radial0 = Tangent * std::cos(T0) + Bitangent * std::sin(T0);
         const FVector Radial1 = Tangent * std::cos(T1) + Bitangent * std::sin(T1);
@@ -345,8 +469,10 @@ void FEditorOverlayRenderer::DrawConeAxis(const FSceneView &View, const FVector 
 
     for (int32 Index = 0; Index < Segments; ++Index)
     {
-        const float T0 = (2.0f * Pi * static_cast<float>(Index)) / static_cast<float>(Segments);
-        const float T1 = (2.0f * Pi * static_cast<float>(Index + 1)) / static_cast<float>(Segments);
+        const float T0 =
+            (2.0f * Math::Pi * static_cast<float>(Index)) / static_cast<float>(Segments);
+        const float T1 =
+            (2.0f * Math::Pi * static_cast<float>(Index + 1)) / static_cast<float>(Segments);
 
         const FVector Radial0 = Tangent * std::cos(T0) + Bitangent * std::sin(T0);
         const FVector Radial1 = Tangent * std::cos(T1) + Bitangent * std::sin(T1);
@@ -367,8 +493,10 @@ void FEditorOverlayRenderer::DrawRing(const FSceneView &View, const FVector &Cen
 
     for (int32 Index = 0; Index < Segments; ++Index)
     {
-        const float T0 = (2.0f * Pi * static_cast<float>(Index)) / static_cast<float>(Segments);
-        const float T1 = (2.0f * Pi * static_cast<float>(Index + 1)) / static_cast<float>(Segments);
+        const float T0 =
+            (2.0f * Math::Pi * static_cast<float>(Index)) / static_cast<float>(Segments);
+        const float T1 =
+            (2.0f * Math::Pi * static_cast<float>(Index + 1)) / static_cast<float>(Segments);
 
         const FVector P0 = Center + (Tangent * std::cos(T0) + Bitangent * std::sin(T0)) * Radius;
         const FVector P1 = Center + (Tangent * std::cos(T1) + Bitangent * std::sin(T1)) * Radius;
