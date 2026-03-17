@@ -25,6 +25,31 @@ namespace
         V.a = 1.0f;
         return V;
     }
+
+    void GetGizmoAxes(const FGizmoState &InGizmoState, FVector &OutX, FVector &OutY, FVector &OutZ)
+    {
+        OutX = FVector(1.0f, 0.0f, 0.0f);
+        OutY = FVector(0.0f, 1.0f, 0.0f);
+        OutZ = FVector(0.0f, 0.0f, 1.0f);
+
+        if (InGizmoState.Space == EGizmoSpace::Local)
+        {
+            const float YawRad = InGizmoState.Rotation.Yaw;
+            const float PitchRad = InGizmoState.Rotation.Pitch;
+            const float RollRad = InGizmoState.Rotation.Roll;
+
+            const float SY = std::sin(YawRad);
+            const float CY = std::cos(YawRad);
+            const float SP = std::sin(PitchRad);
+            const float CP = std::cos(PitchRad);
+            const float SR = std::sin(RollRad);
+            const float CR = std::cos(RollRad);
+
+            OutX = FVector(CY * CR + SY * SP * SR, -CP * SR, -SY * CR + CY * SP * SR);
+            OutY = FVector(CY * SR - SY * SP * CR, CP * CR, -SY * SR - CY * SP * CR);
+            OutZ = FVector(CP * SY, SP, CP * CY);
+        }
+    }
 } // namespace
 
 void FD3D11PickingPass::RequestPick(FScene *InScene, const FSceneView *InSceneView, int32 MouseX,
@@ -261,6 +286,9 @@ void FD3D11PickingPass::RenderGizmoPicking(const FSceneView *InSceneView,
 
     const FVector Origin = InGizmoState.Origin;
 
+    FVector XAxis, YAxis, ZAxis;
+    GetGizmoAxes(InGizmoState, XAxis, YAxis, ZAxis);
+
     switch (InGizmoState.Mode)
     {
     case EGizmoMode::Translate:
@@ -269,11 +297,11 @@ void FD3D11PickingPass::RenderGizmoPicking(const FSceneView *InSceneView,
         const float AxisLength = 120.0f;
         const float AxisThickness = 12.0f;
 
-        DrawPickingAxisBox(InSceneView, Origin, FVector(1.0f, 0.0f, 0.0f), AxisLength, AxisThickness,
+        DrawPickingAxisBox(InSceneView, Origin, XAxis, AxisLength, AxisThickness,
                            GizmoPickIdX);
-        DrawPickingAxisBox(InSceneView, Origin, FVector(0.0f, 1.0f, 0.0f), AxisLength, AxisThickness,
+        DrawPickingAxisBox(InSceneView, Origin, YAxis, AxisLength, AxisThickness,
                            GizmoPickIdY);
-        DrawPickingAxisBox(InSceneView, Origin, FVector(0.0f, 0.0f, 1.0f), AxisLength, AxisThickness,
+        DrawPickingAxisBox(InSceneView, Origin, ZAxis, AxisLength, AxisThickness,
                            GizmoPickIdZ);
         break;
     }
@@ -283,11 +311,11 @@ void FD3D11PickingPass::RenderGizmoPicking(const FSceneView *InSceneView,
         const float Radius = 72.0f;
         const float Thickness = 12.0f;
 
-        DrawPickingRing(InSceneView, Origin, FVector(1.0f, 0.0f, 0.0f), Radius, Thickness,
+        DrawPickingRing(InSceneView, Origin, XAxis, Radius, Thickness,
                         GizmoPickIdX);
-        DrawPickingRing(InSceneView, Origin, FVector(0.0f, 1.0f, 0.0f), Radius, Thickness,
+        DrawPickingRing(InSceneView, Origin, YAxis, Radius, Thickness,
                         GizmoPickIdY);
-        DrawPickingRing(InSceneView, Origin, FVector(0.0f, 0.0f, 1.0f), Radius, Thickness,
+        DrawPickingRing(InSceneView, Origin, ZAxis, Radius, Thickness,
                         GizmoPickIdZ);
         break;
     }
