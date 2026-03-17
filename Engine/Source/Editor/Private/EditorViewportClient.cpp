@@ -130,12 +130,16 @@ namespace
 
         if (InGizmoState.Space == EGizmoSpace::Local)
         {
-            const float sp = std::sin(InGizmoState.Rotation.Pitch);
-            const float cp = std::cos(InGizmoState.Rotation.Pitch);
-            const float sy = std::sin(InGizmoState.Rotation.Yaw);
-            const float cy = std::cos(InGizmoState.Rotation.Yaw);
-            const float sr = std::sin(InGizmoState.Rotation.Roll);
-            const float cr = std::cos(InGizmoState.Rotation.Roll);
+            const float PitchRad = DegToRad(InGizmoState.Rotation.Pitch);
+            const float YawRad = DegToRad(InGizmoState.Rotation.Yaw);
+            const float RollRad = DegToRad(InGizmoState.Rotation.Roll);
+
+            const float sp = std::sin(PitchRad);
+            const float cp = std::cos(PitchRad);
+            const float sy = std::sin(YawRad);
+            const float cy = std::cos(YawRad);
+            const float sr = std::sin(RollRad);
+            const float cr = std::cos(RollRad);
 
             if (InAxis == EGizmoAxis::X)
             {
@@ -585,7 +589,7 @@ void FEditorViewportClient::UpdateGizmoDrag(int32 InMouseX, int32 InMouseY)
         while (DeltaAngle < -Math::Pi)
             DeltaAngle += 2.0f * Math::Pi;
 
-        float RotationDelta = DeltaAngle;
+        float RotationDelta = -DeltaAngle;
 
         // Determine rotation sign based on axis orientation relative to camera
         FVector Normal = GetAxisDirection(GizmoState.ActiveAxis, GizmoState);
