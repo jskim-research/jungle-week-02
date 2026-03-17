@@ -102,7 +102,7 @@ namespace
         FVector Up = Forward.Cross(Right);
         if (Up.LengthSquare() <= 0.000001f)
         {
-            Up = FVector(0.0f, 0.0f, 1.0f);
+            Up = FVector(0.0f, 1.0f, 0.0f);
         }
 
         Up.Normalize();
@@ -697,7 +697,7 @@ void FEditorViewportClient::UpdateFreeMove(float InDeltaTime)
     const FVector Forward = GetForwardVector(CameraTransform);
     const FVector Right = GetRightVector(CameraTransform);
     const FVector UpLocal = GetUpVector(CameraTransform);
-    const FVector UpWorld(0.0f, 0.0f, 1.0f);
+    const FVector UpWorld(0.0f, 1.0f, 0.0f);
 
     FVector Acceleration(0.0f, 0.0f, 0.0f);
     Acceleration += Forward * Input.MoveForward;
