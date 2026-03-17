@@ -333,7 +333,7 @@ bool FEditorViewportClient::InputKey(EKey Key, EInputEvent Event)
     case EKey::SpaceBar:
         if (Event == EInputEvent::Pressed)
         {
-            //Translate(1), Rotate(2), Scale(3) modular cycle
+            // Translate(1), Rotate(2), Scale(3) modular cycle
             const int32 Current = static_cast<int32>(GizmoState.Mode) - 1;
             const int32 Next = (Current + 1) % 3;
             GizmoState.Mode = static_cast<EGizmoMode>(Next + 1);
@@ -479,10 +479,12 @@ void FEditorViewportClient::Tick(float DeltaTime)
                     bIsDraggingGizmo = true;
                     DragStartMouseX = LastMouseX;
                     DragStartMouseY = LastMouseY;
-                    DragStartActorLocation = (SelectedActor != nullptr) ? SelectedActor->GetActorLocation()
-                                                                        : GizmoState.Origin;
-                    DragStartActorRotation = (SelectedActor != nullptr) ? SelectedActor->GetActorRotation()
-                                                                        : GizmoState.Rotation;
+                    DragStartActorLocation = (SelectedActor != nullptr)
+                                                 ? SelectedActor->GetActorLocation()
+                                                 : GizmoState.Origin;
+                    DragStartActorRotation = (SelectedActor != nullptr)
+                                                 ? SelectedActor->GetActorRotation()
+                                                 : GizmoState.Rotation;
                 }
             }
             else
@@ -554,22 +556,31 @@ void FEditorViewportClient::UpdateGizmoDrag(int32 InMouseX, int32 InMouseY)
 
         const float StartAngle = std::atan2(DYStart, DXStart);
         const float CurrentAngle = std::atan2(DYCurrent, DXCurrent);
-        float DeltaAngle = CurrentAngle - StartAngle;
+        float       DeltaAngle = CurrentAngle - StartAngle;
 
         // Wrap angle
-        while (DeltaAngle > Pi) DeltaAngle -= 2.0f * Pi;
-        while (DeltaAngle < -Pi) DeltaAngle += 2.0f * Pi;
+        while (DeltaAngle > Math::Pi)
+            DeltaAngle -= 2.0f * Math::Pi;
+        while (DeltaAngle < -Math::Pi)
+            DeltaAngle += 2.0f * Math::Pi;
 
-        float RotationDeltaDegrees = DeltaAngle * (180.0f / Pi);
+        float RotationDeltaDegrees = DeltaAngle * (180.0f / Math::Pi);
 
         // Determine rotation sign based on axis orientation relative to camera
         FVector Normal(0.0f, 0.0f, 0.0f);
         switch (GizmoState.ActiveAxis)
         {
-        case EGizmoAxis::X: Normal = FVector(1.0f, 0.0f, 0.0f); break;
-        case EGizmoAxis::Y: Normal = FVector(0.0f, 1.0f, 0.0f); break;
-        case EGizmoAxis::Z: Normal = FVector(0.0f, 0.0f, 1.0f); break;
-        default: break;
+        case EGizmoAxis::X:
+            Normal = FVector(1.0f, 0.0f, 0.0f);
+            break;
+        case EGizmoAxis::Y:
+            Normal = FVector(0.0f, 1.0f, 0.0f);
+            break;
+        case EGizmoAxis::Z:
+            Normal = FVector(0.0f, 0.0f, 1.0f);
+            break;
+        default:
+            break;
         }
 
         const FVector ViewDir = GetForwardVector(CameraTransform);
