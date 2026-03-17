@@ -1,13 +1,13 @@
 #include "Editor/StatPanel.h"
-#include <imgui.h>
 #include "HAL/MemoryBase.h"
 #include "Runtime/Core/CoreGlobals.h"
+#include <imgui.h>
 
 SStatPanel::SStatPanel(FString name) : SUIPanel(std::move(name)) {}
 
 SStatPanel::~SStatPanel() {}
 
-void SStatPanel::Render() 
+void SStatPanel::Render()
 {
     if (!bIsVisible)
         return;
@@ -33,6 +33,28 @@ void SStatPanel::Render()
 
     ImGui::Text("TotalAllocationCount: %d", GMalloc->MallocStats.TotalAllocationCount);
     ImGui::Text("TotalAllocationBytes: %d", GMalloc->MallocStats.TotalAllocationBytes);
+
+    if (PrevCount != GMalloc->MallocStats.CurrentAllocationCount)
+    {
+        Countdiff += GMalloc->MallocStats.CurrentAllocationCount - PrevCount;
+        ImGui::Text("Count Diff: %d", Countdiff);
+        PrevCount = GMalloc->MallocStats.CurrentAllocationCount;
+    }
+    else
+    {
+        ImGui::Text("Count Diff: %d", Countdiff);
+    }
+
+    if (PrevBytes != GMalloc->MallocStats.CurrentAllocationBytes)
+    {
+        BytesDiff += GMalloc->MallocStats.CurrentAllocationBytes - PrevBytes;
+        ImGui::Text("Count Diff: %d", BytesDiff);
+        PrevBytes = GMalloc->MallocStats.CurrentAllocationBytes;
+    }
+    else
+    {
+        ImGui::Text("Bytes Diff: %d", BytesDiff);
+    }
 
     ImGui::End();
     ImGui::PopStyleVar();
