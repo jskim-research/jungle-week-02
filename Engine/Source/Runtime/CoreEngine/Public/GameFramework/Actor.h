@@ -12,6 +12,7 @@ class UWorld;
 class AActor : public UObject
 {
   public:
+    virtual ~AActor() override;
     static UClass *StaticClass();
 
     int Test() override { return 2; }

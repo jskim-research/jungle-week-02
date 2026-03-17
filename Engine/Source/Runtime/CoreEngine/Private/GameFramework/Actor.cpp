@@ -1,6 +1,5 @@
 #include "GameFramework/Actor.h"
 #include "Class.h"
-#include "Object.h"
 #include "Components/CubeComp.h"
 #include "Components/PlaneComp.h"
 #include "Components/SceneComponent.h"
@@ -8,9 +7,18 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "EngineGlobals.h"
-#include "StaticMeshResources.h"
 #include "Math/MathUtility.h"
+#include "Object.h"
+#include "StaticMeshResources.h"
 
+AActor::~AActor()
+{
+    if (RootComponent)
+    {
+        delete RootComponent;
+    }
+    RootComponent = nullptr;
+}
 
 UClass *AActor::StaticClass()
 {
@@ -76,7 +84,8 @@ void AActor::SetRootComponent(USceneComponent *InComponent)
         {
 
             InComponent->SetOwner(this);
-            // 원래는 RootComponent 의 정보로 overwrite 하는거였는데, 지금은 InComponent 값을 그대로 가져가게 함
+            // 원래는 RootComponent 의 정보로 overwrite 하는거였는데, 지금은 InComponent 값을 그대로
+            // 가져가게 함
             /*
             InComponent->SetOwner(RootComponent->GetOwner());
             InComponent->SetRelativeLocation(RootComponent->GetRelativeLocation());
