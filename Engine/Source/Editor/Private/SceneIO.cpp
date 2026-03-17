@@ -11,6 +11,8 @@
 #include "SceneJson.h"
 #include "SceneRawData.h"
 #include <EngineStatics.h>
+#include <Logging/LogMacros.h>
+#include "Runtime/Core/CoreGlobals.h"
 
 namespace
 {
@@ -93,6 +95,7 @@ namespace
         }
         // NewActor->SetWorld(&GEngine->GetWorld());
         ApplyTransformToSceneComponent(NewRootComponent, InRawData);
+        NewRootComponent->UUID = InRawData.UUID;
         NewActor->SetRootComponent(NewRootComponent);
 
         return NewActor;
@@ -148,7 +151,7 @@ namespace
             return false;
         }
 
-        OutRawData.UUID = InActor->UUID;
+        OutRawData.UUID = InActor->GetRootComponent()->UUID;
         OutRawData.Location = RootComponent->GetRelativeLocation();
         OutRawData.Rotation = RootComponent->GetRelativeRotation();
         OutRawData.Scale = RootComponent->GetRelativeScale3D();
@@ -209,6 +212,7 @@ bool FSceneIO::ApplySceneRawData(const SceneRawData &InScene, UWorld &OutWorld)
         {
             Root->RegisterComponent();
         }
+        UE_LOG(LogLoadScene, Log, "Spawn Actor [UUID: %d]", Actor->UUID);
     }
 
     UEngineStatics::SetNextUUID(InScene.NextUUID); // Set UUID

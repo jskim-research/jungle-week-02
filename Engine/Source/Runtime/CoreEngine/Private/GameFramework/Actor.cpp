@@ -76,11 +76,15 @@ void AActor::SetRootComponent(USceneComponent *InComponent)
     {
         if (RootComponent)
         {
+
+            InComponent->SetOwner(this);
+            // 원래는 RootComponent 의 정보로 overwrite 하는거였는데, 지금은 InComponent 값을 그대로 가져가게 함
+            /*
             InComponent->SetOwner(RootComponent->GetOwner());
             InComponent->SetRelativeLocation(RootComponent->GetRelativeLocation());
             InComponent->SetRelativeRotation(RootComponent->GetRelativeRotation());
             InComponent->SetRelativeScale3D(RootComponent->GetRelativeScale3D());
-
+            */
             RootComponent->DestroyComponent();
             delete RootComponent;
             RootComponent = nullptr;

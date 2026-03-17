@@ -7,6 +7,7 @@
  UPlaneComp::UPlaneComp() 
  { 
      SetClass(UPlaneComp::StaticClass());
+     SetRelativeScale3D(Extent);
  }
 
 UClass *UPlaneComp::StaticClass()
