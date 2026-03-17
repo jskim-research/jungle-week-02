@@ -96,11 +96,11 @@ namespace
         switch (InAxis)
         {
         case EGizmoAxis::X:
-            return FVector(1.0f, 0.0f, 0.0f);
+            return FVector(-1.0f, 0.0f, 0.0f);
         case EGizmoAxis::Y:
             return FVector(0.0f, 1.0f, 0.0f);
         case EGizmoAxis::Z:
-            return FVector(0.0f, 0.0f, 1.0f);
+            return FVector(0.0f, 0.0f, -1.0f);
         default:
             return FVector::Zero;
         }
@@ -142,6 +142,35 @@ namespace
         OutX = (NdcX * 0.5f + 0.5f) * ViewWidth;
         OutY = (1.0f - (NdcY * 0.5f + 0.5f)) * ViewHeight;
         return true;
+    }
+
+        float ComputeStableWorldUnitsPerPixel(const FSceneView &InSceneView, const FVector &InOrigin,
+                                          const FVector &InAxisDir)
+    {
+        constexpr float SampleWorldDistance = 100.0f;
+        constexpr float MinScreenSamplePixels = 12.0f;
+        constexpr float MinWorldUnitsPerPixel = 0.05f;
+        constexpr float MaxWorldUnitsPerPixel = 8.0f;
+
+        float OriginScreenX = 0.0f;
+        float OriginScreenY = 0.0f;
+        float AxisEndScreenX = 0.0f;
+        float AxisEndScreenY = 0.0f;
+
+        if (!ProjectToScreen(InSceneView, InOrigin, OriginScreenX, OriginScreenY) ||
+            !ProjectToScreen(InSceneView, InOrigin + InAxisDir * SampleWorldDistance,
+                             AxisEndScreenX, AxisEndScreenY))
+        {
+            return 1.0f;
+        }
+
+        const float ScreenDx = AxisEndScreenX - OriginScreenX;
+        const float ScreenDy = AxisEndScreenY - OriginScreenY;
+        const float ScreenLen = std::sqrt(ScreenDx * ScreenDx + ScreenDy * ScreenDy);
+
+        const float SafeScreenLen = (std::max)(ScreenLen, MinScreenSamplePixels);
+        const float WorldUnitsPerPixel = SampleWorldDistance / SafeScreenLen;
+        return ClampFloat(WorldUnitsPerPixel, MinWorldUnitsPerPixel, MaxWorldUnitsPerPixel);
     }
 } // namespace
 
@@ -487,7 +516,8 @@ void FEditorViewportClient::UpdateGizmoDrag(int32 InMouseX, int32 InMouseY)
     float AxisEndScreenY = 0.0f;
 
     if (!ProjectToScreen(*SceneView, DragStartActorLocation, OriginScreenX, OriginScreenY) ||
-        !ProjectToScreen(*SceneView, DragStartActorLocation + AxisDir, AxisEndScreenX, AxisEndScreenY))
+        !ProjectToScreen(*SceneView, DragStartActorLocation + AxisDir, AxisEndScreenX,
+                         AxisEndScreenY))
     {
         return;
     }
@@ -500,13 +530,17 @@ void FEditorViewportClient::UpdateGizmoDrag(int32 InMouseX, int32 InMouseY)
         return;
     }
 
+    const float InvScreenAxisLen = 1.0f / std::sqrt(ScreenAxisLenSq);
+    const float ScreenAxisNX = ScreenAxisX * InvScreenAxisLen;
+    const float ScreenAxisNY = ScreenAxisY * InvScreenAxisLen;
+
     const float MouseDeltaX = static_cast<float>(InMouseX - DragStartMouseX);
     const float MouseDeltaY = static_cast<float>(InMouseY - DragStartMouseY);
-    const float PixelAlongAxis =
-        (MouseDeltaX * ScreenAxisX + MouseDeltaY * ScreenAxisY) / std::sqrt(ScreenAxisLenSq);
+    const float PixelAlongAxis = MouseDeltaX * ScreenAxisNX + MouseDeltaY * ScreenAxisNY;
 
-    const float ScreenAxisLen = std::sqrt(ScreenAxisLenSq);
-    const float WorldDistance = (PixelAlongAxis / ScreenAxisLen) * 50.0f; 
+    const float WorldUnitsPerPixel =
+        ComputeStableWorldUnitsPerPixel(*SceneView, DragStartActorLocation, AxisDir);
+    const float WorldDistance = PixelAlongAxis * WorldUnitsPerPixel;
 
     SelectedActor->SetActorLocation(DragStartActorLocation + AxisDir * WorldDistance);
     GizmoState.Origin = SelectedActor->GetActorLocation();
