@@ -1,4 +1,4 @@
-﻿#include "EditorOverlayRenderer.h"
+#include "EditorOverlayRenderer.h"
 #include "D3D11DynamicRHI.h"
 #include "D3D11SimpleMeshPassRenderer.h"
 #include "EditorViewportClient.h"
@@ -109,6 +109,31 @@ namespace
         }
 
         return FindAxisVisibilityBoundary(View, Origin, Dir, VisibleT, NonVisibleT);
+    }
+
+    void GetGizmoAxes(const FGizmoState &InGizmoState, FVector &OutX, FVector &OutY, FVector &OutZ)
+    {
+        OutX = FVector(1.0f, 0.0f, 0.0f);
+        OutY = FVector(0.0f, 1.0f, 0.0f);
+        OutZ = FVector(0.0f, 0.0f, 1.0f);
+
+        if (InGizmoState.Space == EGizmoSpace::Local)
+        {
+            const float YawRad = InGizmoState.Rotation.Yaw;
+            const float PitchRad = InGizmoState.Rotation.Pitch;
+            const float RollRad = InGizmoState.Rotation.Roll;
+
+            const float SY = std::sin(YawRad);
+            const float CY = std::cos(YawRad);
+            const float SP = std::sin(PitchRad);
+            const float CP = std::cos(PitchRad);
+            const float SR = std::sin(RollRad);
+            const float CR = std::cos(RollRad);
+
+            OutX = FVector(CY * CR + SY * SP * SR, -CP * SR, -SY * CR + CY * SP * SR);
+            OutY = FVector(CY * SR - SY * SP * CR, CP * CR, -SY * SR - CY * SP * CR);
+            OutZ = FVector(CP * SY, SP, CP * CY);
+        }
     }
 } // namespace
 
@@ -362,9 +387,8 @@ void FEditorOverlayRenderer::DrawTranslationGizmo(const FSceneView  &View,
     constexpr float ConeHeight = 24.0f;
     constexpr float ConeRadius = 5.0f;
 
-    const FVector XAxis(1.0f, 0.0f, 0.0f);
-    const FVector YAxis(0.0f, 1.0f, 0.0f);
-    const FVector ZAxis(0.0f, 0.0f, 1.0f);
+    FVector XAxis, YAxis, ZAxis;
+    GetGizmoAxes(GizmoState, XAxis, YAxis, ZAxis);
 
     DrawCylinderAxis(View, Origin, XAxis, ShaftLength, ShaftRadius, GizmoXAxisColor);
     DrawConeAxis(View, Origin + XAxis * (ShaftLength + ConeHeight), XAxis, ConeHeight, ConeRadius,
@@ -387,9 +411,12 @@ void FEditorOverlayRenderer::DrawRotationGizmo(const FSceneView  &View,
     constexpr float Radius = 72.0f;
     constexpr int32 Segments = 64;
 
-    DrawRing(View, Origin, FVector(1.0f, 0.0f, 0.0f), Radius, Segments, GizmoXAxisColor);
-    DrawRing(View, Origin, FVector(0.0f, 1.0f, 0.0f), Radius, Segments, GizmoYAxisColor);
-    DrawRing(View, Origin, FVector(0.0f, 0.0f, 1.0f), Radius, Segments, GizmoZAxisColor);
+    FVector XAxis, YAxis, ZAxis;
+    GetGizmoAxes(GizmoState, XAxis, YAxis, ZAxis);
+
+    DrawRing(View, Origin, XAxis, Radius, Segments, GizmoXAxisColor);
+    DrawRing(View, Origin, YAxis, Radius, Segments, GizmoYAxisColor);
+    DrawRing(View, Origin, ZAxis, Radius, Segments, GizmoZAxisColor);
 }
 
 void FEditorOverlayRenderer::DrawScaleGizmo(const FSceneView &View, const FGizmoState &GizmoState)
@@ -401,13 +428,16 @@ void FEditorOverlayRenderer::DrawScaleGizmo(const FSceneView &View, const FGizmo
     constexpr float HandleLength = 10.0f;
     constexpr float HandleRadius = 4.0f;
 
-    DrawScaleHandle(View, Origin, FVector(1.0f, 0.0f, 0.0f), ShaftLength, ShaftRadius, HandleLength,
+    FVector XAxis, YAxis, ZAxis;
+    GetGizmoAxes(GizmoState, XAxis, YAxis, ZAxis);
+
+    DrawScaleHandle(View, Origin, XAxis, ShaftLength, ShaftRadius, HandleLength,
                     HandleRadius, GizmoXAxisColor);
 
-    DrawScaleHandle(View, Origin, FVector(0.0f, 1.0f, 0.0f), ShaftLength, ShaftRadius, HandleLength,
+    DrawScaleHandle(View, Origin, YAxis, ShaftLength, ShaftRadius, HandleLength,
                     HandleRadius, GizmoYAxisColor);
 
-    DrawScaleHandle(View, Origin, FVector(0.0f, 0.0f, 1.0f), ShaftLength, ShaftRadius, HandleLength,
+    DrawScaleHandle(View, Origin, ZAxis, ShaftLength, ShaftRadius, HandleLength,
                     HandleRadius, GizmoZAxisColor);
 }
 
