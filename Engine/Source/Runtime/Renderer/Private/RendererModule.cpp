@@ -20,6 +20,7 @@ void FRendererModule::StartupModule(HWND hWnd)
     {
         Scene = new FScene();
     }
+    RHI.GetDevice()->QueryInterface(_uuidof(ID3D11Debug), (void **)&debug);
 }
 
 void FRendererModule::ShutdownModule()
@@ -31,6 +32,14 @@ void FRendererModule::ShutdownModule()
     PickingPass.Shutdown();
     MeshRenderer.Shutdown();
     RHI.Shutdown();
+
+    // 모든 리소스 해제 후 보고 → 남아있는 것만 진짜 누수
+    if (debug)
+    {
+        debug->ReportLiveDeviceObjects(D3D11_RLDO_DETAIL);
+        debug->Release();
+        debug = nullptr;
+    }
 }
 
 void FRendererModule::BeginFrame()

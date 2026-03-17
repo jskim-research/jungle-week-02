@@ -21,8 +21,8 @@ void FEngine::Tick(float DeltaTime)
 
 void FEngine::ClearWorld()
 {
-    // todo: Actor의 소유권 정책 확정 후 정리
     World.ClearAll();
+    World.SetScene(nullptr); //dangling 방지
 }
 
 UWorld &FEngine::GetWorld() { return World; }

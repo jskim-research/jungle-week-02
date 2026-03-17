@@ -7,7 +7,10 @@
 
 UWorld::UWorld() = default;
 
-UWorld::~UWorld() = default;
+UWorld::~UWorld()
+{
+    ClearAll();
+}
 
 void UWorld::AddActor(AActor *InActor)
 {
@@ -71,8 +74,12 @@ void UWorld::ClearPrimitives()
 
 void UWorld::ClearAll()
 {
-    ClearActors();
     ClearPrimitives();
+
+    ClearActors();
+
+    PickIdToComponentMap.clear();
+    NextPickId = 1;
 }
 
 void UWorld::AddPrimitive(FPrimitiveSceneProxy *InPrimitive)

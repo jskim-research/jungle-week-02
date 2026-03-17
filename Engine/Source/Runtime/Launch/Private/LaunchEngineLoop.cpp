@@ -140,18 +140,22 @@ void FEngineLoop::Exit()
         Editor = nullptr;
     }
 
-    GDefaultCube = nullptr;
-    GDefaultSphere = nullptr;
-    GDefaultPlane = nullptr;
-
-    delete GRenderer;
-    GRenderer = nullptr;
+    if (GRenderer)
+    {
+        GRenderer->ShutdownModule();
+        delete GRenderer;
+        GRenderer = nullptr;
+    }
 
     delete GSceneView;
     GSceneView = nullptr;
 
-    delete GEngine;
-    GEngine = nullptr;
+    if (GEngine != nullptr)
+    {
+        GEngine->Shutdown();
+        delete GEngine;
+        GEngine = nullptr;
+    }
 }
 
 void FEngineLoop::Tick()

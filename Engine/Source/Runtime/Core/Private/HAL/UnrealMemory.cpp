@@ -5,8 +5,7 @@
 
 void *FMemory::Malloc(SIZE_T Count) { return GMalloc->Malloc(Count); }
 
-void FMemory::Free(void *Original) 
-{ GMalloc->Free(Original); }
+void FMemory::Free(void *Original) { GMalloc->Free(Original); }
 
 void *operator new(size_t Size) 
 { 

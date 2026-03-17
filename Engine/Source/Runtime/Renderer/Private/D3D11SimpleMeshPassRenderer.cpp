@@ -62,6 +62,28 @@ void FD3D11SimpleMeshPassRenderer::Initialize(FD3D11DynamicRHI *InRHI)
 
 void FD3D11SimpleMeshPassRenderer::Shutdown()
 {
+    // GDefault* 메시의 VertexBuffer(COM) Release + 메모리 해제
+    auto CleanupMesh = [](UStaticMesh *&Mesh)
+    {
+        if (!Mesh) return;
+        if (Mesh->RenderData)
+        {
+            if (Mesh->RenderData->VertexBuffer)
+            {
+                Mesh->RenderData->VertexBuffer->Release();
+                Mesh->RenderData->VertexBuffer = nullptr;
+            }
+            delete Mesh->RenderData;
+            Mesh->RenderData = nullptr;
+        }
+        delete Mesh;
+        Mesh = nullptr;
+    };
+
+    CleanupMesh(GDefaultSphere);
+    CleanupMesh(GDefaultCube);
+    CleanupMesh(GDefaultPlane);
+
     ReleaseConstantBuffer();
     ReleaseShader();
 

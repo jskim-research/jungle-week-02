@@ -13,6 +13,14 @@ void FD3D11DynamicRHI::Initialize(HWND hWnd)
 void FD3D11DynamicRHI::Shutdown()
 {
     SUIManager::Get().Shutdown();
+
+    // 파이프라인에 바인딩된 모든 리소스 해제 → Release() 시 refcount가 정상적으로 0에 도달
+    if (DeviceContext)
+    {
+        DeviceContext->ClearState();
+        DeviceContext->Flush();
+    }
+
     ReleaseFrameResources();
     ReleaseDeviceAndSwapChain();
 }
@@ -85,7 +93,7 @@ void FD3D11DynamicRHI::CreateDeviceAndSwapChain(HWND hWnd)
     SwapChainDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
     SwapChainDesc.OutputWindow = hWnd;
     SwapChainDesc.Windowed = TRUE;
-    SwapChainDesc.Flags = 0;
+    SwapChainDesc.Flags = D3D11_CREATE_DEVICE_DEBUG;
 
     UINT CreateDeviceFlags = 0;
 #if defined(_DEBUG)

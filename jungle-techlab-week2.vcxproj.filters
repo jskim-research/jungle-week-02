@@ -62,6 +62,8 @@
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\ObjectFactory.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\Rotator.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Renderer\Private\D3D11PickingPass.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\Editor\StatPanel.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Core\Private\Math\MathUtility.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Extras\Sphere.h" />
@@ -161,5 +163,7 @@
     <ClInclude Include="Engine\Source\Editor\Public\EditorViewportTypes.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Math\Ray.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\D3D11PickingPass.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Editor\StatPanel.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Math\MathUtility.h" />
   </ItemGroup>
 </Project>
