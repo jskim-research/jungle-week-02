@@ -163,10 +163,10 @@ void FEditorOverlayRenderer::DrawGrid(const FSceneView &View, float HalfExtent, 
         const bool    bMajorLine = (static_cast<int32>(std::fabs(Coord)) % 500) == 0;
         const FColor &LineColor = bMajorLine ? GridMajorLineColor : GridMinorLineColor;
 
-        DrawLine(View, FVector(-HalfExtent, Coord, 0.0f), FVector(HalfExtent, Coord, 0.0f),
+        DrawLine(View, FVector(-HalfExtent, 0.f, Coord), FVector(HalfExtent, 0.f, Coord),
                  LineColor);
 
-        DrawLine(View, FVector(Coord, -HalfExtent, 0.0f), FVector(Coord, HalfExtent, 0.0f),
+        DrawLine(View, FVector(Coord, 0.f, -HalfExtent), FVector(Coord, 0.f, HalfExtent),
                  LineColor);
     }
 }
