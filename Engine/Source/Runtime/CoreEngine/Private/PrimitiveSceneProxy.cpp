@@ -1,4 +1,9 @@
 #include "PrimitiveSceneProxy.h"
 #include "Components/PrimitiveComponent.h"
 
-FPrimitiveSceneProxy::FPrimitiveSceneProxy(UPrimitiveComponent *InComponent) {}
+FPrimitiveSceneProxy::FPrimitiveSceneProxy(const UPrimitiveComponent *InComponent)
+{
+    Location = &InComponent->GetRelativeLocation();
+    Rotation = &InComponent->GetRelativeRotation();
+    Scale = &InComponent->GetRelativeScale3D();
+}

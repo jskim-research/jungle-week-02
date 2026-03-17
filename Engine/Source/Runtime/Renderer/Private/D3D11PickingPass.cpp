@@ -4,14 +4,117 @@
 #include "SceneView.h"
 #include "StaticMeshResources.h"
 #include "StaticMeshSceneProxy.h"
+#include <cmath>
 #include <d3dcompiler.h>
 
-void FD3D11PickingPass::Initialize(FD3D11DynamicRHI* InRHI)
+namespace
+{
+    constexpr uint32 GizmoPickIdX = 0xFF000001u;
+    constexpr uint32 GizmoPickIdY = 0xFF000002u;
+    constexpr uint32 GizmoPickIdZ = 0xFF000003u;
+
+    FStaticMeshBuildVertex MakeVertex(const FVector &P)
+    {
+        FStaticMeshBuildVertex V = {};
+        V.x = P.X;
+        V.y = P.Y;
+        V.z = P.Z;
+        V.r = 1.0f;
+        V.g = 1.0f;
+        V.b = 1.0f;
+        V.a = 1.0f;
+        return V;
+    }
+} // namespace
+
+void FD3D11PickingPass::RequestPick(FScene *InScene, const FSceneView *InSceneView, int32 MouseX,
+                                    int32 MouseY, const FGizmoState &InGizmoState)
+{
+    if (!PickingTexture || !PickingReadbackPixel || !PickingFence || !RHI)
+        return;
+
+    ID3D11DeviceContext *DeviceContext = RHI->GetDeviceContext();
+    const D3D11_VIEWPORT &Viewport = RHI->GetCameraport();
+
+    if (MouseX < 0 || MouseX >= (int32)Viewport.Width || MouseY < 0 || MouseY >= (int32)Viewport.Height)
+    {
+        LastPickedId = 0;
+        bPickRequestPending = false;
+        return;
+    }
+
+    RenderPickingPass(InScene, InSceneView, InGizmoState);
+
+    D3D11_BOX srcBox = {};
+    srcBox.left = (UINT)MouseX;
+    srcBox.right = (UINT)MouseX + 1;
+    srcBox.top = (UINT)MouseY;
+    srcBox.bottom = (UINT)MouseY + 1;
+    srcBox.front = 0;
+    srcBox.back = 1;
+
+    DeviceContext->CopySubresourceRegion(PickingReadbackPixel, 0, 0, 0, 0, PickingTexture, 0, &srcBox);
+    DeviceContext->End(PickingFence);
+
+    bPickRequestPending = true;
+}
+
+void FD3D11PickingPass::RenderPickingPass(FScene *InScene, const FSceneView *InSceneView,
+                                          const FGizmoState &InGizmoState)
+{
+    if (!InScene || !InSceneView || !RHI)
+        return;
+
+    ID3D11DeviceContext *DeviceContext = RHI->GetDeviceContext();
+
+    DeviceContext->OMSetRenderTargets(1, &PickingRTV, PickingDSV);
+    UINT clearId[4] = {0, 0, 0, 0};
+    DeviceContext->ClearRenderTargetView(PickingRTV, (const float *)clearId);
+    DeviceContext->ClearDepthStencilView(PickingDSV, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.0f, 0);
+
+    DeviceContext->IASetInputLayout(PickingInputLayout);
+    DeviceContext->VSSetShader(PickingVertexShader, nullptr, 0);
+    DeviceContext->PSSetShader(PickingPixelShader, nullptr, 0);
+    DeviceContext->VSSetConstantBuffers(1, 1, &PickingConstantBuffer);
+    DeviceContext->PSSetConstantBuffers(1, 1, &PickingConstantBuffer);
+
+    const FMatrix V = InSceneView->GetCameraMatrix();
+    const FMatrix P = InSceneView->GetProjectionMatrix();
+
+    UINT Stride = sizeof(FStaticMeshBuildVertex);
+    UINT Offset = 0;
+
+    for (FPrimitiveSceneProxy *Proxy : InScene->Primitives)
+    {
+        FStaticMeshSceneProxy *MeshProxy = dynamic_cast<FStaticMeshSceneProxy *>(Proxy);
+        if (MeshProxy == nullptr || MeshProxy->RenderData == nullptr ||
+            MeshProxy->RenderData->VertexBuffer == nullptr || MeshProxy->RenderData->Vertices.empty())
+        {
+            continue;
+        }
+
+        FPickingConstants Constants = {};
+        Constants.MVP = MeshProxy->GetModelMatrix().GetTranspose() * V.GetTranspose() * P.GetTranspose();
+        Constants.ObjectId = MeshProxy->PickId;
+        DeviceContext->UpdateSubresource(PickingConstantBuffer, 0, nullptr, &Constants, 0, 0);
+
+        DeviceContext->IASetVertexBuffers(0, 1, &MeshProxy->RenderData->VertexBuffer, &Stride, &Offset);
+        DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+        DeviceContext->Draw(static_cast<UINT>(MeshProxy->RenderData->Vertices.size()), 0);
+    }
+
+    RenderGizmoPicking(InSceneView, InGizmoState);
+
+    ID3D11RenderTargetView *nullRTV = nullptr;
+    DeviceContext->OMSetRenderTargets(1, &nullRTV, nullptr);
+}
+
+void FD3D11PickingPass::Initialize(FD3D11DynamicRHI *InRHI)
 {
     RHI = InRHI;
     CreateShaders();
-    
-    const D3D11_VIEWPORT& Viewport = RHI->GetCameraport();
+
+    const D3D11_VIEWPORT &Viewport = RHI->GetCameraport();
     CreateResources((int32)Viewport.Width, (int32)Viewport.Height);
 }
 
@@ -28,66 +131,12 @@ void FD3D11PickingPass::OnWindowResized(int32 InWidth, int32 InHeight)
     CreateResources(InWidth, InHeight);
 }
 
-void FD3D11PickingPass::RequestPick(FScene* InScene, const FSceneView* InSceneView, int32 MouseX, int32 MouseY)
-{
-    if (!PickingTexture || !PickingReadbackPixel || !PickingFence || !RHI)
-        return;
-
-    ID3D11DeviceContext* DeviceContext = RHI->GetDeviceContext();
-    const D3D11_VIEWPORT& Viewport = RHI->GetCameraport();
-
-    if (MouseX < 0 || MouseX >= (int32)Viewport.Width || MouseY < 0 || MouseY >= (int32)Viewport.Height)
-    {
-        LastPickedId = 0;
-        bPickRequestPending = false;
-        return;
-    }
-
-    RenderPickingPass(InScene, InSceneView);
-
-    D3D11_BOX srcBox = {};
-    srcBox.left = (UINT)MouseX;
-    srcBox.right = (UINT)MouseX + 1;
-    srcBox.top = (UINT)MouseY;
-    srcBox.bottom = (UINT)MouseY + 1;
-    srcBox.front = 0;
-    srcBox.back = 1;
-
-    DeviceContext->CopySubresourceRegion(PickingReadbackPixel, 0, 0, 0, 0, PickingTexture, 0, &srcBox);
-    DeviceContext->End(PickingFence);
-
-    bPickRequestPending = true;
-}
-
-bool FD3D11PickingPass::TryConsumePickResult(uint32& OutPickId)
-{
-    if (!bPickRequestPending || !PickingFence || !PickingReadbackPixel || !RHI)
-        return false;
-
-    ID3D11DeviceContext* DeviceContext = RHI->GetDeviceContext();
-
-    const HRESULT fenceHr = DeviceContext->GetData(PickingFence, nullptr, 0, D3D11_ASYNC_GETDATA_DONOTFLUSH);
-    if (fenceHr != S_OK)
-        return false;
-
-    D3D11_MAPPED_SUBRESOURCE ms = {};
-    const HRESULT mapHr = DeviceContext->Map(PickingReadbackPixel, 0, D3D11_MAP_READ, D3D11_MAP_FLAG_DO_NOT_WAIT, &ms);
-    if (FAILED(mapHr))
-        return false;
-
-    LastPickedId = *(const uint32*)ms.pData;
-    DeviceContext->Unmap(PickingReadbackPixel, 0);
-
-    bPickRequestPending = false;
-    OutPickId = LastPickedId;
-    return true;
-}
-
 void FD3D11PickingPass::CreateResources(int32 Width, int32 Height)
 {
-    if (Width <= 0 || Height <= 0) return;
+    if (Width <= 0 || Height <= 0)
+        return;
 
-    ID3D11Device* Device = RHI->GetDevice();
+    ID3D11Device *Device = RHI->GetDevice();
 
     // Picking Texture
     D3D11_TEXTURE2D_DESC texDesc = {};
@@ -136,90 +185,237 @@ void FD3D11PickingPass::CreateResources(int32 Width, int32 Height)
 
 void FD3D11PickingPass::ReleaseResources()
 {
-    if (PickingTexture) PickingTexture->Release(); PickingTexture = nullptr;
-    if (PickingRTV) PickingRTV->Release(); PickingRTV = nullptr;
-    if (PickingDepthBuffer) PickingDepthBuffer->Release(); PickingDepthBuffer = nullptr;
-    if (PickingDSV) PickingDSV->Release(); PickingDSV = nullptr;
-    if (PickingReadbackPixel) PickingReadbackPixel->Release(); PickingReadbackPixel = nullptr;
-    if (PickingFence) PickingFence->Release(); PickingFence = nullptr;
-    if (PickingConstantBuffer) PickingConstantBuffer->Release(); PickingConstantBuffer = nullptr;
+    if (PickingTexture)
+        PickingTexture->Release();
+    PickingTexture = nullptr;
+    if (PickingRTV)
+        PickingRTV->Release();
+    PickingRTV = nullptr;
+    if (PickingDepthBuffer)
+        PickingDepthBuffer->Release();
+    PickingDepthBuffer = nullptr;
+    if (PickingDSV)
+        PickingDSV->Release();
+    PickingDSV = nullptr;
+    if (PickingReadbackPixel)
+        PickingReadbackPixel->Release();
+    PickingReadbackPixel = nullptr;
+    if (PickingFence)
+        PickingFence->Release();
+    PickingFence = nullptr;
+    if (PickingConstantBuffer)
+        PickingConstantBuffer->Release();
+    PickingConstantBuffer = nullptr;
 }
 
 void FD3D11PickingPass::CreateShaders()
 {
-    ID3D11Device* Device = RHI->GetDevice();
-    ID3DBlob* vsBlob = nullptr;
-    ID3DBlob* psBlob = nullptr;
-    ID3DBlob* errorBlob = nullptr;
+    ID3D11Device *Device = RHI->GetDevice();
+    ID3DBlob *vsBlob = nullptr;
+    ID3DBlob *psBlob = nullptr;
+    ID3DBlob *errorBlob = nullptr;
 
-    D3DCompileFromFile(L"Engine/Shaders/Shader.hlsl", nullptr, nullptr, "pickingVS", "vs_5_0", 0, 0, &vsBlob, &errorBlob);
+    D3DCompileFromFile(L"Engine/Shaders/Shader.hlsl", nullptr, nullptr, "pickingVS", "vs_5_0", 0, 0, &vsBlob,
+                       &errorBlob);
     Device->CreateVertexShader(vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), nullptr, &PickingVertexShader);
 
     D3D11_INPUT_ELEMENT_DESC layout[] = {
         {"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
         {"COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0},
     };
-    Device->CreateInputLayout(layout, ARRAYSIZE(layout), vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), &PickingInputLayout);
+    Device->CreateInputLayout(layout, ARRAYSIZE(layout), vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(),
+                              &PickingInputLayout);
 
-    D3DCompileFromFile(L"Engine/Shaders/Shader.hlsl", nullptr, nullptr, "pickingPS", "ps_5_0", 0, 0, &psBlob, &errorBlob);
+    D3DCompileFromFile(L"Engine/Shaders/Shader.hlsl", nullptr, nullptr, "pickingPS", "ps_5_0", 0, 0, &psBlob,
+                       &errorBlob);
     Device->CreatePixelShader(psBlob->GetBufferPointer(), psBlob->GetBufferSize(), nullptr, &PickingPixelShader);
 
-    if (vsBlob) vsBlob->Release();
-    if (psBlob) psBlob->Release();
-    if (errorBlob) errorBlob->Release();
+    if (vsBlob)
+        vsBlob->Release();
+    if (psBlob)
+        psBlob->Release();
+    if (errorBlob)
+        errorBlob->Release();
 }
 
 void FD3D11PickingPass::ReleaseShaders()
 {
-    if (PickingVertexShader) PickingVertexShader->Release(); PickingVertexShader = nullptr;
-    if (PickingPixelShader) PickingPixelShader->Release(); PickingPixelShader = nullptr;
-    if (PickingInputLayout) PickingInputLayout->Release(); PickingInputLayout = nullptr;
+    if (PickingVertexShader)
+        PickingVertexShader->Release();
+    PickingVertexShader = nullptr;
+    if (PickingPixelShader)
+        PickingPixelShader->Release();
+    PickingPixelShader = nullptr;
+    if (PickingInputLayout)
+        PickingInputLayout->Release();
+    PickingInputLayout = nullptr;
 }
 
-void FD3D11PickingPass::RenderPickingPass(FScene* InScene, const FSceneView* InSceneView)
+void FD3D11PickingPass::RenderGizmoPicking(const FSceneView *InSceneView,
+                                           const FGizmoState &InGizmoState)
 {
-    if (!InScene || !InSceneView || !RHI) return;
+    if (InSceneView == nullptr || !InGizmoState.bVisible)
+    {
+        return;
+    }
 
-    ID3D11DeviceContext* DeviceContext = RHI->GetDeviceContext();
+    const FVector Origin = InGizmoState.Origin;
+    const float AxisLength = 120.0f;
+    const float AxisThickness = 8.0f;
 
-    DeviceContext->OMSetRenderTargets(1, &PickingRTV, PickingDSV);
-    UINT clearId[4] = { 0, 0, 0, 0 };
-    DeviceContext->ClearRenderTargetView(PickingRTV, (const float*)clearId);
-    DeviceContext->ClearDepthStencilView(PickingDSV, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.0f, 0);
+    DrawPickingAxisBox(InSceneView, Origin, FVector(1.0f, 0.0f, 0.0f), AxisLength, AxisThickness,
+                       GizmoPickIdX);
+    DrawPickingAxisBox(InSceneView, Origin, FVector(0.0f, 1.0f, 0.0f), AxisLength, AxisThickness,
+                       GizmoPickIdY);
+    DrawPickingAxisBox(InSceneView, Origin, FVector(0.0f, 0.0f, 1.0f), AxisLength, AxisThickness,
+                       GizmoPickIdZ);
+}
 
-    DeviceContext->IASetInputLayout(PickingInputLayout);
-    DeviceContext->VSSetShader(PickingVertexShader, nullptr, 0);
-    DeviceContext->PSSetShader(PickingPixelShader, nullptr, 0);
-    DeviceContext->VSSetConstantBuffers(1, 1, &PickingConstantBuffer);
-    DeviceContext->PSSetConstantBuffers(1, 1, &PickingConstantBuffer);
+void FD3D11PickingPass::DrawPickingAxisBox(const FSceneView *InSceneView, const FVector &Origin,
+                                           const FVector &AxisDirection, float AxisLength,
+                                           float AxisThickness, uint32 InObjectId)
+{
+    if (InSceneView == nullptr || RHI == nullptr)
+    {
+        return;
+    }
+
+    FVector Dir = AxisDirection;
+    Dir.Normalize();
+
+    FVector T, B;
+    BuildPerpendicularBasis(Dir, T, B);
+
+    const float Half = AxisThickness * 0.5f;
+    const FVector Start = Origin;
+    const FVector End = Origin + Dir * AxisLength;
+
+    const FVector P0 = Start - T * Half - B * Half;
+    const FVector P1 = Start + T * Half - B * Half;
+    const FVector P2 = Start + T * Half + B * Half;
+    const FVector P3 = Start - T * Half + B * Half;
+
+    const FVector P4 = End - T * Half - B * Half;
+    const FVector P5 = End + T * Half - B * Half;
+    const FVector P6 = End + T * Half + B * Half;
+    const FVector P7 = End - T * Half + B * Half;
+
+    TArray<FStaticMeshBuildVertex> Vertices;
+    Vertices.reserve(36);
+
+    auto PushTri = [&Vertices](const FVector &A, const FVector &Bv, const FVector &C)
+    {
+        Vertices.push_back(MakeVertex(A));
+        Vertices.push_back(MakeVertex(Bv));
+        Vertices.push_back(MakeVertex(C));
+    };
+
+    PushTri(P0, P2, P1);
+    PushTri(P0, P3, P2);
+
+    PushTri(P4, P5, P6);
+    PushTri(P4, P6, P7);
+
+    PushTri(P0, P1, P5);
+    PushTri(P0, P5, P4);
+
+    PushTri(P1, P2, P6);
+    PushTri(P1, P6, P5);
+
+    PushTri(P2, P3, P7);
+    PushTri(P2, P7, P6);
+
+    PushTri(P3, P0, P4);
+    PushTri(P3, P4, P7);
+
+    ID3D11Buffer *VertexBuffer = nullptr;
+    D3D11_BUFFER_DESC Desc = {};
+    Desc.Usage = D3D11_USAGE_DEFAULT;
+    Desc.ByteWidth = static_cast<UINT>(Vertices.size() * sizeof(FStaticMeshBuildVertex));
+    Desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+
+    D3D11_SUBRESOURCE_DATA Data = {};
+    Data.pSysMem = Vertices.data();
+
+    if (FAILED(RHI->GetDevice()->CreateBuffer(&Desc, &Data, &VertexBuffer)))
+    {
+        return;
+    }
+
+    FPickingConstants Constants = {};
+    FMatrix World;
+    World.SetIdentity();
 
     const FMatrix V = InSceneView->GetCameraMatrix();
     const FMatrix P = InSceneView->GetProjectionMatrix();
 
+    Constants.MVP = World.GetTranspose() * V.GetTranspose() * P.GetTranspose();
+    Constants.ObjectId = InObjectId;
+
+    ID3D11DeviceContext *DeviceContext = RHI->GetDeviceContext();
+    DeviceContext->UpdateSubresource(PickingConstantBuffer, 0, nullptr, &Constants, 0, 0);
+
     UINT Stride = sizeof(FStaticMeshBuildVertex);
     UINT Offset = 0;
+    DeviceContext->IASetVertexBuffers(0, 1, &VertexBuffer, &Stride, &Offset);
+    DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    DeviceContext->Draw(static_cast<UINT>(Vertices.size()), 0);
 
-    for (FPrimitiveSceneProxy* Proxy : InScene->Primitives)
+    VertexBuffer->Release();
+}
+
+void FD3D11PickingPass::BuildPerpendicularBasis(const FVector &Direction, FVector &OutTangent,
+                                                FVector &OutBitangent) const
+{
+    FVector Dir = Direction;
+    Dir.Normalize();
+
+    FVector Up = (std::fabs(Dir.Z) < 0.99f) ? FVector(0.0f, 0.0f, 1.0f) : FVector(0.0f, 1.0f, 0.0f);
+
+    OutTangent = Dir.Cross(Up);
+    OutTangent.Normalize();
+
+    OutBitangent = Dir.Cross(OutTangent);
+    OutBitangent.Normalize();
+}
+
+bool FD3D11PickingPass::TryConsumePickResult(uint32& OutPickId)
+{
+    if (!bPickRequestPending || RHI == nullptr || PickingFence == nullptr || PickingReadbackPixel == nullptr)
     {
-        FStaticMeshSceneProxy* MeshProxy = dynamic_cast<FStaticMeshSceneProxy*>(Proxy);
-        if (MeshProxy == nullptr ||
-            MeshProxy->RenderData == nullptr ||
-            MeshProxy->RenderData->VertexBuffer == nullptr ||
-            MeshProxy->RenderData->Vertices.empty())
-        {
-            continue;
-        }
-
-        FPickingConstants Constants = {};
-        Constants.MVP = MeshProxy->GetModelMatrix().GetTranspose() * V.GetTranspose() * P.GetTranspose();
-        Constants.ObjectId = MeshProxy->PickId;
-        DeviceContext->UpdateSubresource(PickingConstantBuffer, 0, nullptr, &Constants, 0, 0);
-
-        DeviceContext->IASetVertexBuffers(0, 1, &MeshProxy->RenderData->VertexBuffer, &Stride, &Offset);
-        DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-        DeviceContext->Draw(static_cast<UINT>(MeshProxy->RenderData->Vertices.size()), 0);
+        return false;
     }
 
-    ID3D11RenderTargetView* nullRTV = nullptr;
-    DeviceContext->OMSetRenderTargets(1, &nullRTV, nullptr);
+    ID3D11DeviceContext *DeviceContext = RHI->GetDeviceContext();
+    if (DeviceContext == nullptr)
+    {
+        return false;
+    }
+
+    const HRESULT QueryResult = DeviceContext->GetData(PickingFence, nullptr, 0, D3D11_ASYNC_GETDATA_DONOTFLUSH);
+    if (QueryResult == S_FALSE)
+    {
+        return false;
+    }
+
+    if (FAILED(QueryResult))
+    {
+        bPickRequestPending = false;
+        return false;
+    }
+
+    D3D11_MAPPED_SUBRESOURCE Mapped = {};
+    const HRESULT MapResult = DeviceContext->Map(PickingReadbackPixel, 0, D3D11_MAP_READ, 0, &Mapped);
+    if (FAILED(MapResult) || Mapped.pData == nullptr)
+    {
+        bPickRequestPending = false;
+        return false;
+    }
+
+    LastPickedId = *reinterpret_cast<uint32 *>(Mapped.pData);
+    DeviceContext->Unmap(PickingReadbackPixel, 0);
+
+    OutPickId = LastPickedId;
+    bPickRequestPending = false;
+    return true;
 }

@@ -83,6 +83,8 @@ class FEditorViewportClient
     void UpdatePan(float InDeltaTime);
     void UpdateZoom(float InDeltaTime);
     void UpdateGizmoFromSelection();
+    void UpdateGizmoDrag(int32 InMouseX, int32 InMouseY);
+    void EndGizmoDrag();
 
     static float Clamp(float InValue, float InMinValue, float InMaxValue);
 
@@ -114,4 +116,11 @@ class FEditorViewportClient
     bool bShowGrid = true;
     bool bShowAxes = true;
     bool bShowGizmo = true;
+
+    bool    bPendingLeftPressPick = false;
+    bool    bIsDraggingGizmo = false;
+    FVector DragStartActorLocation = FVector(0.0f, 0.0f, 0.0f);
+    FRotator DragStartActorRotation = FRotator(0.0f, 0.0f, 0.0f);
+    int32   DragStartMouseX = 0;
+    int32   DragStartMouseY = 0;
 };

@@ -1,11 +1,12 @@
 #pragma once
 
+#include "Containers/Array.h"
 #include "EditorViewportTypes.h"
 #include "HAL/Platform.h"
 #include "Math/Vector.h"
 #include "Math/Vector4.h"
-#include "Containers/Array.h"
 #include <d3d11.h>
+
 
 class FD3D11DynamicRHI;
 class FD3D11SimpleMeshPassRenderer;
@@ -29,7 +30,10 @@ struct FDebugLine
     FVector End;
     FColor  Color;
 
-    FDebugLine(const FVector &InStart, const FVector &InEnd, const FColor& InColor) : Start(InStart), End(InEnd), Color(InColor) {}
+    FDebugLine(const FVector &InStart, const FVector &InEnd, const FColor &InColor)
+        : Start(InStart), End(InEnd), Color(InColor)
+    {
+    }
 };
 
 struct FDebugTriangle
@@ -54,7 +58,7 @@ class FEditorOverlayRenderer
     void Shutdown();
 
     void DrawGrid(const FSceneView &View, float HalfExtent, float Spacing);
-    void DrawWorldAxes(const FSceneView &View, float AxisLength);
+    void DrawWorldAxes(const FSceneView &View);
 
     void DrawTransformGizmo(const FSceneView &View, const FGizmoState &GizmoState);
 
@@ -88,15 +92,18 @@ class FEditorOverlayRenderer
     void BuildPerpendicularBasis(const FVector &Direction, FVector &OutTangent,
                                  FVector &OutBitangent) const;
 
+    bool CreateLineBuffer(uint32 NewMaxLineNum);
+    bool CreateTriangleBuffer(uint32 NewMaxTriangleNum);
+
   private:
     FD3D11DynamicRHI             *RHI = nullptr;
     FD3D11SimpleMeshPassRenderer *MeshRenderer = nullptr;
 
-    ID3D11Buffer                 *LineBuffer = nullptr;
+    ID3D11Buffer      *LineBuffer = nullptr;
     TArray<FDebugLine> Lines;
-    const int32                   MaxLineNum = 1000;
+    uint32                         CurrentMaxLineNum = 1024;
 
-    ID3D11Buffer *TriangleBuffer = nullptr;
+    ID3D11Buffer          *TriangleBuffer = nullptr;
     TArray<FDebugTriangle> Triangles;
-    const int32            MaxTriangleNum = 1000;
+    uint32                  CurrentMaxTriangleNum = 1024;
 };

@@ -57,7 +57,7 @@ void FD3D11DynamicRHI::Resize(int32 InWidth, int32 InHeight)
 
 void FD3D11DynamicRHI::SwapBuffer()
 {
-    SwapChain->Present(1, 0); // 1: VSync
+    SwapChain->Present(0, 0); // 1: VSync
 }
 
 void FD3D11DynamicRHI::CreateDeviceAndSwapChain(HWND hWnd)

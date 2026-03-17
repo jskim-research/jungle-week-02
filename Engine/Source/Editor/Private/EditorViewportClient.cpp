@@ -90,6 +90,108 @@ namespace
         Up.Normalize();
         return Up;
     }
+
+    FVector GetAxisDirection(EGizmoAxis InAxis)
+    {
+        switch (InAxis)
+        {
+        case EGizmoAxis::X:
+            return FVector(-1.0f, 0.0f, 0.0f);
+        case EGizmoAxis::Y:
+            return FVector(0.0f, 1.0f, 0.0f);
+        case EGizmoAxis::Z:
+            return FVector(0.0f, 0.0f, -1.0f);
+        default:
+            return FVector::Zero;
+        }
+    }
+
+    FVector4 TransformPoint(const FVector4 &InPoint, const FMatrix &InMatrix)
+    {
+        return FVector4(
+            InPoint.X * InMatrix.M[0][0] + InPoint.Y * InMatrix.M[1][0] + InPoint.Z * InMatrix.M[2][0] +
+                InPoint.W * InMatrix.M[3][0],
+            InPoint.X * InMatrix.M[0][1] + InPoint.Y * InMatrix.M[1][1] + InPoint.Z * InMatrix.M[2][1] +
+                InPoint.W * InMatrix.M[3][1],
+            InPoint.X * InMatrix.M[0][2] + InPoint.Y * InMatrix.M[1][2] + InPoint.Z * InMatrix.M[2][2] +
+                InPoint.W * InMatrix.M[3][2],
+            InPoint.X * InMatrix.M[0][3] + InPoint.Y * InMatrix.M[1][3] + InPoint.Z * InMatrix.M[2][3] +
+                InPoint.W * InMatrix.M[3][3]);
+    }
+
+    bool ProjectToScreen(const FSceneView &InSceneView, const FVector &InWorld, float &OutX, float &OutY)
+    {
+        const float ViewWidth = InSceneView.GetCameraWidth();
+        const float ViewHeight = InSceneView.GetCameraHeight();
+        if (ViewWidth <= 1.0f || ViewHeight <= 1.0f)
+        {
+            return false;
+        }
+
+        const FMatrix VP = InSceneView.GetCameraMatrix() * InSceneView.GetProjectionMatrix();
+        const FVector4 Clip = TransformPoint(FVector4(InWorld, 1.0f), VP);
+        if (std::abs(Clip.W) <= 0.000001f)
+        {
+            return false;
+        }
+
+        const float InvW = 1.0f / Clip.W;
+        const float NdcX = Clip.X * InvW;
+        const float NdcY = Clip.Y * InvW;
+
+        OutX = (NdcX * 0.5f + 0.5f) * ViewWidth;
+        OutY = (1.0f - (NdcY * 0.5f + 0.5f)) * ViewHeight;
+        return true;
+    }
+
+        float ComputeStableWorldUnitsPerPixel(const FSceneView &InSceneView, const FVector &InOrigin,
+                                          const FVector &InAxisDir)
+    {
+        constexpr float SampleWorldDistance = 100.0f;
+        constexpr float MinScreenSamplePixels = 12.0f;
+        constexpr float MinWorldUnitsPerPixel = 0.05f;
+        constexpr float MaxWorldUnitsPerPixel = 8.0f;
+
+        float OriginScreenX = 0.0f;
+        float OriginScreenY = 0.0f;
+        float AxisEndScreenX = 0.0f;
+        float AxisEndScreenY = 0.0f;
+
+        if (!ProjectToScreen(InSceneView, InOrigin, OriginScreenX, OriginScreenY) ||
+            !ProjectToScreen(InSceneView, InOrigin + InAxisDir * SampleWorldDistance,
+                             AxisEndScreenX, AxisEndScreenY))
+        {
+            return 1.0f;
+        }
+
+        const float ScreenDx = AxisEndScreenX - OriginScreenX;
+        const float ScreenDy = AxisEndScreenY - OriginScreenY;
+        const float ScreenLen = std::sqrt(ScreenDx * ScreenDx + ScreenDy * ScreenDy);
+
+        const float SafeScreenLen = (std::max)(ScreenLen, MinScreenSamplePixels);
+        const float WorldUnitsPerPixel = SampleWorldDistance / SafeScreenLen;
+        return ClampFloat(WorldUnitsPerPixel, MinWorldUnitsPerPixel, MaxWorldUnitsPerPixel);
+    }
+} // namespace
+
+namespace
+{
+    constexpr uint32 GizmoPickMask = 0x80000000u;
+    constexpr uint32 GizmoModeShift = 8u;
+    constexpr uint32 GizmoAxisMask = 0xFFu;
+
+    uint32 MakeGizmoPickId(EGizmoMode InMode, EGizmoAxis InAxis)
+    {
+        return GizmoPickMask | (static_cast<uint32>(InMode) << GizmoModeShift) |
+               static_cast<uint32>(InAxis);
+    }
+
+    bool IsGizmoPickId(uint32 InPickId) { return (InPickId & GizmoPickMask) != 0u; }
+
+    EGizmoAxis DecodeGizmoAxis(uint32 InPickId)
+    {
+        return static_cast<EGizmoAxis>(InPickId & GizmoAxisMask);
+    }
 } // namespace
 
 void FEditorViewportClient::SetCameraLocation(const FVector &InLocation)
@@ -210,6 +312,18 @@ bool FEditorViewportClient::InputKey(EKey Key, EInputEvent Event)
         SetDigitalAxis(Input.MoveUpWorld, Event, -1.0f);
         break;
 
+    case EKey::SpaceBar:
+        if (Event == EInputEvent::Pressed)
+        {
+            // Translate(1), Rotate(2), Scale(3)�� ��ȯ
+            const int32 Current = static_cast<int32>(GizmoState.Mode) - 1;
+            const int32 Next = (Current + 1) % 3;
+            GizmoState.Mode = static_cast<EGizmoMode>(Next + 1);
+
+            EndGizmoDrag();
+        }
+        break;
+
     case EKey::RightMouseButton:
         if (Event == EInputEvent::Pressed || Event == EInputEvent::DoubleClick)
         {
@@ -238,10 +352,17 @@ bool FEditorViewportClient::InputKey(EKey Key, EInputEvent Event)
             bLeftMouseDown = true;
             MouseDownX = LastMouseX;
             MouseDownY = LastMouseY;
+
+            bPendingLeftPressPick = true;
+            if (GRenderer != nullptr)
+            {
+                GRenderer->RequestPick(SceneView, LastMouseX, LastMouseY, GizmoState);
+            }
         }
         else if (Event == EInputEvent::Released)
         {
             bLeftMouseDown = false;
+            EndGizmoDrag();
         }
         break;
 
@@ -266,6 +387,13 @@ bool FEditorViewportClient::MouseMove(int32 X, int32 Y)
 {
     LastMouseX = X;
     LastMouseY = Y;
+
+    if (bLeftMouseDown && bIsDraggingGizmo)
+    {
+        UpdateGizmoDrag(X, Y);
+        return true;
+    }
+
     return bLeftMouseDown || bRightMouseDown || bMiddleMouseDown;
 }
 
@@ -296,7 +424,7 @@ void FEditorViewportClient::ProcessClick(int32 X, int32 Y)
 
     if (GRenderer)
     {
-        GRenderer->RequestPick(SceneView, X, Y);
+        GRenderer->RequestPick(SceneView, X, Y, GizmoState);
     }
     else
     {
@@ -323,32 +451,57 @@ void FEditorViewportClient::Tick(float DeltaTime)
         uint32 PickId = 0;
         if (GRenderer->TryConsumePickResult(PickId))
         {
-            UE_LOG(LogEditor, Log, "Pick Result Received: PickId=%u", PickId);
-
-            SelectedActor = nullptr;
-            SelectedComponent = nullptr;
-
-            if (PickId > 0 && World)
+            if (IsGizmoPickId(PickId))
             {
-                SelectedComponent = World->FindComponentByPickId(PickId);
-                if (SelectedComponent)
+                GizmoState.ActiveAxis = DecodeGizmoAxis(PickId);
+                UE_LOG(LogEditor, Log, "Gizmo picked!!!");
+
+                if (bLeftMouseDown)
                 {
-                    SelectedActor = SelectedComponent->GetOwner();
-                    if (SelectedActor)
-                    {
-                        UE_LOG(LogEditor, Log, "Successfully Picked Actor! [UUID: %u] [Address: %p]",
-                               SelectedActor->UUID, SelectedActor);
-                    }
-                }
-                else
-                {
-                    UE_LOG(LogEditor, Warning, "PickId %u received, but component not found in World map", PickId);
+                    bIsDraggingGizmo = true;
+                    DragStartMouseX = LastMouseX;
+                    DragStartMouseY = LastMouseY;
+                    DragStartActorLocation = (SelectedActor != nullptr) ? SelectedActor->GetActorLocation()
+                                                                        : GizmoState.Origin;
+                    DragStartActorRotation = (SelectedActor != nullptr) ? SelectedActor->GetActorRotation()
+                                                                        : GizmoState.Rotation;
                 }
             }
             else
             {
-                UE_LOG(LogEditor, Log, "No object picked (Background/Sky)");
+                if (!bLeftMouseDown)
+                {
+                    GizmoState.ActiveAxis = EGizmoAxis::None;
+                    SelectedActor = nullptr;
+                    SelectedComponent = nullptr;
+
+                    if (PickId > 0 && World)
+                    {
+                        SelectedComponent = World->FindComponentByPickId(PickId);
+                        if (SelectedComponent)
+                        {
+                            SelectedActor = SelectedComponent->GetOwner();
+                            if (SelectedActor)
+                            {
+                                UE_LOG(LogEditor, Log,
+                                       "Successfully Picked Actor! [UUID: %u] [Address: %p]",
+                                       SelectedActor->UUID, SelectedActor);
+                            }
+                        }
+                        else
+                        {
+                            UE_LOG(LogEditor, Warning,
+                                   "PickId %u received, but component not found in World map", PickId);
+                        }
+                    }
+                    else
+                    {
+                        UE_LOG(LogEditor, Log, "No object picked (Background/Sky)");
+                    }
+                }
             }
+
+            bPendingLeftPressPick = false;
         }
     }
 
@@ -356,6 +509,124 @@ void FEditorViewportClient::Tick(float DeltaTime)
 
     const FVector &L = CameraTransform.GetLocation();
     Input.ResetFrameInput();
+}
+
+void FEditorViewportClient::UpdateGizmoDrag(int32 InMouseX, int32 InMouseY)
+{
+    if (!bIsDraggingGizmo || SelectedActor == nullptr || SceneView == nullptr)
+    {
+        return;
+    }
+
+    if (GizmoState.Mode == EGizmoMode::Rotate)
+    {
+        float OriginScreenX = 0.0f;
+        float OriginScreenY = 0.0f;
+        if (!ProjectToScreen(*SceneView, DragStartActorLocation, OriginScreenX, OriginScreenY))
+        {
+            return;
+        }
+
+        const float DXStart = static_cast<float>(DragStartMouseX) - OriginScreenX;
+        const float DYStart = static_cast<float>(DragStartMouseY) - OriginScreenY;
+        const float DXCurrent = static_cast<float>(InMouseX) - OriginScreenX;
+        const float DYCurrent = static_cast<float>(InMouseY) - OriginScreenY;
+
+        const float StartAngle = std::atan2(DYStart, DXStart);
+        const float CurrentAngle = std::atan2(DYCurrent, DXCurrent);
+        float DeltaAngle = CurrentAngle - StartAngle;
+
+        // Wrap angle
+        while (DeltaAngle > Pi) DeltaAngle -= 2.0f * Pi;
+        while (DeltaAngle < -Pi) DeltaAngle += 2.0f * Pi;
+
+        float RotationDeltaDegrees = DeltaAngle * (180.0f / Pi);
+
+        // Determine rotation sign based on axis orientation relative to camera
+        FVector Normal(0.0f, 0.0f, 0.0f);
+        switch (GizmoState.ActiveAxis)
+        {
+        case EGizmoAxis::X: Normal = FVector(1.0f, 0.0f, 0.0f); break;
+        case EGizmoAxis::Y: Normal = FVector(0.0f, 1.0f, 0.0f); break;
+        case EGizmoAxis::Z: Normal = FVector(0.0f, 0.0f, 1.0f); break;
+        default: break;
+        }
+
+        const FVector ViewDir = GetForwardVector(CameraTransform);
+        const float   Dot = Normal.Dot(ViewDir);
+        if (Dot > 0.0f)
+        {
+            RotationDeltaDegrees *= -1.0f;
+        }
+
+        FRotator NewRotation = DragStartActorRotation;
+        switch (GizmoState.ActiveAxis)
+        {
+        case EGizmoAxis::X:
+            NewRotation.Roll = DragStartActorRotation.Roll + RotationDeltaDegrees;
+            break;
+        case EGizmoAxis::Y:
+            NewRotation.Pitch = DragStartActorRotation.Pitch + RotationDeltaDegrees;
+            break;
+        case EGizmoAxis::Z:
+            NewRotation.Yaw = DragStartActorRotation.Yaw + RotationDeltaDegrees;
+            break;
+        default:
+            break;
+        }
+
+        SelectedActor->SetActorRotation(NewRotation);
+        GizmoState.Rotation = SelectedActor->GetActorRotation();
+        return;
+    }
+
+    const FVector AxisDir = GetAxisDirection(GizmoState.ActiveAxis);
+    if (AxisDir.LengthSquare() <= 0.0f)
+    {
+        return;
+    }
+
+    float OriginScreenX = 0.0f;
+    float OriginScreenY = 0.0f;
+    float AxisEndScreenX = 0.0f;
+    float AxisEndScreenY = 0.0f;
+
+    if (!ProjectToScreen(*SceneView, DragStartActorLocation, OriginScreenX, OriginScreenY) ||
+        !ProjectToScreen(*SceneView, DragStartActorLocation + AxisDir, AxisEndScreenX,
+                         AxisEndScreenY))
+    {
+        return;
+    }
+
+    const float ScreenAxisX = AxisEndScreenX - OriginScreenX;
+    const float ScreenAxisY = AxisEndScreenY - OriginScreenY;
+    const float ScreenAxisLenSq = ScreenAxisX * ScreenAxisX + ScreenAxisY * ScreenAxisY;
+    if (ScreenAxisLenSq <= 0.0001f)
+    {
+        return;
+    }
+
+    const float InvScreenAxisLen = 1.0f / std::sqrt(ScreenAxisLenSq);
+    const float ScreenAxisNX = ScreenAxisX * InvScreenAxisLen;
+    const float ScreenAxisNY = ScreenAxisY * InvScreenAxisLen;
+
+    const float MouseDeltaX = static_cast<float>(InMouseX - DragStartMouseX);
+    const float MouseDeltaY = static_cast<float>(InMouseY - DragStartMouseY);
+    const float PixelAlongAxis = MouseDeltaX * ScreenAxisNX + MouseDeltaY * ScreenAxisNY;
+
+    const float WorldUnitsPerPixel =
+        ComputeStableWorldUnitsPerPixel(*SceneView, DragStartActorLocation, AxisDir);
+    const float WorldDistance = PixelAlongAxis * WorldUnitsPerPixel;
+
+    SelectedActor->SetActorLocation(DragStartActorLocation + AxisDir * WorldDistance);
+    GizmoState.Origin = SelectedActor->GetActorLocation();
+}
+
+void FEditorViewportClient::EndGizmoDrag()
+{
+    bIsDraggingGizmo = false;
+    bPendingLeftPressPick = false;
+    GizmoState.ActiveAxis = EGizmoAxis::None;
 }
 
 void FEditorViewportClient::UpdateCamera(float InDeltaTime)
@@ -542,4 +813,5 @@ void FEditorViewportClient::ResetInputState()
     bLeftMouseDown = false;
     bRightMouseDown = false;
     bMiddleMouseDown = false;
+    EndGizmoDrag();
 }

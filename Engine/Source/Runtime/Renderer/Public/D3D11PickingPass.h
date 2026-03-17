@@ -2,7 +2,9 @@
 
 #include "HAL/Platform.h"
 #include "Math/Matrix.h"
+#include "Math/Vector.h"
 #include <d3d11.h>
+#include "Engine\Source\Editor\Public\EditorViewportTypes.h"
 
 class FD3D11DynamicRHI;
 class FScene;
@@ -35,7 +37,8 @@ public:
      * \param MouseX Mouse X in viewport space.
      * \param MouseY Mouse Y in viewport space.
      */
-    void RequestPick(FScene* InScene, const FSceneView* InSceneView, int32 MouseX, int32 MouseY);
+    void RequestPick(FScene *InScene, const FSceneView *InSceneView, int32 MouseX, int32 MouseY,
+                     const FGizmoState &InGizmoState);
     /**
      * Tries to consume the pending pick result.
      *
@@ -51,7 +54,17 @@ private:
     void CreateShaders();
     void ReleaseShaders();
 
-    void RenderPickingPass(FScene* InScene, const FSceneView* InSceneView);
+    void RenderPickingPass(FScene *InScene, const FSceneView *InSceneView,
+                           const FGizmoState &InGizmoState);
+
+    void DrawPickingAxisBox(const FSceneView *InSceneView, const FVector &Origin,
+                            const FVector &AxisDirection, float AxisLength, float AxisThickness,
+                            uint32 InObjectId);
+
+    void BuildPerpendicularBasis(const FVector &Direction, FVector &OutTangent,
+                                 FVector &OutBitangent) const;
+
+    void RenderGizmoPicking(const FSceneView *InSceneView, const FGizmoState &InGizmoState);
 
 private:
     FD3D11DynamicRHI* RHI = nullptr;

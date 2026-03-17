@@ -34,8 +34,9 @@ class FRendererModule
     void RenderEditorOverlays(const FSceneView *InSceneView, const FGizmoState &InGizmoState);
 
     /** Picking API */
-    void RequestPick(const FSceneView* InSceneView, int32 MouseX, int32 MouseY);
     bool TryConsumePickResult(uint32& OutPickId);
+    void RequestPick(const FSceneView *InSceneView, int32 MouseX, int32 MouseY,
+                     const FGizmoState &InGizmoState);
 
     FD3D11DynamicRHI             &GetRHI() { return RHI; }
     FD3D11SimpleMeshPassRenderer &GetMeshRenderer() { return MeshRenderer; }
