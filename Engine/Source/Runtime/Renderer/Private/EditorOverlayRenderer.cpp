@@ -286,9 +286,10 @@ void FEditorOverlayRenderer::DrawLine(const FSceneView &View, const FVector &Sta
 
     FMatrix World;
     World.SetIdentity();
-
-    MeshRenderer->UpdateConstant(World, View.GetCameraMatrix(), View.GetProjectionMatrix(),
-                                 FVector4(Color.R, Color.G, Color.B, Color.A));
+    
+    MeshRenderer->UpdateConstant(World.GetTranspose(), View.GetCameraMatrix().GetTranspose(),
+                                 View.GetProjectionMatrix().GetTranspose(),
+                                 FVector4(Color.R, Color.G, Color.B, Color.A), true);
 
     DeviceContext->Draw(2, 0);
 
@@ -329,8 +330,9 @@ void FEditorOverlayRenderer::DrawTriangle(const FSceneView &View, const FVector 
     FMatrix World;
     World.SetIdentity();
 
-    MeshRenderer->UpdateConstant(World, View.GetCameraMatrix(), View.GetProjectionMatrix(),
-                                 FVector4(Color.R, Color.G, Color.B, Color.A));
+    MeshRenderer->UpdateConstant(World.GetTranspose(), View.GetCameraMatrix().GetTranspose(),
+                                 View.GetProjectionMatrix().GetTranspose(),
+                                 FVector4(Color.R, Color.G, Color.B, Color.A), true);
 
     DeviceContext->Draw(3, 0);
 

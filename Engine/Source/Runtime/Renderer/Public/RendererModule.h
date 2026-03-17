@@ -25,12 +25,13 @@ class FRendererModule
     FScene *GetScene() const { return Scene; }
 
     void RenderFrame(const FSceneView *InSceneView,
+                     const FGizmoState &InGizmoState,
                      const FVector4   &Color = FVector4(1.0f, 1.0f, 1.0f, 1.0f));
 
     void RenderWorld(const FSceneView *InSceneView,
                      const FVector4   &Color = FVector4(1.0f, 1.0f, 1.0f, 1.0f));
 
-    void RenderEditorOverlays(const FSceneView *InSceneView);
+    void RenderEditorOverlays(const FSceneView *InSceneView, const FGizmoState &InGizmoState);
 
     /** Picking API */
     void RequestPick(const FSceneView* InSceneView, int32 MouseX, int32 MouseY);

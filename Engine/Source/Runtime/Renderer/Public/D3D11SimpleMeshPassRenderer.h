@@ -8,10 +8,11 @@
 class FD3D11DynamicRHI;
 struct FStaticMeshBuildVertex;
 
-struct FConstants
+struct alignas(16) FConstants
 {
     FMatrix  MVP;
-    FVector4 Color;
+    FVector4 ConstantColor;
+    int      UseConstantColor;
 };
 
 class FD3D11SimpleMeshPassRenderer
@@ -24,7 +25,7 @@ class FD3D11SimpleMeshPassRenderer
     void RenderPrimitive(ID3D11Buffer *VertexBuffer, UINT NumVertices);
 
     void UpdateConstant(const FMatrix &World, const FMatrix &View, const FMatrix &Projection,
-                        const FVector4 &Color);
+                        const FVector4 &Color, bool UseConstantColor = false);
 
     ID3D11Buffer *CreateVertexBuffer(FStaticMeshBuildVertex *Vertices, UINT ByteWidth);
     void          ReleaseVertexBuffer(ID3D11Buffer *VertexBuffer);

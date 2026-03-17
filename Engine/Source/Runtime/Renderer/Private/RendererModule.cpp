@@ -5,6 +5,8 @@
 #include "StaticMeshResources.h"
 #include "StaticMeshSceneProxy.h"
 #include "UIManager.h"
+#include "EditorViewportTypes.h"
+#include <cassert>
 
 void FRendererModule::StartupModule(HWND hWnd)
 {
@@ -56,7 +58,9 @@ void FRendererModule::OnWindowResized(int32 InWidth, int32 InHeight)
     PickingPass.OnWindowResized(InWidth, InHeight);
 }
 
-void FRendererModule::RenderFrame(const FSceneView *InSceneView, const FVector4 &Color)
+void FRendererModule::RenderFrame(const FSceneView *InSceneView,
+                                  const FGizmoState &InGizmoState, 
+                                  const FVector4 &Color)
 {
     if (InSceneView == nullptr)
     {
@@ -64,7 +68,7 @@ void FRendererModule::RenderFrame(const FSceneView *InSceneView, const FVector4 
     }
 
     RenderWorld(InSceneView, Color);
-    RenderEditorOverlays(InSceneView);
+    RenderEditorOverlays(InSceneView, InGizmoState);
 }
 
 void FRendererModule::RenderWorld(const FSceneView *InSceneView, const FVector4 &Color)
@@ -105,7 +109,7 @@ void FRendererModule::RenderWorld(const FSceneView *InSceneView, const FVector4 
     }
 }
 
-void FRendererModule::RenderEditorOverlays(const FSceneView *InSceneView)
+void FRendererModule::RenderEditorOverlays(const FSceneView *InSceneView, const FGizmoState& InGizmoState)
 {
     if (InSceneView == nullptr)
     {
@@ -122,6 +126,28 @@ void FRendererModule::RenderEditorOverlays(const FSceneView *InSceneView)
     // 예시:
     // EditorOverlayRenderer.DrawGrid(*InSceneView, 1000.0f, 100.0f);
     // EditorOverlayRenderer.DrawWorldAxes(*InSceneView);
+
+    EditorOverlayRenderer.DrawGrid(*InSceneView, 2000.0f, 100.0f);
+    EditorOverlayRenderer.DrawWorldAxes(*InSceneView, 120.0f);
+    EditorOverlayRenderer.DrawTransformGizmo(*InSceneView, InGizmoState);
+
+    /*
+    if (bShowGrid)
+    {
+        EditorOverlayRenderer.DrawGrid(*InSceneView, 2000.0f, 100.0f);
+    }
+
+    if (bShowAxes)
+    {
+        EditorOverlayRenderer.DrawWorldAxes(*InSceneView, 120.0f);
+    }
+
+    if (bShowGizmo && GizmoState.bVisible)
+    {
+        EditorOverlayRenderer.DrawTransformGizmo(*InSceneView, GizmoState);
+    }
+    */
+}
 }
 
 void FRendererModule::RequestPick(const FSceneView* InSceneView, int32 MouseX, int32 MouseY)

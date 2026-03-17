@@ -4,10 +4,15 @@
 #include "Logging/LogMacros.h"
 #include "RendererModule.h"
 #include "Runtime/Core/CoreGlobals.h"
-#include "ThirdParty/imgui/imgui.h"
+#include "imgui.h"
 
 bool FEditorViewport::OnKeyDown(EKey Key, bool bIsRepeat)
 {
+    if (ImGui::GetIO().WantCaptureKeyboard)
+    {
+        return true;
+    }
+
     if (ViewportClient == nullptr)
     {
         return false;
@@ -28,6 +33,11 @@ bool FEditorViewport::OnKeyUp(EKey Key)
 
 bool FEditorViewport::OnMouseDown(EKey Button, int32 X, int32 Y)
 {
+    if (ImGui::GetIO().WantCaptureMouse)
+    {
+        return true;
+    }
+
     if (ViewportClient == nullptr)
     {
         return false;
