@@ -57,9 +57,7 @@ void FD3D11SimpleMeshPassRenderer::Initialize(FD3D11DynamicRHI *InRHI)
 
     CreateShader();
     CreateConstantBuffer();
-    CreateInstanceBuffer();
-
-
+    CreateInstanceBuffer(CurrentMaxInstanceNum);
 }
 
 void FD3D11SimpleMeshPassRenderer::Shutdown()
@@ -162,6 +160,9 @@ void FD3D11SimpleMeshPassRenderer::RenderInstance(ID3D11Buffer *VertexBuffer, UI
 
     const FInstanceDataArray &InstanceDataArray = InstanceMap[VertexBuffer];
     D3D11_MAPPED_SUBRESOURCE Mapped;
+
+    if (InstanceDataArray.Matrices.size() > CurrentMaxInstanceNum)
+        CreateInstanceBuffer(RoundUpToPowerOfTwo(InstanceDataArray.Matrices.size()));
 
     Hr = DeviceContext->Map(InstanceBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &Mapped);
 
@@ -326,8 +327,9 @@ void FD3D11SimpleMeshPassRenderer::CreateConstantBuffer()
     }
 }
 
-void FD3D11SimpleMeshPassRenderer::CreateInstanceBuffer()
+void FD3D11SimpleMeshPassRenderer::CreateInstanceBuffer(uint32 NewMaxInstanceNum)
 {
+    CurrentMaxInstanceNum = NewMaxInstanceNum;
     ID3D11Device *Device = GetDevice();
     if (Device == nullptr)
     {
