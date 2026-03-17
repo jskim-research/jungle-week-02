@@ -66,14 +66,11 @@ void FEditorOverlayRenderer::DrawGrid(const FSceneView &View, float HalfExtent, 
 // TODO: 무한한 길이로 수정 (화면 바로 바깥까지)
 void FEditorOverlayRenderer::DrawWorldAxes(const FSceneView &View, float AxisLength)
 {
-    // DrawLine(View, FVector(0.0f, 0.0f, 0.0f), FVector(AxisLength, 0.0f, 0.0f), WorldXAxisColor);
-    DrawLine(View, FVector(0.0f, 0.0f, 0.0f), FVector(AxisLength, 0.0f, 0.0f), FColor(1,0, 0, 1));
+    DrawLine(View, FVector(0.0f, 0.0f, 0.0f), FVector(AxisLength, 0.0f, 0.0f), WorldXAxisColor);
 
-    // DrawLine(View, FVector(0.0f, 0.0f, 0.0f), FVector(0.0f, AxisLength, 0.0f), WorldYAxisColor);
-    DrawLine(View, FVector(0.0f, 0.0f, 0.0f), FVector(0.0f, AxisLength, 0.0f), FColor(1, 0, 0, 1));
+    DrawLine(View, FVector(0.0f, 0.0f, 0.0f), FVector(0.0f, AxisLength, 0.0f), WorldYAxisColor);
 
-    // DrawLine(View, FVector(0.0f, 0.0f, 0.0f), FVector(0.0f, 0.0f, AxisLength), WorldZAxisColor);
-    DrawLine(View, FVector(0.0f, 0.0f, 0.0f), FVector(0.0f, 0.0f, AxisLength), FColor(1, 0, 0, 1));
+    DrawLine(View, FVector(0.0f, 0.0f, 0.0f), FVector(0.0f, 0.0f, AxisLength), WorldZAxisColor);
 }
 
 void FEditorOverlayRenderer::DrawTransformGizmo(const FSceneView  &View,
