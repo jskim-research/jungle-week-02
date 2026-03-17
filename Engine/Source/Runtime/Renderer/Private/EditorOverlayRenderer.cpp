@@ -447,9 +447,9 @@ void FEditorOverlayRenderer::DrawRotationGizmo(const FSceneView  &View,
     FVector XAxis, YAxis, ZAxis;
     GetGizmoAxes(GizmoState, XAxis, YAxis, ZAxis);
 
-    DrawRing(View, Origin, XAxis, Radius, Segments, GizmoXAxisColor);
-    DrawRing(View, Origin, YAxis, Radius, Segments, GizmoYAxisColor);
-    DrawRing(View, Origin, ZAxis, Radius, Segments, GizmoZAxisColor);
+    DrawRing(View, Origin, XAxis, Radius, Segments, XColor);
+    DrawRing(View, Origin, YAxis, Radius, Segments, YColor);
+    DrawRing(View, Origin, ZAxis, Radius, Segments, ZColor);
 }
 
 void FEditorOverlayRenderer::DrawScaleGizmo(const FSceneView &View, const FGizmoState &GizmoState)
@@ -468,14 +468,14 @@ void FEditorOverlayRenderer::DrawScaleGizmo(const FSceneView &View, const FGizmo
     FVector XAxis, YAxis, ZAxis;
     GetGizmoAxes(GizmoState, XAxis, YAxis, ZAxis);
 
-    DrawScaleHandle(View, Origin, XAxis, ShaftLength, ShaftRadius, HandleLength,
-                    HandleRadius, GizmoXAxisColor);
+    DrawScaleHandle(View, Origin, XAxis, ShaftLength, ShaftRadius, HandleLength, HandleRadius,
+                    XColor);
 
-    DrawScaleHandle(View, Origin, YAxis, ShaftLength, ShaftRadius, HandleLength,
-                    HandleRadius, GizmoYAxisColor);
+    DrawScaleHandle(View, Origin, YAxis, ShaftLength, ShaftRadius, HandleLength, HandleRadius,
+                    YColor);
 
-    DrawScaleHandle(View, Origin, ZAxis, ShaftLength, ShaftRadius, HandleLength,
-                    HandleRadius, GizmoZAxisColor);
+    DrawScaleHandle(View, Origin, ZAxis, ShaftLength, ShaftRadius, HandleLength, HandleRadius,
+                    ZColor);
 }
 
 void FEditorOverlayRenderer::DrawCylinderAxis(const FSceneView &View, const FVector &Origin,
