@@ -126,8 +126,9 @@ void FEditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState &Giz
         Line Draw
     */
     if (Lines.empty())
-        return;
+    {
 
+    }
     const uint32 LineVertexNum = Lines.size() * 2;
 
     // 버퍼 크기 체크 (필요하면 재생성)
