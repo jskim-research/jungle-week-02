@@ -57,12 +57,13 @@ namespace
         const float     YawRad = DegToRad(Rotation.Yaw);
         const float     PitchRad = DegToRad(Rotation.Pitch);
 
-        const float CY = std::cos(YawRad);
         const float SY = std::sin(YawRad);
-        const float CP = std::cos(PitchRad);
+        const float CY = std::cos(YawRad);
         const float SP = std::sin(PitchRad);
+        const float CP = std::cos(PitchRad);
 
-        FVector Forward(CP * CY, CP * SY, SP);
+        // Y-Up System: Pitch 0 rotates in X-Z plane, Pitch 90 looks at +Y (UP)
+        FVector Forward(CP * SY, SP, CP * CY);
         Forward.Normalize();
         return Forward;
     }
@@ -207,9 +208,7 @@ void FEditorViewportClient::SetCameraLocation(const FVector &InLocation)
 
 void FEditorViewportClient::SetCameraRotation(const FRotator &InRotation)
 {
-    FRotator Rotation = InRotation;
-    Rotation.Pitch = Clamp(Rotation.Pitch, Config.MinPitchDegrees, Config.MaxPitchDegrees);
-    CameraTransform.SetRotation(Rotation);
+    CameraTransform.SetRotation(InRotation);
     ResetVelocity();
 }
 
@@ -218,7 +217,7 @@ void FEditorViewportClient::SetCameraRotation(float InYawDegrees, float InPitchD
 {
     FRotator Rotation;
     Rotation.Yaw = InYawDegrees;
-    Rotation.Pitch = Clamp(InPitchDegrees, Config.MinPitchDegrees, Config.MaxPitchDegrees);
+    Rotation.Pitch = InPitchDegrees;
     Rotation.Roll = InRollDegrees;
 
     CameraTransform.SetRotation(Rotation);
@@ -407,8 +406,8 @@ bool FEditorViewportClient::CapturedMouseMove(int32 DeltaX, int32 DeltaY)
     if (bRightMouseDown)
     {
         Input.ControlMode = EEditorCameraControlMode::Rotate;
-        Input.YawDelta += static_cast<float>(-DeltaY);
-        Input.PitchDelta += static_cast<float>(-DeltaX);
+        Input.YawDelta += static_cast<float>(DeltaX);
+        Input.PitchDelta += static_cast<float>(-DeltaY);
         return true;
     }
 
@@ -672,7 +671,6 @@ void FEditorViewportClient::UpdateRotation(float InDeltaTime)
 
     Rotation.Yaw += Input.YawDelta * Config.RotationSpeed;
     Rotation.Pitch += Input.PitchDelta * Config.RotationSpeed;
-    Rotation.Pitch = ClampFloat(Rotation.Pitch, Config.MinPitchDegrees, Config.MaxPitchDegrees);
     Rotation.Roll = 0.0f;
 
     CameraTransform.SetRotation(Rotation);
