@@ -212,6 +212,12 @@ namespace
         const float WorldUnitsPerPixel = SampleWorldDistance / SafeScreenLen;
         return ClampFloat(WorldUnitsPerPixel, MinWorldUnitsPerPixel, MaxWorldUnitsPerPixel);
     }
+
+    float ClampScaleValue(float InScale)
+    {
+        constexpr float MinScale = 0.01f;
+        return (std::max)(InScale, MinScale);
+    }
 } // namespace
 
 namespace
@@ -412,6 +418,17 @@ bool FEditorViewportClient::InputKey(EKey Key, EInputEvent Event)
         }
         break;
 
+    case EKey::LeftShift:
+        if (Event == EInputEvent::Pressed || Event == EInputEvent::Repeat)
+        {
+            bScaleUniformModifier = true;
+        }
+        else if (Event == EInputEvent::Released)
+        {
+            bScaleUniformModifier = false;
+        }
+        break;
+
     default:
         return false;
     }
@@ -516,6 +533,9 @@ void FEditorViewportClient::Tick(float DeltaTime)
                     DragStartActorRotation = (SelectedActor != nullptr)
                                                  ? SelectedActor->GetActorRotation()
                                                  : GizmoState.Rotation;
+                    DragStartActorScale = (SelectedActor != nullptr)
+                                              ? SelectedActor->GetActorScale3D()
+                                              : FVector(1.0f, 1.0f, 1.0f);
                 }
             }
             else
@@ -639,6 +659,79 @@ void FEditorViewportClient::UpdateGizmoDrag(int32 InMouseX, int32 InMouseY)
 
         SelectedActor->SetActorRotation(NewRotationMatrix.ToRotator());
         GizmoState.Rotation = SelectedActor->GetActorRotation();
+        return;
+    }
+
+        if (GizmoState.Mode == EGizmoMode::Scale)
+    {
+        const FVector AxisDir = GetAxisDirection(GizmoState.ActiveAxis, GizmoState);
+        if (AxisDir.LengthSquare() <= 0.0f)
+        {
+            return;
+        }
+
+        float OriginScreenX = 0.0f;
+        float OriginScreenY = 0.0f;
+        float AxisEndScreenX = 0.0f;
+        float AxisEndScreenY = 0.0f;
+
+        if (!ProjectToScreen(*SceneView, DragStartActorLocation, OriginScreenX, OriginScreenY) ||
+            !ProjectToScreen(*SceneView, DragStartActorLocation + AxisDir, AxisEndScreenX,
+                             AxisEndScreenY))
+        {
+            return;
+        }
+
+        const float ScreenAxisX = AxisEndScreenX - OriginScreenX;
+        const float ScreenAxisY = AxisEndScreenY - OriginScreenY;
+        const float ScreenAxisLenSq = ScreenAxisX * ScreenAxisX + ScreenAxisY * ScreenAxisY;
+        if (ScreenAxisLenSq <= 0.0001f)
+        {
+            return;
+        }
+
+        const float InvScreenAxisLen = 1.0f / std::sqrt(ScreenAxisLenSq);
+        const float ScreenAxisNX = ScreenAxisX * InvScreenAxisLen;
+        const float ScreenAxisNY = ScreenAxisY * InvScreenAxisLen;
+
+        const float MouseDeltaX = static_cast<float>(InMouseX - DragStartMouseX);
+        const float MouseDeltaY = static_cast<float>(InMouseY - DragStartMouseY);
+        const float PixelAlongAxis = MouseDeltaX * ScreenAxisNX + MouseDeltaY * ScreenAxisNY;
+
+        const float WorldUnitsPerPixel =
+            ComputeStableWorldUnitsPerPixel(*SceneView, DragStartActorLocation, AxisDir);
+        const float WorldDistance = PixelAlongAxis * WorldUnitsPerPixel;
+
+        constexpr float ScaleSensitivity = 0.05f;
+        const float     ScaleDelta = WorldDistance * ScaleSensitivity;
+
+        FVector NewScale = DragStartActorScale;
+
+        if (bScaleUniformModifier)
+        {
+            NewScale.X = ClampScaleValue(DragStartActorScale.X + ScaleDelta);
+            NewScale.Y = ClampScaleValue(DragStartActorScale.Y + ScaleDelta);
+            NewScale.Z = ClampScaleValue(DragStartActorScale.Z + ScaleDelta);
+        }
+        else
+        {
+            switch (GizmoState.ActiveAxis)
+            {
+            case EGizmoAxis::X:
+                NewScale.X = ClampScaleValue(DragStartActorScale.X + ScaleDelta);
+                break;
+            case EGizmoAxis::Y:
+                NewScale.Y = ClampScaleValue(DragStartActorScale.Y + ScaleDelta);
+                break;
+            case EGizmoAxis::Z:
+                NewScale.Z = ClampScaleValue(DragStartActorScale.Z + ScaleDelta);
+                break;
+            default:
+                return;
+            }
+        }
+
+        SelectedActor->SetActorScale3D(NewScale);
         return;
     }
 
@@ -872,5 +965,6 @@ void FEditorViewportClient::ResetInputState()
     bLeftMouseDown = false;
     bRightMouseDown = false;
     bMiddleMouseDown = false;
+    bScaleUniformModifier = false;
     EndGizmoDrag();
 }

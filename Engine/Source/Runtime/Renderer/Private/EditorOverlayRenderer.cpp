@@ -514,7 +514,7 @@ void FEditorOverlayRenderer::DrawRing(const FSceneView &View, const FVector &Cen
     FVector Tangent, Bitangent;
     BuildPerpendicularBasis(Normal, Tangent, Bitangent);
 
-    constexpr float RingThickness = 1.2f;
+    constexpr float RingThickness = 3.0f;
 
     for (int32 Index = 0; Index < Segments; ++Index)
     {

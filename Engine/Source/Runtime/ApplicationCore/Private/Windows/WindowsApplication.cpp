@@ -328,6 +328,8 @@ EKey FWindowsApplication::TranslateKey(WPARAM InWParam) const
         return EKey::F;
     case 'L':
         return EKey::L;
+    case VK_SHIFT:
+        return EKey::LeftShift;
     case VK_SPACE:
         return EKey::SpaceBar;
     default:

@@ -15,6 +15,7 @@ enum class EKey
     E,
     F,
     L,
+    LeftShift,
 
     LeftMouseButton,
     RightMouseButton,

@@ -121,6 +121,9 @@ class FEditorViewportClient
     bool    bIsDraggingGizmo = false;
     FVector DragStartActorLocation = FVector(0.0f, 0.0f, 0.0f);
     FRotator DragStartActorRotation = FRotator(0.0f, 0.0f, 0.0f);
+    FVector  DragStartActorScale = FVector(1.0f, 1.0f, 1.0f);
     int32   DragStartMouseX = 0;
     int32   DragStartMouseY = 0;
+
+    bool bScaleUniformModifier = false;
 };
