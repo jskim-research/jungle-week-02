@@ -14,7 +14,6 @@ template <typename T> T *NewObject(const UClass *Class)
     
     void *Memory = FMemory::Malloc(Class->GetClassSize());
     // 생성자를 호출해 할당받은 메모리 초기화
-    T *Obj = new (Memory) T();
-    Obj->UUID = UEngineStatics::GenUUID();
-    return Obj;
+    return new (Memory) T();
+    
 }

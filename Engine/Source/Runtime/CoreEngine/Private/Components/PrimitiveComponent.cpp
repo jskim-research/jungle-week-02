@@ -3,6 +3,12 @@
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "Runtime/Renderer/Public/Scene.h"
+#include "EngineStatics.h"
+
+ UPrimitiveComponent::UPrimitiveComponent() 
+ { 
+     UUID = UEngineStatics::GenUUID();
+ }
 
 UClass *UPrimitiveComponent::StaticClass()
 {
