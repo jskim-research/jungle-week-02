@@ -13,5 +13,5 @@ class UCubeComp : public UPrimitiveComponent
   public:
     void OnRegister() override;
     // todo: 기본값 설정
-    FVector BoxExtent;
+    FVector BoxExtent = {50.f, 50.f, 50.f};
 };

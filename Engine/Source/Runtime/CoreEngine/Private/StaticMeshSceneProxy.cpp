@@ -91,6 +91,6 @@ FStaticMeshSceneProxy::FStaticMeshSceneProxy(const UPlaneComp *InComponent)
     // PlaneComp에 별도 크기 프로퍼티가 없으면 일단 추가 스케일 없이 사용
     // 필요하면 아래처럼 Size 같은 멤버를 추가해서 반영 가능
     //
-    // const FVector2D Size = InComponent->PlaneSize;
-    // ModelMatrix = ModelMatrix * MakeScaleMatrix(FVector(Size.X, Size.Y, 1.0f));
+    const FVector Size = InComponent->Extent;
+     ModelMatrix = ModelMatrix * MakeScaleMatrix(FVector(Size.X, Size.Y, 1.0f));
 }

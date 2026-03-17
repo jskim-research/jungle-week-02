@@ -49,7 +49,6 @@ void SPropertyPanel::Render()
         return;
     }
 
-    UE_LOG(LogProperty, Log, "PickedActor: %s", PickedActor->GetClass()->GetName());
     PrimitivePos = PickedActor->GetActorLocation();
     ImGui::InputFloat3("Translation", &PrimitivePos.X, "%.3f");
     if (ImGui::IsItemDeactivatedAfterEdit())
