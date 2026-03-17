@@ -120,6 +120,7 @@ class FEditorViewportClient
     bool    bPendingLeftPressPick = false;
     bool    bIsDraggingGizmo = false;
     FVector DragStartActorLocation = FVector(0.0f, 0.0f, 0.0f);
+    FRotator DragStartActorRotation = FRotator(0.0f, 0.0f, 0.0f);
     int32   DragStartMouseX = 0;
     int32   DragStartMouseY = 0;
 };
