@@ -5,6 +5,8 @@
 #include "Math/Matrix.h"
 #include "RendererModule.h"
 #include "Runtime/Core/CoreGlobals.h"
+#include "Runtime/CoreEngine/Public/Components/PrimitiveComponent.h"
+#include "Runtime/CoreEngine/Public/Engine/World.h"
 #include "SceneView.h"
 #include <algorithm>
 #include <cmath>
@@ -290,11 +292,16 @@ bool FEditorViewportClient::CapturedMouseMove(int32 DeltaX, int32 DeltaY)
 
 void FEditorViewportClient::ProcessClick(int32 X, int32 Y)
 {
-    (void)X;
-    (void)Y;
+    UE_LOG(LogEditor, Log, "Pick Request: Mouse (%d, %d)", X, Y);
 
-    SelectedActor = nullptr;
-    UpdateGizmoFromSelection();
+    if (GRenderer)
+    {
+        GRenderer->RequestPick(SceneView, X, Y);
+    }
+    else
+    {
+        UE_LOG(LogEditor, Warning, "Pick Request failed: Renderer is null");
+    }
 }
 
 EPointerReleaseType FEditorViewportClient::GetReleaseType(int32 X, int32 Y) const
@@ -310,6 +317,41 @@ EPointerReleaseType FEditorViewportClient::GetReleaseType(int32 X, int32 Y) cons
 void FEditorViewportClient::Tick(float DeltaTime)
 {
     UpdateCamera(DeltaTime);
+
+    if (GRenderer)
+    {
+        uint32 PickId = 0;
+        if (GRenderer->TryConsumePickResult(PickId))
+        {
+            UE_LOG(LogEditor, Log, "Pick Result Received: PickId=%u", PickId);
+
+            SelectedActor = nullptr;
+            SelectedComponent = nullptr;
+
+            if (PickId > 0 && World)
+            {
+                SelectedComponent = World->FindComponentByPickId(PickId);
+                if (SelectedComponent)
+                {
+                    SelectedActor = SelectedComponent->GetOwner();
+                    if (SelectedActor)
+                    {
+                        UE_LOG(LogEditor, Log, "Successfully Picked Actor! [UUID: %u] [Address: %p]",
+                               SelectedActor->UUID, SelectedActor);
+                    }
+                }
+                else
+                {
+                    UE_LOG(LogEditor, Warning, "PickId %u received, but component not found in World map", PickId);
+                }
+            }
+            else
+            {
+                UE_LOG(LogEditor, Log, "No object picked (Background/Sky)");
+            }
+        }
+    }
+
     UpdateGizmoFromSelection();
 
     const FVector &L = CameraTransform.GetLocation();
