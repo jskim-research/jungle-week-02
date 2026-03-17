@@ -6,6 +6,7 @@
 #include "StaticMeshSceneProxy.h"
 #include "UIManager.h"
 #include "EditorViewportTypes.h"
+#include "Engine\Source\Runtime\Core\Public\HAL\Platform.h"
 #include <cassert>
 
 void FRendererModule::StartupModule(HWND hWnd)
@@ -152,9 +153,10 @@ void FRendererModule::RenderEditorOverlays(const FSceneView *InSceneView, const 
     EditorOverlayRenderer.Draw(*InSceneView, InGizmoState);
 }
 
-void FRendererModule::RequestPick(const FSceneView* InSceneView, int32 MouseX, int32 MouseY)
+void FRendererModule::RequestPick(const FSceneView *InSceneView, int32 MouseX, int32 MouseY,
+                                  const FGizmoState &InGizmoState)
 {
-    PickingPass.RequestPick(Scene, InSceneView, MouseX, MouseY);
+    PickingPass.RequestPick(Scene, InSceneView, MouseX, MouseY, InGizmoState);
 }
 
 bool FRendererModule::TryConsumePickResult(uint32& OutPickId)
