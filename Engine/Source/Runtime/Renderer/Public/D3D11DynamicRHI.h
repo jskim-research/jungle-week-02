@@ -73,5 +73,5 @@ class FD3D11DynamicRHI
     ID3D11RasterizerState *RasterizerState = nullptr;
     D3D11_VIEWPORT         ViewportInfo = {};
 
-    FLOAT ClearColor[4] = {0.25f, 0.25f, 0.25f, 1.0f};
+    FLOAT ClearColor[4] = {0.025f, 0.025f, 0.025f, 1.0f};
 };
