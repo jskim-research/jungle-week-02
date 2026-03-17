@@ -128,7 +128,7 @@ void FRendererModule::RenderEditorOverlays(const FSceneView *InSceneView, const 
     // EditorOverlayRenderer.DrawWorldAxes(*InSceneView);
 
     EditorOverlayRenderer.DrawGrid(*InSceneView, 2000.0f, 100.0f);
-    EditorOverlayRenderer.DrawWorldAxes(*InSceneView, 120.0f);
+    EditorOverlayRenderer.DrawWorldAxes(*InSceneView);
     EditorOverlayRenderer.DrawTransformGizmo(*InSceneView, InGizmoState);
 
     /*

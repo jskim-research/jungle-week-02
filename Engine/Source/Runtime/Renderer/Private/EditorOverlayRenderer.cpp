@@ -2,13 +2,13 @@
 #include "D3D11DynamicRHI.h"
 #include "D3D11SimpleMeshPassRenderer.h"
 #include "EditorViewportClient.h"
+#include "Math/MathConstants.h"
 #include "SceneView.h"
-#include <cmath>
 #include <cassert>
+#include <cmath>
 
 namespace
 {
-    constexpr float Pi = 3.14159265358979323846f;
     constexpr float FullAlpha = 1.0f;
 
     const FColor GridMinorLineColor(0.25f, 0.25f, 0.25f, FullAlpha);
@@ -21,6 +21,94 @@ namespace
     const FColor GizmoXAxisColor(1.0f, 0.15f, 0.15f, FullAlpha);
     const FColor GizmoYAxisColor(0.15f, 1.0f, 0.15f, FullAlpha);
     const FColor GizmoZAxisColor(0.25f, 0.55f, 1.0f, FullAlpha);
+} // namespace
+
+namespace
+{
+    constexpr int32 AxisRefineSteps = 24;
+    constexpr float AxisInitialSearchLength = 1000.0f;
+
+    FVector FindAxisVisibilityBoundary(const FSceneView &View, const FVector &Origin,
+                                       const FVector &AxisDirection, float VisibleT,
+                                       float NonVisibleT)
+    {
+        FVector Dir = AxisDirection;
+        Dir.Normalize();
+
+        float VisibleBoundT = VisibleT;
+        float NonVisibleBoundT = NonVisibleT;
+
+        // Origin + Dir * VisibleBoundT    는 visible
+        // Origin + Dir * NonVisibleBoundT 는 non-visible
+        for (int32 Step = 0; Step < AxisRefineSteps; ++Step)
+        {
+            const float MidT = 0.5f * (VisibleBoundT + NonVisibleBoundT);
+
+            if (View.IsWorldPointVisible(Origin + Dir * MidT))
+            {
+                VisibleBoundT = MidT;
+            }
+            else
+            {
+                NonVisibleBoundT = MidT;
+            }
+        }
+
+        return Origin + Dir * VisibleBoundT;
+    }
+
+    FVector FindVisibleEndOfAxis(const FSceneView &View, const FVector &Origin,
+                                 const FVector &AxisDirection)
+    {
+        FVector Dir = AxisDirection;
+        Dir.Normalize();
+
+        float VisibleT = 0.0f;
+        float NonVisibleT = AxisInitialSearchLength;
+
+        // visible / non-visible 구간 찾기
+        for (int32 Expand = 0; Expand < 12; ++Expand)
+        {
+            if (!View.IsWorldPointVisible(Origin + Dir * NonVisibleT))
+            {
+                break;
+            }
+
+            VisibleT = NonVisibleT;
+            NonVisibleT *= 2.0f;
+        }
+
+        return FindAxisVisibilityBoundary(View, Origin, Dir, VisibleT, NonVisibleT);
+    }
+
+    FVector FindVisibleStartOfAxis(const FSceneView &View, const FVector &Origin,
+                                   const FVector &AxisDirection)
+    {
+        FVector Dir = AxisDirection;
+        Dir.Normalize();
+
+        if (View.IsWorldPointVisible(Origin))
+        {
+            return Origin;
+        }
+
+        float NonVisibleT = 0.0f;
+        float VisibleT = AxisInitialSearchLength;
+
+        // non-visible / visible 구간 찾기
+        for (int32 Expand = 0; Expand < 12; ++Expand)
+        {
+            if (View.IsWorldPointVisible(Origin + Dir * VisibleT))
+            {
+                break;
+            }
+
+            NonVisibleT = VisibleT;
+            VisibleT *= 2.0f;
+        }
+
+        return FindAxisVisibilityBoundary(View, Origin, Dir, VisibleT, NonVisibleT);
+    }
 } // namespace
 
 struct FDebugLineVertex
@@ -101,12 +189,40 @@ void FEditorOverlayRenderer::DrawGrid(const FSceneView &View, float HalfExtent, 
     }
 }
 
-// TODO: 무한한 길이로 수정 (화면 바로 바깥까지)
-void FEditorOverlayRenderer::DrawWorldAxes(const FSceneView &View, float AxisLength)
+void FEditorOverlayRenderer::DrawWorldAxes(const FSceneView &View)
 {
-    DrawLine(View, FVector(0.0f, 0.0f, 0.0f), FVector(AxisLength, 0.0f, 0.0f), WorldXAxisColor);
-    DrawLine(View, FVector(0.0f, 0.0f, 0.0f), FVector(0.0f, AxisLength, 0.0f), WorldYAxisColor);
-    DrawLine(View, FVector(0.0f, 0.0f, 0.0f), FVector(0.0f, 0.0f, AxisLength), WorldZAxisColor);
+    const FVector Origin(0.0f, 0.0f, 0.0f);
+
+    const FVector XAxis(1.0f, 0.0f, 0.0f);
+    const FVector YAxis(0.0f, 1.0f, 0.0f);
+    const FVector ZAxis(0.0f, 0.0f, 1.0f);
+
+    const bool bOriginVisible = View.IsWorldPointVisible(Origin);
+
+    if (bOriginVisible)
+    {
+        const FVector XEnd = FindVisibleEndOfAxis(View, Origin, XAxis);
+        const FVector YEnd = FindVisibleEndOfAxis(View, Origin, YAxis);
+        const FVector ZEnd = FindVisibleEndOfAxis(View, Origin, ZAxis);
+
+        DrawLine(View, Origin, XEnd, WorldXAxisColor);
+        DrawLine(View, Origin, YEnd, WorldYAxisColor);
+        DrawLine(View, Origin, ZEnd, WorldZAxisColor);
+    }
+    else
+    {
+        const FVector XStart = FindVisibleStartOfAxis(View, Origin, XAxis);
+        const FVector YStart = FindVisibleStartOfAxis(View, Origin, YAxis);
+        const FVector ZStart = FindVisibleStartOfAxis(View, Origin, ZAxis);
+
+        const FVector XEnd = FindVisibleEndOfAxis(View, XStart, XAxis);
+        const FVector YEnd = FindVisibleEndOfAxis(View, YStart, YAxis);
+        const FVector ZEnd = FindVisibleEndOfAxis(View, ZStart, ZAxis);
+
+        DrawLine(View, XStart, XEnd, WorldXAxisColor);
+        DrawLine(View, YStart, YEnd, WorldYAxisColor);
+        DrawLine(View, ZStart, ZEnd, WorldZAxisColor);
+    }
 }
 
 void FEditorOverlayRenderer::DrawTransformGizmo(const FSceneView  &View,
