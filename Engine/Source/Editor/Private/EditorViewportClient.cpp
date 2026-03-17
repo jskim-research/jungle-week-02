@@ -90,6 +90,79 @@ namespace
         Up.Normalize();
         return Up;
     }
+
+    FVector GetAxisDirection(EGizmoAxis InAxis)
+    {
+        switch (InAxis)
+        {
+        case EGizmoAxis::X:
+            return FVector(1.0f, 0.0f, 0.0f);
+        case EGizmoAxis::Y:
+            return FVector(0.0f, 1.0f, 0.0f);
+        case EGizmoAxis::Z:
+            return FVector(0.0f, 0.0f, 1.0f);
+        default:
+            return FVector::Zero;
+        }
+    }
+
+    FVector4 TransformPoint(const FVector4 &InPoint, const FMatrix &InMatrix)
+    {
+        return FVector4(
+            InPoint.X * InMatrix.M[0][0] + InPoint.Y * InMatrix.M[1][0] + InPoint.Z * InMatrix.M[2][0] +
+                InPoint.W * InMatrix.M[3][0],
+            InPoint.X * InMatrix.M[0][1] + InPoint.Y * InMatrix.M[1][1] + InPoint.Z * InMatrix.M[2][1] +
+                InPoint.W * InMatrix.M[3][1],
+            InPoint.X * InMatrix.M[0][2] + InPoint.Y * InMatrix.M[1][2] + InPoint.Z * InMatrix.M[2][2] +
+                InPoint.W * InMatrix.M[3][2],
+            InPoint.X * InMatrix.M[0][3] + InPoint.Y * InMatrix.M[1][3] + InPoint.Z * InMatrix.M[2][3] +
+                InPoint.W * InMatrix.M[3][3]);
+    }
+
+    bool ProjectToScreen(const FSceneView &InSceneView, const FVector &InWorld, float &OutX, float &OutY)
+    {
+        const float ViewWidth = InSceneView.GetCameraWidth();
+        const float ViewHeight = InSceneView.GetCameraHeight();
+        if (ViewWidth <= 1.0f || ViewHeight <= 1.0f)
+        {
+            return false;
+        }
+
+        const FMatrix VP = InSceneView.GetCameraMatrix() * InSceneView.GetProjectionMatrix();
+        const FVector4 Clip = TransformPoint(FVector4(InWorld, 1.0f), VP);
+        if (std::abs(Clip.W) <= 0.000001f)
+        {
+            return false;
+        }
+
+        const float InvW = 1.0f / Clip.W;
+        const float NdcX = Clip.X * InvW;
+        const float NdcY = Clip.Y * InvW;
+
+        OutX = (NdcX * 0.5f + 0.5f) * ViewWidth;
+        OutY = (1.0f - (NdcY * 0.5f + 0.5f)) * ViewHeight;
+        return true;
+    }
+} // namespace
+
+namespace
+{
+    constexpr uint32 GizmoPickMask = 0x80000000u;
+    constexpr uint32 GizmoModeShift = 8u;
+    constexpr uint32 GizmoAxisMask = 0xFFu;
+
+    uint32 MakeGizmoPickId(EGizmoMode InMode, EGizmoAxis InAxis)
+    {
+        return GizmoPickMask | (static_cast<uint32>(InMode) << GizmoModeShift) |
+               static_cast<uint32>(InAxis);
+    }
+
+    bool IsGizmoPickId(uint32 InPickId) { return (InPickId & GizmoPickMask) != 0u; }
+
+    EGizmoAxis DecodeGizmoAxis(uint32 InPickId)
+    {
+        return static_cast<EGizmoAxis>(InPickId & GizmoAxisMask);
+    }
 } // namespace
 
 void FEditorViewportClient::SetCameraLocation(const FVector &InLocation)
@@ -238,10 +311,17 @@ bool FEditorViewportClient::InputKey(EKey Key, EInputEvent Event)
             bLeftMouseDown = true;
             MouseDownX = LastMouseX;
             MouseDownY = LastMouseY;
+
+            bPendingLeftPressPick = true;
+            if (GRenderer != nullptr)
+            {
+                GRenderer->RequestPick(SceneView, LastMouseX, LastMouseY, GizmoState);
+            }
         }
         else if (Event == EInputEvent::Released)
         {
             bLeftMouseDown = false;
+            EndGizmoDrag();
         }
         break;
 
@@ -266,6 +346,13 @@ bool FEditorViewportClient::MouseMove(int32 X, int32 Y)
 {
     LastMouseX = X;
     LastMouseY = Y;
+
+    if (bLeftMouseDown && bIsDraggingGizmo)
+    {
+        UpdateGizmoDrag(X, Y);
+        return true;
+    }
+
     return bLeftMouseDown || bRightMouseDown || bMiddleMouseDown;
 }
 
@@ -296,7 +383,7 @@ void FEditorViewportClient::ProcessClick(int32 X, int32 Y)
 
     if (GRenderer)
     {
-        GRenderer->RequestPick(SceneView, X, Y);
+        GRenderer->RequestPick(SceneView, X, Y, GizmoState);
     }
     else
     {
@@ -323,32 +410,55 @@ void FEditorViewportClient::Tick(float DeltaTime)
         uint32 PickId = 0;
         if (GRenderer->TryConsumePickResult(PickId))
         {
-            UE_LOG(LogEditor, Log, "Pick Result Received: PickId=%u", PickId);
-
-            SelectedActor = nullptr;
-            SelectedComponent = nullptr;
-
-            if (PickId > 0 && World)
+            if (IsGizmoPickId(PickId))
             {
-                SelectedComponent = World->FindComponentByPickId(PickId);
-                if (SelectedComponent)
+                GizmoState.ActiveAxis = DecodeGizmoAxis(PickId);
+                UE_LOG(LogEditor, Log, "Gizmo picked!!!");
+
+                if (bLeftMouseDown)
                 {
-                    SelectedActor = SelectedComponent->GetOwner();
-                    if (SelectedActor)
-                    {
-                        UE_LOG(LogEditor, Log, "Successfully Picked Actor! [UUID: %u] [Address: %p]",
-                               SelectedActor->UUID, SelectedActor);
-                    }
-                }
-                else
-                {
-                    UE_LOG(LogEditor, Warning, "PickId %u received, but component not found in World map", PickId);
+                    bIsDraggingGizmo = true;
+                    DragStartMouseX = LastMouseX;
+                    DragStartMouseY = LastMouseY;
+                    DragStartActorLocation = (SelectedActor != nullptr) ? SelectedActor->GetActorLocation()
+                                                                        : GizmoState.Origin;
                 }
             }
             else
             {
-                UE_LOG(LogEditor, Log, "No object picked (Background/Sky)");
+                if (!bLeftMouseDown)
+                {
+                    GizmoState.ActiveAxis = EGizmoAxis::None;
+                    SelectedActor = nullptr;
+                    SelectedComponent = nullptr;
+
+                    if (PickId > 0 && World)
+                    {
+                        SelectedComponent = World->FindComponentByPickId(PickId);
+                        if (SelectedComponent)
+                        {
+                            SelectedActor = SelectedComponent->GetOwner();
+                            if (SelectedActor)
+                            {
+                                UE_LOG(LogEditor, Log,
+                                       "Successfully Picked Actor! [UUID: %u] [Address: %p]",
+                                       SelectedActor->UUID, SelectedActor);
+                            }
+                        }
+                        else
+                        {
+                            UE_LOG(LogEditor, Warning,
+                                   "PickId %u received, but component not found in World map", PickId);
+                        }
+                    }
+                    else
+                    {
+                        UE_LOG(LogEditor, Log, "No object picked (Background/Sky)");
+                    }
+                }
             }
+
+            bPendingLeftPressPick = false;
         }
     }
 
@@ -542,4 +652,5 @@ void FEditorViewportClient::ResetInputState()
     bLeftMouseDown = false;
     bRightMouseDown = false;
     bMiddleMouseDown = false;
+    EndGizmoDrag();
 }
