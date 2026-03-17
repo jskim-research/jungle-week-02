@@ -10,9 +10,7 @@ struct FStaticMeshBuildVertex;
 
 struct FConstants
 {
-    FMatrix  World;
-    FMatrix  View;
-    FMatrix  Projection;
+    FMatrix  MVP;
     FVector4 Color;
 };
 

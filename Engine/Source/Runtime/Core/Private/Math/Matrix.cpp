@@ -65,6 +65,24 @@ FMatrix FMatrix::operator*(const FMatrix &m)
     return tmp;
 }
 
+
+FMatrix FMatrix::operator *(const FMatrix &m) const {
+
+    FMatrix tmp;
+    for (int i = 0; i < 4; ++i)
+    {
+        for (int j = 0; j < 4; ++j)
+        {
+            tmp.M[i][j] = 0.0f;
+            for (int k = 0; k < 4; ++k)
+            {
+                tmp.M[i][j] += M[i][k] * m.M[k][j];
+            }
+        }
+    }
+    return tmp;
+}
+
 FMatrix FMatrix::operator*=(const FMatrix &m)
 {
     *this = *this * m;

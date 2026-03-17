@@ -121,10 +121,9 @@ void FD3D11SimpleMeshPassRenderer::UpdateConstant(const FMatrix &World, const FM
         return;
     }
 
+    FMatrix    MVP = World * View * Projection;
     FConstants Constants = {};
-    Constants.World = World;
-    Constants.View = View;
-    Constants.Projection = Projection;
+    Constants.MVP = MVP;
     Constants.Color = Color;
 
     DeviceContext->UpdateSubresource(ConstantBuffer, 0, nullptr, &Constants, 0, 0);

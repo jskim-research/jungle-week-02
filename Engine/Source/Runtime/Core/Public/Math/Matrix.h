@@ -19,6 +19,7 @@ struct FMatrix
     void SetIdentity();
 
     FMatrix operator*(const FMatrix &m);
+    FMatrix operator*(const FMatrix &m) const;
     FMatrix operator*=(const FMatrix &m);
 
     float   Determinant() const;
