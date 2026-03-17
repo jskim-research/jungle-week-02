@@ -65,8 +65,8 @@ FMatrix FMatrix::operator*(const FMatrix &m)
     return tmp;
 }
 
-
-FMatrix FMatrix::operator *(const FMatrix &m) const {
+FMatrix FMatrix::operator*(const FMatrix &m) const
+{
 
     FMatrix tmp;
     for (int i = 0; i < 4; ++i)
@@ -87,6 +87,16 @@ FMatrix FMatrix::operator*=(const FMatrix &m)
 {
     *this = *this * m;
     return *this;
+}
+
+FVector4 FMatrix::operator*(const FVector4 &V) const
+{
+    FVector4 Out;
+    Out.X = M[0][0] * V.X + M[0][1] * V.Y + M[0][2] * V.Z + M[0][3] * V.W;
+    Out.Y = M[1][0] * V.X + M[1][1] * V.Y + M[1][2] * V.Z + M[1][3] * V.W;
+    Out.Z = M[2][0] * V.X + M[2][1] * V.Y + M[2][2] * V.Z + M[2][3] * V.W;
+    Out.W = M[3][0] * V.X + M[3][1] * V.Y + M[3][2] * V.Z + M[3][3] * V.W;
+    return Out;
 }
 
 float FMatrix::Determinant() const

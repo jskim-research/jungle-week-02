@@ -208,7 +208,7 @@ void FEditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState &Giz
 
     FDebugTriangleVertex *TriangleDest = (FDebugTriangleVertex *)Mapped.pData;
 
-    for (const FDebugTriangle& Triangle : Triangles)
+    for (const FDebugTriangle &Triangle : Triangles)
     {
         for (int32 i = 0; i < 3; i++)
         {
@@ -234,7 +234,6 @@ void FEditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState &Giz
     Context->Draw(TriangleVertexNum, 0);
 
     Triangles.clear();
-   
 }
 
 void FEditorOverlayRenderer::DrawTranslationGizmo(const FSceneView  &View,
@@ -313,8 +312,10 @@ void FEditorOverlayRenderer::DrawCylinderAxis(const FSceneView &View, const FVec
 
     for (int32 Index = 0; Index < Segments; ++Index)
     {
-        const float T0 = (2.0f * Pi * static_cast<float>(Index)) / static_cast<float>(Segments);
-        const float T1 = (2.0f * Pi * static_cast<float>(Index + 1)) / static_cast<float>(Segments);
+        const float T0 =
+            (2.0f * Math::Pi * static_cast<float>(Index)) / static_cast<float>(Segments);
+        const float T1 =
+            (2.0f * Math::Pi * static_cast<float>(Index + 1)) / static_cast<float>(Segments);
 
         const FVector Radial0 = Tangent * std::cos(T0) + Bitangent * std::sin(T0);
         const FVector Radial1 = Tangent * std::cos(T1) + Bitangent * std::sin(T1);
@@ -345,8 +346,10 @@ void FEditorOverlayRenderer::DrawConeAxis(const FSceneView &View, const FVector 
 
     for (int32 Index = 0; Index < Segments; ++Index)
     {
-        const float T0 = (2.0f * Pi * static_cast<float>(Index)) / static_cast<float>(Segments);
-        const float T1 = (2.0f * Pi * static_cast<float>(Index + 1)) / static_cast<float>(Segments);
+        const float T0 =
+            (2.0f * Math::Pi * static_cast<float>(Index)) / static_cast<float>(Segments);
+        const float T1 =
+            (2.0f * Math::Pi * static_cast<float>(Index + 1)) / static_cast<float>(Segments);
 
         const FVector Radial0 = Tangent * std::cos(T0) + Bitangent * std::sin(T0);
         const FVector Radial1 = Tangent * std::cos(T1) + Bitangent * std::sin(T1);
@@ -367,8 +370,10 @@ void FEditorOverlayRenderer::DrawRing(const FSceneView &View, const FVector &Cen
 
     for (int32 Index = 0; Index < Segments; ++Index)
     {
-        const float T0 = (2.0f * Pi * static_cast<float>(Index)) / static_cast<float>(Segments);
-        const float T1 = (2.0f * Pi * static_cast<float>(Index + 1)) / static_cast<float>(Segments);
+        const float T0 =
+            (2.0f * Math::Pi * static_cast<float>(Index)) / static_cast<float>(Segments);
+        const float T1 =
+            (2.0f * Math::Pi * static_cast<float>(Index + 1)) / static_cast<float>(Segments);
 
         const FVector P0 = Center + (Tangent * std::cos(T0) + Bitangent * std::sin(T0)) * Radius;
         const FVector P1 = Center + (Tangent * std::cos(T1) + Bitangent * std::sin(T1)) * Radius;
