@@ -23,7 +23,25 @@ public:
 
     void OnWindowResized(int32 InWidth, int32 InHeight);
 
+    /**
+     * Issues an asynchronous pick request for the given mouse position.
+     *
+     * Renders the picking pass, copies the target pixel to the readback buffer,
+     * and inserts a GPU fence. The result can be retrieved later via
+     * TryConsumePickResult().
+     *
+     * \param InScene Scene to pick against.
+     * \param InSceneView View used for the picking pass.
+     * \param MouseX Mouse X in viewport space.
+     * \param MouseY Mouse Y in viewport space.
+     */
     void RequestPick(FScene* InScene, const FSceneView* InSceneView, int32 MouseX, int32 MouseY);
+    /**
+     * Tries to consume the pending pick result.
+     *
+     * \param OutPickId Receives the picked ID on success.
+     * \return True if a pick result was available.
+     */
     bool TryConsumePickResult(uint32& OutPickId);
 
 private:

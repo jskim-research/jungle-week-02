@@ -4,6 +4,13 @@
 #include "Math/Rotator.h"
 #include "Math/Vector.h"
 
+/**
+ * Defines shared editor viewport types used for camera movement,
+ * projection settings, pointer interaction, and gizmo behavior.
+ * Includes transient input state, controller configuration, and
+ * persistent view state for the editor viewport.
+ */
+
 enum class EPointerReleaseType : uint8
 {
     Click,

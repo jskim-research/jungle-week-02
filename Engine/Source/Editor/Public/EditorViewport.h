@@ -6,8 +6,9 @@
 class FEditorViewportClient;
 
 /**
- * Editor viewport responsible for receiving window input events
- * and forwarding them to the editor viewport client.
+ * Editor viewport message handler responsible for receiving window input,
+ * mouse movement, focus, and resize events, then passing them to the
+ * editor viewport client.
  */
 class FEditorViewport : public FGenericApplicationMessageHandler
 {

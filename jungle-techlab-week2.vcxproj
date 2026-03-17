@@ -132,7 +132,6 @@
     <ClInclude Include="Engine\Source\Editor\Public\EditorViewport.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraConfig.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraInput.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportCameraTransform.h" />
     <ClInclude Include="Engine\Source\Editor\Public\EditorViewportClient.h" />
     <ClInclude Include="Engine\Source\Editor\Public\EditorViewportTypes.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Editor\ControlPanel.h" />
