@@ -14,4 +14,8 @@ class FStaticMeshRenderData
   public:
     TArray<FStaticMeshBuildVertex> Vertices;
     ID3D11Buffer                  *VertexBuffer = nullptr;
+
+    // Instance 는 증가 가능하므로 MaxCount 관리
+    ID3D11Buffer                  *InstanceBuffer = nullptr;
+    uint32        CurrentMaxInstanceCount = 1024;
 };

@@ -244,6 +244,11 @@ void FEditorOverlayRenderer::DrawTransformGizmo(const FSceneView  &View,
 
 void FEditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState &GizmoState)
 {
+    ID3D11DeviceContext     *Context = RHI->GetDeviceContext();
+    D3D11_MAPPED_SUBRESOURCE Mapped;
+    UINT                     Stride, Offset;
+    FMatrix                  World;
+
     MeshRenderer->PrepareShader();
 
     /*
@@ -251,95 +256,100 @@ void FEditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState &Giz
     */
     if (Lines.empty())
     {
-
+        // do nothing
     }
-    const uint32 LineVertexNum = Lines.size() * 2;
-
-    // 버퍼 크기 체크 (필요하면 재생성)
-    if (LineVertexNum > CurrentMaxLineNum * 2)
+    else
     {
-        CreateLineBuffer(RoundUpToPowerOfTwo(LineVertexNum));
+        const uint32 LineVertexNum = Lines.size() * 2;
+
+        // 버퍼 크기 체크 (필요하면 재생성)
+        if (LineVertexNum > CurrentMaxLineNum * 2)
+        {
+            CreateLineBuffer(RoundUpToPowerOfTwo(LineVertexNum));
+        }
+
+
+        Context->Map(LineBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &Mapped);
+
+        FDebugLineVertex *Dest = (FDebugLineVertex *)Mapped.pData;
+
+        for (const FDebugLine &Line : Lines)
+        {
+            Dest->Position = Line.Start;
+            Dest->Color = Line.Color;
+            Dest++;
+            Dest->Position = Line.End;
+            Dest->Color = Line.Color;
+            Dest++;
+        }
+
+        Context->Unmap(LineBuffer, 0);
+
+        Stride = sizeof(FDebugLineVertex);
+        Offset = 0;
+
+        Context->IASetVertexBuffers(0, 1, &LineBuffer, &Stride, &Offset);
+        Context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
+
+        World.SetIdentity();
+
+        MeshRenderer->UpdateConstant(World.GetTranspose(), View.GetCameraMatrix().GetTranspose(),
+                                     View.GetProjectionMatrix().GetTranspose());
+
+        Context->Draw(LineVertexNum, 0);
+
+        Lines.clear();
     }
-
-    ID3D11DeviceContext *Context = RHI->GetDeviceContext();
-
-    D3D11_MAPPED_SUBRESOURCE Mapped;
-    Context->Map(LineBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &Mapped);
-
-    FDebugLineVertex *Dest = (FDebugLineVertex *)Mapped.pData;
-
-    for (const FDebugLine &Line : Lines)
-    {
-        Dest->Position = Line.Start;
-        Dest->Color = Line.Color;
-        Dest++;
-        Dest->Position = Line.End;
-        Dest->Color = Line.Color;
-        Dest++;
-    }
-
-    Context->Unmap(LineBuffer, 0);
-
-    UINT Stride = sizeof(FDebugLineVertex);
-    UINT Offset = 0;
-
-    Context->IASetVertexBuffers(0, 1, &LineBuffer, &Stride, &Offset);
-    Context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
-
-    FMatrix World;
-    World.SetIdentity();
-
-    MeshRenderer->UpdateConstant(World.GetTranspose(), View.GetCameraMatrix().GetTranspose(),
-                                 View.GetProjectionMatrix().GetTranspose());
-
-    Context->Draw(LineVertexNum, 0);
-
-    Lines.clear();
+    
 
     /*
         Triangle Draw
     */
 
     if (Triangles.empty())
-        return;
-
-    const uint32 TriangleVertexNum = Triangles.size() * 3;
-
-    if (TriangleVertexNum > CurrentMaxTriangleNum * 3)
     {
-        CreateTriangleBuffer(RoundUpToPowerOfTwo(TriangleVertexNum));
+        // do nothing
     }
-
-    Context->Map(TriangleBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &Mapped);
-
-    FDebugTriangleVertex *TriangleDest = (FDebugTriangleVertex *)Mapped.pData;
-
-    for (const FDebugTriangle &Triangle : Triangles)
+    else
     {
-        for (int32 i = 0; i < 3; i++)
+        const uint32 TriangleVertexNum = Triangles.size() * 3;
+
+        if (TriangleVertexNum > CurrentMaxTriangleNum * 3)
         {
-            TriangleDest->Position = Triangle.V[i];
-            TriangleDest->Color = Triangle.Color[i];
-            TriangleDest++;
+            CreateTriangleBuffer(RoundUpToPowerOfTwo(TriangleVertexNum));
         }
+
+        Context->Map(TriangleBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &Mapped);
+
+        FDebugTriangleVertex *TriangleDest = (FDebugTriangleVertex *)Mapped.pData;
+
+        for (const FDebugTriangle &Triangle : Triangles)
+        {
+            for (int32 i = 0; i < 3; i++)
+            {
+                TriangleDest->Position = Triangle.V[i];
+                TriangleDest->Color = Triangle.Color[i];
+                TriangleDest++;
+            }
+        }
+
+        Context->Unmap(TriangleBuffer, 0);
+
+        Stride = sizeof(FDebugTriangleVertex);
+        Offset = 0;
+
+        Context->IASetVertexBuffers(0, 1, &TriangleBuffer, &Stride, &Offset);
+        Context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+        World.SetIdentity();
+
+        MeshRenderer->UpdateConstant(World.GetTranspose(), View.GetCameraMatrix().GetTranspose(),
+                                     View.GetProjectionMatrix().GetTranspose());
+
+        Context->Draw(TriangleVertexNum, 0);
+
+        Triangles.clear();
     }
-
-    Context->Unmap(TriangleBuffer, 0);
-
-    Stride = sizeof(FDebugTriangleVertex);
-    Offset = 0;
-
-    Context->IASetVertexBuffers(0, 1, &TriangleBuffer, &Stride, &Offset);
-    Context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-
-    World.SetIdentity();
-
-    MeshRenderer->UpdateConstant(World.GetTranspose(), View.GetCameraMatrix().GetTranspose(),
-                                 View.GetProjectionMatrix().GetTranspose());
-
-    Context->Draw(TriangleVertexNum, 0);
-
-    Triangles.clear();
 }
 
 void FEditorOverlayRenderer::DrawTranslationGizmo(const FSceneView  &View,
