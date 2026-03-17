@@ -542,6 +542,14 @@ void FEditorOverlayRenderer::BuildPerpendicularBasis(const FVector &Direction, F
 
 bool FEditorOverlayRenderer::CreateLineBuffer(uint32 NewMaxLineNum) 
 {
+    // 기존 버퍼가 있으면 먼저 Release (재할당 시 COM 누수 방지)
+    if (LineBuffer)
+    {
+        LineBuffer->Release();
+        LineBuffer = nullptr;
+    }
+
+    CurrentMaxLineNum = NewMaxLineNum;
     const uint32 LineVertexNum = NewMaxLineNum * 2;
 
     D3D11_BUFFER_DESC Desc = {};
@@ -555,8 +563,16 @@ bool FEditorOverlayRenderer::CreateLineBuffer(uint32 NewMaxLineNum)
     return true; 
 }
 
-bool FEditorOverlayRenderer::CreateTriangleBuffer(uint32 NewMaxTriangleNum) 
-{ 
+bool FEditorOverlayRenderer::CreateTriangleBuffer(uint32 NewMaxTriangleNum)
+{
+    // 기존 버퍼가 있으면 먼저 Release (재할당 시 COM 누수 방지)
+    if (TriangleBuffer)
+    {
+        TriangleBuffer->Release();
+        TriangleBuffer = nullptr;
+    }
+
+    CurrentMaxTriangleNum = NewMaxTriangleNum;
     const uint32 TriangleVertexNum = NewMaxTriangleNum * 3;
 
     D3D11_BUFFER_DESC Desc = {};

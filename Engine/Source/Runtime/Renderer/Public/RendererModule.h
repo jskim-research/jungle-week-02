@@ -48,4 +48,5 @@ class FRendererModule
     FD3D11PickingPass            PickingPass;
     FEditorOverlayRenderer       EditorOverlayRenderer;
     FScene                      *Scene = nullptr;
+    ID3D11Debug                 *debug;
 };
