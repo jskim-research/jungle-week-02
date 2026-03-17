@@ -45,6 +45,12 @@ namespace
         }
     }
 
+    /**
+     * Computes the normalized forward direction from the camera rotation.
+     *
+     * \param InCameraTransform Camera transform that provides the view rotation.
+     * \return Normalized forward vector.
+     */
     FVector GetForwardVector(const FViewportCameraTransform &InCameraTransform)
     {
         const FRotator &Rotation = InCameraTransform.GetRotation();
@@ -61,6 +67,12 @@ namespace
         return Forward;
     }
 
+    /**
+     * Computes the normalized right direction from the camera orientation.
+     *
+     * \param InCameraTransform Camera transform used to derive the basis.
+     * \return Normalized right vector.
+     */
     FVector GetRightVector(const FViewportCameraTransform &InCameraTransform)
     {
         const FVector WorldUp(0.0f, 0.0f, 1.0f);
@@ -76,6 +88,12 @@ namespace
         return Right;
     }
 
+    /**
+     * Computes the normalized up direction from the camera basis.
+     *
+     * \param InCameraTransform Camera transform used to derive the basis.
+     * \return Normalized up vector.
+     */
     FVector GetUpVector(const FViewportCameraTransform &InCameraTransform)
     {
         const FVector Forward = GetForwardVector(InCameraTransform);
@@ -315,7 +333,7 @@ bool FEditorViewportClient::InputKey(EKey Key, EInputEvent Event)
     case EKey::SpaceBar:
         if (Event == EInputEvent::Pressed)
         {
-            // Translate(1), Rotate(2), Scale(3)�� ��ȯ
+            //Translate(1), Rotate(2), Scale(3) modular cycle
             const int32 Current = static_cast<int32>(GizmoState.Mode) - 1;
             const int32 Next = (Current + 1) % 3;
             GizmoState.Mode = static_cast<EGizmoMode>(Next + 1);
