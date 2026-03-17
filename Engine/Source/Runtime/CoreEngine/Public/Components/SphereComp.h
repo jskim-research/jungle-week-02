@@ -11,5 +11,5 @@ class USphereComp : public UPrimitiveComponent
 
   public:
     void OnRegister() override;
-    float Radius = 0.1f;
+    float Radius = 100.f;
 };

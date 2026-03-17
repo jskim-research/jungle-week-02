@@ -1,6 +1,8 @@
 cbuffer constants : register(b0)
 {
     row_major Matrix MVP;
+    float4 ConstantColor;
+    int UseConstantColor;
 }
 
 // ShaderW0.hlsl
@@ -27,5 +29,7 @@ PS_INPUT mainVS(VS_INPUT input)
 float4 mainPS(PS_INPUT input) : SV_TARGET
 {
     // Output the color directly
+    if (UseConstantColor)
+        return ConstantColor;
     return input.color;
 }

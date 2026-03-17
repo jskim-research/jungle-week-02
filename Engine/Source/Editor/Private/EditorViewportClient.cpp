@@ -489,24 +489,7 @@ void FEditorViewportClient::Draw(float Width, float Height)
 
     SceneView->SetComputedView(ComputedView);
 
-    GRenderer->RenderWorld(SceneView);
-
-    FEditorOverlayRenderer &OverlayRenderer = GRenderer->GetEditorOverlayRenderer();
-
-    if (bShowGrid)
-    {
-        OverlayRenderer.DrawGrid(*SceneView, 2000.0f, 100.0f);
-    }
-
-    if (bShowAxes)
-    {
-        OverlayRenderer.DrawWorldAxes(*SceneView, 120.0f);
-    }
-
-    if (bShowGizmo && GizmoState.bVisible)
-    {
-        OverlayRenderer.DrawTransformGizmo(*SceneView, GizmoState);
-    }
+    GRenderer->RenderFrame(SceneView, GizmoState);
 }
 
 void FEditorViewportClient::ResetInputState()

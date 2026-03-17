@@ -108,7 +108,8 @@ void FD3D11SimpleMeshPassRenderer::RenderPrimitive(ID3D11Buffer *VertexBuffer, U
 }
 
 void FD3D11SimpleMeshPassRenderer::UpdateConstant(const FMatrix &World, const FMatrix &View,
-                                                  const FMatrix &Projection, const FVector4 &Color)
+                                                  const FMatrix &Projection, const FVector4 &Color,
+                                                  bool UseConstantColor)
 {
     if (ConstantBuffer == nullptr)
     {
@@ -124,7 +125,8 @@ void FD3D11SimpleMeshPassRenderer::UpdateConstant(const FMatrix &World, const FM
     FMatrix    MVP = World * View * Projection;
     FConstants Constants = {};
     Constants.MVP = MVP;
-    Constants.Color = Color;
+    Constants.ConstantColor = Color;
+    Constants.UseConstantColor = UseConstantColor;
 
     DeviceContext->UpdateSubresource(ConstantBuffer, 0, nullptr, &Constants, 0, 0);
 }
