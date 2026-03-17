@@ -101,7 +101,7 @@ void FRendererModule::RenderWorld(const FSceneView *InSceneView, const FVector4 
         }
 
         MeshRenderer.UpdateConstant(PrimitiveSceneProxy->GetModelMatrix().GetTranspose(),
-                                    View.GetTranspose(), Projection.GetTranspose(), Color);
+                                    View.GetTranspose(), Projection.GetTranspose());
 
         MeshRenderer.RenderPrimitive(
             StaticMeshSceneProxy->RenderData->VertexBuffer,
@@ -148,6 +148,8 @@ void FRendererModule::RenderEditorOverlays(const FSceneView *InSceneView, const 
     }
     */
 
+    /** Line / Triangle 의 경우 이 때 실제로 그려짐 */
+    EditorOverlayRenderer.Draw(*InSceneView, InGizmoState);
 }
 
 void FRendererModule::RequestPick(const FSceneView* InSceneView, int32 MouseX, int32 MouseY)
