@@ -8,11 +8,8 @@ class UEngineStatics
     static uint32 GenUUID() { return NextUUID++; }
 
     static void SetNextUUID(uint32 InNextUUID)
-    {
-        if (InNextUUID > NextUUID)
-        {
-            NextUUID = InNextUUID;
-        }
+    {    
+        NextUUID = InNextUUID;   
     }
 
     static uint32 NextUUID;
