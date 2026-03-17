@@ -7,6 +7,7 @@
 #include <EngineGlobals.h>
 #include <imgui.h>
 #include <imgui_stdlib.h>
+#include "GameFramework/Actor.h"
 
 SPropertyPanel::SPropertyPanel(FString name) : SUIPanel(std::move(name)) {}
 
@@ -29,6 +30,7 @@ void SPropertyPanel::Render()
     if (!ImGui::Begin(Name.c_str(), nullptr, flags))
     {
         ImGui::End();
+        ImGui::PopStyleVar();
         return;
     }
 
@@ -39,25 +41,37 @@ void SPropertyPanel::Render()
     // Test Code
 
     // Location
+    PickedActor = EditorViewportClient->GetSelectedActor();
+    if (PickedActor == nullptr)
+    {
+        ImGui::End();
+        ImGui::PopStyleVar();
+        return;
+    }
+    PrimitivePos = PickedActor->GetActorLocation();
     ImGui::InputFloat3("Translation", &PrimitivePos.X, "%.3f");
     if (ImGui::IsItemDeactivatedAfterEdit())
     {
+        PickedActor->SetActorLocation(PrimitivePos);
         UE_LOG(LogProperty, Log, "Position: (%f, %f, %f)", PrimitivePos.X, PrimitivePos.Y,
                PrimitivePos.Z);
     }
-
+    PrimitiveRot = PickedActor->GetActorRotation();
     // Rotation
-    ImGui::InputFloat3("Rotation", &PrimitiveRot.X, "%.3f");
+    ImGui::InputFloat3("Rotation", &PrimitiveRot.Pitch, "%.3f");
     if (ImGui::IsItemDeactivatedAfterEdit())
     {
-        UE_LOG(LogProperty, Log, "Rotation: (%f, %f, %f)", PrimitiveRot.X, PrimitiveRot.Y,
-               PrimitiveRot.Z);
+        PickedActor->SetActorRotation(PrimitiveRot);
+        UE_LOG(LogProperty, Log, "Rotation: (%f, %f, %f)", PrimitiveRot.Pitch, PrimitiveRot.Yaw,
+               PrimitiveRot.Roll);
     }
 
     // Scale 3D
+    PrimitiveScale = PickedActor->GetActorScale3D();
     ImGui::InputFloat3("Scale", &PrimitiveScale.X, "%.3f");
     if (ImGui::IsItemDeactivatedAfterEdit())
     {
+        PickedActor->SetActorScale3D(PrimitiveScale);
         UE_LOG(LogProperty, Log, "Scale: (%f, %f, %f)", PrimitiveScale.X, PrimitiveScale.Y,
                PrimitiveScale.Z);
     }

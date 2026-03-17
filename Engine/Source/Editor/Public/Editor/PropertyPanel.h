@@ -1,9 +1,11 @@
 #pragma once
 
 #include "UIPanel.h"
+#include <Math/Rotator.h>
 #include <Math/Vector.h>
 
 class FEditorViewportClient;
+class AActor;
 
 class SPropertyPanel : public SUIPanel
 {
@@ -16,9 +18,10 @@ class SPropertyPanel : public SUIPanel
     void SetCameraportClient(FEditorViewportClient *InEditorViewportClient);
 
   private:
-    FVector PrimitivePos;
-    FVector PrimitiveRot;
-    FVector PrimitiveScale;
+    FVector  PrimitivePos;
+    FRotator PrimitiveRot;
+    FVector  PrimitiveScale;
+    AActor  *PickedActor;
 
     FEditorViewportClient *EditorViewportClient = nullptr;
 };
