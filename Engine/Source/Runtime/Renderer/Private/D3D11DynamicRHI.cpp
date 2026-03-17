@@ -139,7 +139,11 @@ void FD3D11DynamicRHI::CreateFrameBuffer()
         SwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), reinterpret_cast<void **>(&FrameBuffer));
     assert(SUCCEEDED(hr));
 
-    hr = Device->CreateRenderTargetView(FrameBuffer, nullptr, &FrameBufferRTV);
+    D3D11_RENDER_TARGET_VIEW_DESC RTVDesc = {};
+    RTVDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+    RTVDesc.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D;
+
+    hr = Device->CreateRenderTargetView(FrameBuffer, &RTVDesc, &FrameBufferRTV);
     assert(SUCCEEDED(hr));
 }
 
