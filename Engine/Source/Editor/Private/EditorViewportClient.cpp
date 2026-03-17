@@ -420,8 +420,8 @@ bool FEditorViewportClient::CapturedMouseMove(int32 DeltaX, int32 DeltaY)
     if (bRightMouseDown)
     {
         Input.ControlMode = EEditorCameraControlMode::Rotate;
-        Input.YawDelta += static_cast<float>(DeltaX);
-        Input.PitchDelta += static_cast<float>(-DeltaY);
+        Input.YawDelta += static_cast<float>(-DeltaY);
+        Input.PitchDelta += static_cast<float>(-DeltaX);
         return true;
     }
 
