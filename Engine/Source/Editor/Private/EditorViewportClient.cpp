@@ -463,34 +463,36 @@ EPointerReleaseType FEditorViewportClient::GetReleaseType(int32 X, int32 Y) cons
 void FEditorViewportClient::Tick(float DeltaTime)
 {
     UpdateCamera(DeltaTime);
-
     if (GRenderer != nullptr)
     {
         uint32 PickId = 0;
         if (GRenderer->TryConsumePickResult(PickId))
         {
-            if (bPendingLeftPressPick)
+            if (IsGizmoPickId(PickId))
             {
-                if (IsGizmoPickId(PickId))
-                {
-                    GizmoState.ActiveAxis = DecodeGizmoAxis(PickId);
+                GizmoState.ActiveAxis = DecodeGizmoAxis(PickId);
+                UE_LOG(LogEditor, Log, "Gizmo picked!!!");
 
-                    if (bLeftMouseDown && SelectedActor != nullptr)
-                    {
-                        bIsDraggingGizmo = true;
-                        DragStartMouseX = LastMouseX;
-                        DragStartMouseY = LastMouseY;
-                        DragStartActorLocation = SelectedActor->GetActorLocation();
-                        DragStartActorRotation = SelectedActor->GetActorRotation();
-                    }
+                if (bLeftMouseDown)
+                {
+                    bIsDraggingGizmo = true;
+                    DragStartMouseX = LastMouseX;
+                    DragStartMouseY = LastMouseY;
+                    DragStartActorLocation = (SelectedActor != nullptr)
+                                                 ? SelectedActor->GetActorLocation()
+                                                 : GizmoState.Origin;
+                    DragStartActorRotation = (SelectedActor != nullptr)
+                                                 ? SelectedActor->GetActorRotation()
+                                                 : GizmoState.Rotation;
                 }
-                else
+            }
+            else
+            {
+                if (!bLeftMouseDown)
                 {
                     GizmoState.ActiveAxis = EGizmoAxis::None;
-                    bIsDraggingGizmo = false;
-
-                    SelectedComponent = nullptr;
                     SelectedActor = nullptr;
+                    SelectedComponent = nullptr;
 
                     if (PickId > 0 && World != nullptr)
                     {
@@ -498,12 +500,28 @@ void FEditorViewportClient::Tick(float DeltaTime)
                         if (SelectedComponent != nullptr)
                         {
                             SelectedActor = SelectedComponent->GetOwner();
+                            if (SelectedActor != nullptr)
+                            {
+                                UE_LOG(LogEditor, Log,
+                                       "Successfully Picked Actor! [UUID: %u] [Address: %p]",
+                                       SelectedActor->UUID, SelectedActor);
+                            }
+                        }
+                        else
+                        {
+                            UE_LOG(LogEditor, Warning,
+                                   "PickId %u received, but component not found in World map",
+                                   PickId);
                         }
                     }
+                    else
+                    {
+                        UE_LOG(LogEditor, Log, "No object picked (Background/Sky)");
+                    }
                 }
-
-                bPendingLeftPressPick = false;
             }
+
+            bPendingLeftPressPick = false;
         }
     }
 
