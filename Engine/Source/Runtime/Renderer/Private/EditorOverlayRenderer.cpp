@@ -119,9 +119,9 @@ namespace
 
         if (InGizmoState.Space == EGizmoSpace::Local)
         {
-            const float YawRad = InGizmoState.Rotation.Yaw;
-            const float PitchRad = InGizmoState.Rotation.Pitch;
-            const float RollRad = InGizmoState.Rotation.Roll;
+            const float YawRad = InGizmoState.Rotation.Yaw * Math::Pi / 180.0f;
+            const float PitchRad = InGizmoState.Rotation.Pitch * Math::Pi / 180.0f;
+            const float RollRad = InGizmoState.Rotation.Roll * Math::Pi / 180.0f;
 
             const float SY = std::sin(YawRad);
             const float CY = std::cos(YawRad);

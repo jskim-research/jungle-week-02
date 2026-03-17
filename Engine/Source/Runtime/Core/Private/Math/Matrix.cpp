@@ -3,11 +3,18 @@
 #include "Math/Rotator.h"
 #include <cmath>
 #include <algorithm>
+#include "Math/MathConstants.h"
 
 const FMatrix FMatrix::Identity(1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f,
                                 0.f, 1.f);
 const FMatrix FMatrix::Zero(0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
                             0.f);
+
+namespace
+{
+    float DegToRad(float InDegrees) { return InDegrees * Math::Pi / 180.0f; }
+    float RadToDeg(float InRadians) { return InRadians * 180.0f / Math::Pi; }
+} // namespace
 
 FMatrix::FMatrix(float InMatrix[4][4])
 {
@@ -108,12 +115,16 @@ FMatrix FMatrix::MakeRotationZ(float AngleRad)
  */
 FMatrix FMatrix::MakeFromEuler(const FRotator &Rotation)
 {
-    float sp = std::sin(Rotation.Pitch);
-    float cp = std::cos(Rotation.Pitch);
-    float sy = std::sin(Rotation.Yaw);
-    float cy = std::cos(Rotation.Yaw);
-    float sr = std::sin(Rotation.Roll);
-    float cr = std::cos(Rotation.Roll);
+    const float PitchRad = DegToRad(Rotation.Pitch);
+    const float YawRad = DegToRad(Rotation.Yaw);
+    const float RollRad = DegToRad(Rotation.Roll);
+
+    const float sp = std::sin(PitchRad);
+    const float cp = std::cos(PitchRad);
+    const float sy = std::sin(YawRad);
+    const float cy = std::cos(YawRad);
+    const float sr = std::sin(RollRad);
+    const float cr = std::cos(RollRad);
 
     // M = Ry(Yaw) * Rx(Pitch) * Rz(Roll)
     // Note: To match Forward.Y = sinP, Rx must be left-handed or Pitch sign flipped.
@@ -129,25 +140,28 @@ FMatrix FMatrix::MakeFromEuler(const FRotator &Rotation)
 FRotator FMatrix::ToRotator() const
 {
     FRotator Rotation;
-    
-    // M[1][2] = sin(Pitch)
-    float sp = std::max(-1.0f, std::min(1.0f, M[1][2]));
-    Rotation.Pitch = std::asin(sp);
-    
-    if (std::abs(std::cos(Rotation.Pitch)) > 0.0001f)
+
+    const float sp = std::max(-1.0f, std::min(1.0f, M[1][2]));
+    const float PitchRad = std::asin(sp);
+
+    float YawRad = 0.0f;
+    float RollRad = 0.0f;
+
+    if (std::abs(std::cos(PitchRad)) > 0.0001f)
     {
-        // M[0][2] = cp * sy, M[2][2] = cp * cy
-        Rotation.Yaw = std::atan2(M[0][2], M[2][2]);
-        // M[1][0] = -cp * sr, M[1][1] = cp * cr
-        Rotation.Roll = std::atan2(-M[1][0], M[1][1]);
+        YawRad = std::atan2(M[0][2], M[2][2]);
+        RollRad = std::atan2(-M[1][0], M[1][1]);
     }
     else
     {
-        // Gimbal lock
-        Rotation.Yaw = 0.0f;
-        Rotation.Roll = std::atan2(M[0][1], M[0][0]);
+        YawRad = 0.0f;
+        RollRad = std::atan2(M[0][1], M[0][0]);
     }
-    
+
+    Rotation.Pitch = RadToDeg(PitchRad);
+    Rotation.Yaw = RadToDeg(YawRad);
+    Rotation.Roll = RadToDeg(RollRad);
+
     return Rotation;
 }
 
