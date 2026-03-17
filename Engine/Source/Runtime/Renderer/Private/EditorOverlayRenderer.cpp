@@ -26,6 +26,31 @@ namespace
 
 namespace
 {
+    FColor BoostColor(const FColor &InColor, float InBoost)
+    {
+        return FColor((std::min)(1.0f, InColor.R + InBoost), (std::min)(1.0f, InColor.G + InBoost),
+                      (std::min)(1.0f, InColor.B + InBoost), InColor.A);
+    }
+
+    FColor ResolveAxisColor(const FGizmoState &InGizmoState, EGizmoAxis InAxis,
+                            const FColor &InBase)
+    {
+        if (InGizmoState.ActiveAxis == InAxis)
+        {
+            return BoostColor(InBase, 0.45f);
+        }
+
+        if (InGizmoState.HighlightedAxis == InAxis)
+        {
+            return BoostColor(InBase, 0.25f);
+        }
+
+        return InBase;
+    }
+} // namespace
+
+namespace
+{
     constexpr int32 AxisRefineSteps = 24;
     constexpr float AxisInitialSearchLength = 1000.0f;
 
@@ -387,20 +412,24 @@ void FEditorOverlayRenderer::DrawTranslationGizmo(const FSceneView  &View,
     constexpr float ConeHeight = 24.0f;
     constexpr float ConeRadius = 5.0f;
 
+    const FColor XColor = ResolveAxisColor(GizmoState, EGizmoAxis::X, GizmoXAxisColor);
+    const FColor YColor = ResolveAxisColor(GizmoState, EGizmoAxis::Y, GizmoYAxisColor);
+    const FColor ZColor = ResolveAxisColor(GizmoState, EGizmoAxis::Z, GizmoZAxisColor);
+
     FVector XAxis, YAxis, ZAxis;
     GetGizmoAxes(GizmoState, XAxis, YAxis, ZAxis);
 
-    DrawCylinderAxis(View, Origin, XAxis, ShaftLength, ShaftRadius, GizmoXAxisColor);
+    DrawCylinderAxis(View, Origin, XAxis, ShaftLength, ShaftRadius, XColor);
     DrawConeAxis(View, Origin + XAxis * (ShaftLength + ConeHeight), XAxis, ConeHeight, ConeRadius,
-                 GizmoXAxisColor);
+                 XColor);
 
-    DrawCylinderAxis(View, Origin, YAxis, ShaftLength, ShaftRadius, GizmoYAxisColor);
+    DrawCylinderAxis(View, Origin, YAxis, ShaftLength, ShaftRadius, YColor);
     DrawConeAxis(View, Origin + YAxis * (ShaftLength + ConeHeight), YAxis, ConeHeight, ConeRadius,
-                 GizmoYAxisColor);
+                 YColor);
 
-    DrawCylinderAxis(View, Origin, ZAxis, ShaftLength, ShaftRadius, GizmoZAxisColor);
+    DrawCylinderAxis(View, Origin, ZAxis, ShaftLength, ShaftRadius, ZColor);
     DrawConeAxis(View, Origin + ZAxis * (ShaftLength + ConeHeight), ZAxis, ConeHeight, ConeRadius,
-                 GizmoZAxisColor);
+                 ZColor);
 }
 
 void FEditorOverlayRenderer::DrawRotationGizmo(const FSceneView  &View,
@@ -411,12 +440,16 @@ void FEditorOverlayRenderer::DrawRotationGizmo(const FSceneView  &View,
     constexpr float Radius = 72.0f;
     constexpr int32 Segments = 64;
 
+    const FColor XColor = ResolveAxisColor(GizmoState, EGizmoAxis::X, GizmoXAxisColor);
+    const FColor YColor = ResolveAxisColor(GizmoState, EGizmoAxis::Y, GizmoYAxisColor);
+    const FColor ZColor = ResolveAxisColor(GizmoState, EGizmoAxis::Z, GizmoZAxisColor);
+
     FVector XAxis, YAxis, ZAxis;
     GetGizmoAxes(GizmoState, XAxis, YAxis, ZAxis);
 
-    DrawRing(View, Origin, XAxis, Radius, Segments, GizmoXAxisColor);
-    DrawRing(View, Origin, YAxis, Radius, Segments, GizmoYAxisColor);
-    DrawRing(View, Origin, ZAxis, Radius, Segments, GizmoZAxisColor);
+    DrawRing(View, Origin, XAxis, Radius, Segments, XColor);
+    DrawRing(View, Origin, YAxis, Radius, Segments, YColor);
+    DrawRing(View, Origin, ZAxis, Radius, Segments, ZColor);
 }
 
 void FEditorOverlayRenderer::DrawScaleGizmo(const FSceneView &View, const FGizmoState &GizmoState)
@@ -428,17 +461,21 @@ void FEditorOverlayRenderer::DrawScaleGizmo(const FSceneView &View, const FGizmo
     constexpr float HandleLength = 10.0f;
     constexpr float HandleRadius = 4.0f;
 
+    const FColor XColor = ResolveAxisColor(GizmoState, EGizmoAxis::X, GizmoXAxisColor);
+    const FColor YColor = ResolveAxisColor(GizmoState, EGizmoAxis::Y, GizmoYAxisColor);
+    const FColor ZColor = ResolveAxisColor(GizmoState, EGizmoAxis::Z, GizmoZAxisColor);
+
     FVector XAxis, YAxis, ZAxis;
     GetGizmoAxes(GizmoState, XAxis, YAxis, ZAxis);
 
-    DrawScaleHandle(View, Origin, XAxis, ShaftLength, ShaftRadius, HandleLength,
-                    HandleRadius, GizmoXAxisColor);
+    DrawScaleHandle(View, Origin, XAxis, ShaftLength, ShaftRadius, HandleLength, HandleRadius,
+                    XColor);
 
-    DrawScaleHandle(View, Origin, YAxis, ShaftLength, ShaftRadius, HandleLength,
-                    HandleRadius, GizmoYAxisColor);
+    DrawScaleHandle(View, Origin, YAxis, ShaftLength, ShaftRadius, HandleLength, HandleRadius,
+                    YColor);
 
-    DrawScaleHandle(View, Origin, ZAxis, ShaftLength, ShaftRadius, HandleLength,
-                    HandleRadius, GizmoZAxisColor);
+    DrawScaleHandle(View, Origin, ZAxis, ShaftLength, ShaftRadius, HandleLength, HandleRadius,
+                    ZColor);
 }
 
 void FEditorOverlayRenderer::DrawCylinderAxis(const FSceneView &View, const FVector &Origin,

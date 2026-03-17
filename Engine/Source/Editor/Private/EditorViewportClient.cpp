@@ -4,6 +4,7 @@
 #include "Logging/LogMacros.h"
 #include "Math/MathConstants.h"
 #include "Math/Matrix.h"
+#include "Math/Ray.h"
 #include "RendererModule.h"
 #include "Runtime/Core/CoreGlobals.h"
 #include "Runtime/CoreEngine/Public/Components/PrimitiveComponent.h"
@@ -237,6 +238,207 @@ namespace
     EGizmoAxis DecodeGizmoAxis(uint32 UUID)
     {
         return static_cast<EGizmoAxis>(UUID & GizmoAxisMask);
+    }
+} // namespace
+
+// TODO : refactor (with math.h) and move to utility header
+namespace
+{
+    bool BuildMouseRay(const FSceneView &InSceneView, int32 InMouseX, int32 InMouseY, FRay &OutRay)
+    {
+        const float ViewWidth = InSceneView.GetCameraWidth();
+        const float ViewHeight = InSceneView.GetCameraHeight();
+        if (ViewWidth <= 1.0f || ViewHeight <= 1.0f)
+        {
+            return false;
+        }
+
+        const float NdcX = (2.0f * static_cast<float>(InMouseX) / ViewWidth) - 1.0f;
+        const float NdcY = 1.0f - (2.0f * static_cast<float>(InMouseY) / ViewHeight);
+
+        const FMatrix ViewProj = InSceneView.GetProjectionMatrix() * InSceneView.GetCameraMatrix();
+        FMatrix       InvViewProj = ViewProj;
+        InvViewProj = InvViewProj.Inverse();
+
+        const FVector4 NearClip(NdcX, NdcY, 0.0f, 1.0f);
+        const FVector4 FarClip(NdcX, NdcY, 1.0f, 1.0f);
+
+        const FVector4 NearWorld4 = InvViewProj * NearClip;
+        const FVector4 FarWorld4 = InvViewProj * FarClip;
+
+        if (std::abs(NearWorld4.W) <= 0.000001f || std::abs(FarWorld4.W) <= 0.000001f)
+        {
+            return false;
+        }
+
+        const FVector NearWorld = NearWorld4.PerspectiveDivide();
+        const FVector FarWorld = FarWorld4.PerspectiveDivide();
+
+        FVector Dir = FarWorld - NearWorld;
+        if (Dir.LengthSquare() <= 0.000001f)
+        {
+            return false;
+        }
+        Dir.Normalize();
+
+        OutRay.Origin = InSceneView.GetEyePosition();
+        OutRay.Direction = Dir;
+        return true;
+    }
+
+    bool IntersectRayTriangleMT(const FRay &InRay, const FVector &V0, const FVector &V1,
+                                const FVector &V2, float &OutT)
+    {
+        constexpr float Epsilon = 0.000001f;
+
+        const FVector E1 = V1 - V0;
+        const FVector E2 = V2 - V0;
+        const FVector P = InRay.Direction.Cross(E2);
+        const float   Det = E1.Dot(P);
+
+        if (std::abs(Det) < Epsilon)
+        {
+            return false;
+        }
+
+        const float   InvDet = 1.0f / Det;
+        const FVector T = InRay.Origin - V0;
+        const float   U = T.Dot(P) * InvDet;
+        if (U < 0.0f || U > 1.0f)
+        {
+            return false;
+        }
+
+        const FVector Q = T.Cross(E1);
+        const float   V = InRay.Direction.Dot(Q) * InvDet;
+        if (V < 0.0f || (U + V) > 1.0f)
+        {
+            return false;
+        }
+
+        const float HitT = E2.Dot(Q) * InvDet;
+        if (HitT <= Epsilon)
+        {
+            return false;
+        }
+
+        OutT = HitT;
+        return true;
+    }
+
+    void BuildPerpendicularBasis(const FVector &InDirection, FVector &OutTangent,
+                                 FVector &OutBitangent)
+    {
+        FVector Dir = InDirection;
+        Dir.Normalize();
+
+        FVector Up =
+            (std::fabs(Dir.Y) < 0.99f) ? FVector(0.0f, 1.0f, 0.0f) : FVector(0.0f, 0.0f, 1.0f);
+
+        OutTangent = Dir.Cross(Up);
+        OutTangent.Normalize();
+
+        OutBitangent = Dir.Cross(OutTangent);
+        OutBitangent.Normalize();
+    }
+
+    void TestAxisBox(const FRay &InRay, const FVector &InOrigin, const FVector &InAxisDir,
+                     float InLength, float InThickness, float &InOutClosestT, EGizmoAxis InAxis,
+                     EGizmoAxis &OutAxis)
+    {
+        FVector Dir = InAxisDir;
+        Dir.Normalize();
+
+        FVector T, B;
+        BuildPerpendicularBasis(Dir, T, B);
+
+        const float   Half = InThickness * 0.5f;
+        const FVector S = InOrigin;
+        const FVector E = InOrigin + Dir * InLength;
+
+        const FVector P0 = S - T * Half - B * Half;
+        const FVector P1 = S + T * Half - B * Half;
+        const FVector P2 = S + T * Half + B * Half;
+        const FVector P3 = S - T * Half + B * Half;
+        const FVector P4 = E - T * Half - B * Half;
+        const FVector P5 = E + T * Half - B * Half;
+        const FVector P6 = E + T * Half + B * Half;
+        const FVector P7 = E - T * Half + B * Half;
+
+        const FVector Tris[12][3] = {{P0, P2, P1}, {P0, P3, P2}, {P4, P5, P6}, {P4, P6, P7},
+                                     {P0, P1, P5}, {P0, P5, P4}, {P1, P2, P6}, {P1, P6, P5},
+                                     {P2, P3, P7}, {P2, P7, P6}, {P3, P0, P4}, {P3, P4, P7}};
+
+        for (int32 i = 0; i < 12; ++i)
+        {
+            float HitT = 0.0f;
+            if (IntersectRayTriangleMT(InRay, Tris[i][0], Tris[i][1], Tris[i][2], HitT) &&
+                HitT < InOutClosestT)
+            {
+                InOutClosestT = HitT;
+                OutAxis = InAxis;
+            }
+        }
+    }
+
+    void TestAxisRing(const FRay &InRay, const FVector &InCenter, const FVector &InNormal,
+                      float InRadius, float InThickness, float &InOutClosestT, EGizmoAxis InAxis,
+                      EGizmoAxis &OutAxis)
+    {
+        constexpr int32 Segments = 32;
+        const float     Half = InThickness * 0.5f;
+
+        FVector N = InNormal;
+        N.Normalize();
+
+        FVector T, B;
+        BuildPerpendicularBasis(N, T, B);
+
+        for (int32 i = 0; i < Segments; ++i)
+        {
+            const float A0 =
+                (2.0f * Math::Pi * static_cast<float>(i)) / static_cast<float>(Segments);
+            const float A1 =
+                (2.0f * Math::Pi * static_cast<float>(i + 1)) / static_cast<float>(Segments);
+
+            const FVector P0 = InCenter + (T * std::cos(A0) + B * std::sin(A0)) * InRadius;
+            const FVector P1 = InCenter + (T * std::cos(A1) + B * std::sin(A1)) * InRadius;
+
+            FVector     D = P1 - P0;
+            const float Len = D.Length();
+            if (Len <= 0.0001f)
+            {
+                continue;
+            }
+            D.Normalize();
+
+            FVector TT, BB;
+            BuildPerpendicularBasis(D, TT, BB);
+
+            const FVector S0 = P0 - TT * Half - BB * Half;
+            const FVector S1 = P0 + TT * Half - BB * Half;
+            const FVector S2 = P0 + TT * Half + BB * Half;
+            const FVector S3 = P0 - TT * Half + BB * Half;
+            const FVector E0 = P1 - TT * Half - BB * Half;
+            const FVector E1 = P1 + TT * Half - BB * Half;
+            const FVector E2 = P1 + TT * Half + BB * Half;
+            const FVector E3 = P1 - TT * Half + BB * Half;
+
+            const FVector Tris[12][3] = {{S0, S2, S1}, {S0, S3, S2}, {E0, E1, E2}, {E0, E2, E3},
+                                         {S0, S1, E1}, {S0, E1, E0}, {S1, S2, E2}, {S1, E2, E1},
+                                         {S2, S3, E3}, {S2, E3, E2}, {S3, S0, E0}, {S3, E0, E3}};
+
+            for (int32 t = 0; t < 12; ++t)
+            {
+                float HitT = 0.0f;
+                if (IntersectRayTriangleMT(InRay, Tris[t][0], Tris[t][1], Tris[t][2], HitT) &&
+                    HitT < InOutClosestT)
+                {
+                    InOutClosestT = HitT;
+                    OutAxis = InAxis;
+                }
+            }
+        }
     }
 } // namespace
 
@@ -508,6 +710,7 @@ EPointerReleaseType FEditorViewportClient::GetReleaseType(int32 X, int32 Y) cons
 void FEditorViewportClient::Tick(float DeltaTime)
 {
     UpdateCamera(DeltaTime);
+    UpdateGizmoHoverByRaycast();
     if (GRenderer != nullptr)
     {
         uint32 PickedUUID = 0;
@@ -967,4 +1170,55 @@ void FEditorViewportClient::ResetInputState()
     bMiddleMouseDown = false;
     bScaleUniformModifier = false;
     EndGizmoDrag();
+}
+
+void FEditorViewportClient::UpdateGizmoHoverByRaycast()
+{
+    if (SceneView == nullptr || !GizmoState.bVisible || SelectedActor == nullptr)
+    {
+        GizmoState.HighlightedAxis = EGizmoAxis::None;
+        return;
+    }
+
+    if (bIsDraggingGizmo)
+    {
+        GizmoState.HighlightedAxis = GizmoState.ActiveAxis;
+        return;
+    }
+    FRay Ray;
+    if (!BuildMouseRay(*SceneView, LastMouseX, LastMouseY, Ray))
+    {
+        GizmoState.HighlightedAxis = EGizmoAxis::None;
+        return;
+    }
+
+    const FVector Origin = GizmoState.Origin;
+
+    const FVector XAxis = GetAxisDirection(EGizmoAxis::X, GizmoState);
+    const FVector YAxis = GetAxisDirection(EGizmoAxis::Y, GizmoState);
+    const FVector ZAxis = GetAxisDirection(EGizmoAxis::Z, GizmoState);
+
+    float      ClosestT = 3.4e38f;
+    EGizmoAxis HitAxis = EGizmoAxis::None;
+
+    if (GizmoState.Mode == EGizmoMode::Rotate)
+    {
+        constexpr float Radius = 72.0f;
+        constexpr float Thickness = 12.0f;
+
+        TestAxisRing(Ray, Origin, XAxis, Radius, Thickness, ClosestT, EGizmoAxis::X, HitAxis);
+        TestAxisRing(Ray, Origin, YAxis, Radius, Thickness, ClosestT, EGizmoAxis::Y, HitAxis);
+        TestAxisRing(Ray, Origin, ZAxis, Radius, Thickness, ClosestT, EGizmoAxis::Z, HitAxis);
+    }
+    else
+    {
+        constexpr float Length = 120.0f;
+        constexpr float Thickness = 12.0f;
+
+        TestAxisBox(Ray, Origin, XAxis, Length, Thickness, ClosestT, EGizmoAxis::X, HitAxis);
+        TestAxisBox(Ray, Origin, YAxis, Length, Thickness, ClosestT, EGizmoAxis::Y, HitAxis);
+        TestAxisBox(Ray, Origin, ZAxis, Length, Thickness, ClosestT, EGizmoAxis::Z, HitAxis);
+    }
+
+    GizmoState.HighlightedAxis = HitAxis;
 }
