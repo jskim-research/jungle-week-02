@@ -312,6 +312,18 @@ bool FEditorViewportClient::InputKey(EKey Key, EInputEvent Event)
         SetDigitalAxis(Input.MoveUpWorld, Event, -1.0f);
         break;
 
+    case EKey::SpaceBar:
+        if (Event == EInputEvent::Pressed)
+        {
+            // Translate(1), Rotate(2), Scale(3)¸¸ ¼øÈ¯
+            const int32 Current = static_cast<int32>(GizmoState.Mode) - 1;
+            const int32 Next = (Current + 1) % 3;
+            GizmoState.Mode = static_cast<EGizmoMode>(Next + 1);
+
+            EndGizmoDrag();
+        }
+        break;
+
     case EKey::RightMouseButton:
         if (Event == EInputEvent::Pressed || Event == EInputEvent::DoubleClick)
         {

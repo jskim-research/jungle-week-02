@@ -18,6 +18,7 @@ enum class EKey
     LeftMouseButton,
     RightMouseButton,
     MiddleMouseButton,
+    SpaceBar,
 
     MouseWheelAxis
 };
