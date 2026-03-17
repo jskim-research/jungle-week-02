@@ -19,6 +19,7 @@ void UCubeComp::OnRegister()
 
     if (World)
     {
+        PickId = World->RegisterComponent(this);
         FScene *Scene = World->GetScene();
         Scene->AddPrimitive(static_cast<FPrimitiveSceneProxy *>(new FStaticMeshSceneProxy(this)));
     }
