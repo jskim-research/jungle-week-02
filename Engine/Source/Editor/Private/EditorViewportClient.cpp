@@ -130,31 +130,24 @@ namespace
 
         if (InGizmoState.Space == EGizmoSpace::Local)
         {
-            const float YawRad = InGizmoState.Rotation.Yaw;
-            const float PitchRad = InGizmoState.Rotation.Pitch;
-            const float RollRad = InGizmoState.Rotation.Roll;
+            const float sp = std::sin(InGizmoState.Rotation.Pitch);
+            const float cp = std::cos(InGizmoState.Rotation.Pitch);
+            const float sy = std::sin(InGizmoState.Rotation.Yaw);
+            const float cy = std::cos(InGizmoState.Rotation.Yaw);
+            const float sr = std::sin(InGizmoState.Rotation.Roll);
+            const float cr = std::cos(InGizmoState.Rotation.Roll);
 
-            const float SY = std::sin(YawRad);
-            const float CY = std::cos(YawRad);
-            const float SP = std::sin(PitchRad);
-            const float CP = std::cos(PitchRad);
-            const float SR = std::sin(RollRad);
-            const float CR = std::cos(RollRad);
-
-            FVector LocalX(CY * CR + SY * SP * SR, -CP * SR, -SY * CR + CY * SP * SR);
-            FVector LocalY(CY * SR - SY * SP * CR, CP * CR, -SY * SR - CY * SP * CR);
-            FVector LocalZ(CP * SY, SP, CP * CY);
-
-            switch (InAxis)
+            if (InAxis == EGizmoAxis::X)
             {
-            case EGizmoAxis::X:
-                return LocalX;
-            case EGizmoAxis::Y:
-                return LocalY;
-            case EGizmoAxis::Z:
-                return LocalZ;
-            default:
-                break;
+                return FVector(cy * cr + sy * sp * sr, -cp * sr, -sy * cr + cy * sp * sr);
+            }
+            else if (InAxis == EGizmoAxis::Y)
+            {
+                return FVector(cy * sr - sy * sp * cr, cp * cr, -sy * sr - cy * sp * cr);
+            }
+            else if (InAxis == EGizmoAxis::Z)
+            {
+                return FVector(cp * sy, sp, cp * cy);
             }
         }
 
@@ -604,23 +597,38 @@ void FEditorViewportClient::UpdateGizmoDrag(int32 InMouseX, int32 InMouseY)
             RotationDelta *= -1.0f;
         }
 
-        FRotator NewRotation = DragStartActorRotation;
+        FMatrix DeltaRotationMatrix;
         switch (GizmoState.ActiveAxis)
         {
         case EGizmoAxis::X:
-            NewRotation.Pitch = DragStartActorRotation.Pitch + RotationDelta;
+            DeltaRotationMatrix = FMatrix::MakeRotationX(RotationDelta);
             break;
         case EGizmoAxis::Y:
-            NewRotation.Yaw = DragStartActorRotation.Yaw + RotationDelta;
+            DeltaRotationMatrix = FMatrix::MakeRotationY(RotationDelta);
             break;
         case EGizmoAxis::Z:
-            NewRotation.Roll = DragStartActorRotation.Roll + RotationDelta;
+            DeltaRotationMatrix = FMatrix::MakeRotationZ(RotationDelta);
             break;
         default:
+            DeltaRotationMatrix = FMatrix::Identity;
             break;
         }
 
-        SelectedActor->SetActorRotation(NewRotation);
+        FMatrix CurrentRotationMatrix = FMatrix::MakeFromEuler(DragStartActorRotation);
+        FMatrix NewRotationMatrix;
+
+        if (GizmoState.Space == EGizmoSpace::Local)
+        {
+            // Local rotation: Apply delta after current rotation
+            NewRotationMatrix = CurrentRotationMatrix * DeltaRotationMatrix;
+        }
+        else
+        {
+            // World rotation: Apply delta before current rotation
+            NewRotationMatrix = DeltaRotationMatrix * CurrentRotationMatrix;
+        }
+
+        SelectedActor->SetActorRotation(NewRotationMatrix.ToRotator());
         GizmoState.Rotation = SelectedActor->GetActorRotation();
         return;
     }
