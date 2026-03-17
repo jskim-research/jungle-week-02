@@ -3,6 +3,7 @@
 #include "Vector4.h"
 
 struct FVector4;
+struct FRotator;
 
 struct FMatrix
 {
@@ -19,10 +20,14 @@ struct FMatrix
 
     void SetIdentity();
 
-    FMatrix  operator*(const FMatrix &m);
-    FMatrix  operator*(const FMatrix &m) const;
-    FMatrix  operator*=(const FMatrix &m);
+    FMatrix operator*(const FMatrix &Other) const;
     FVector4 operator*(const FVector4 &V) const;
+
+    static FMatrix MakeRotationX(float AngleRad);
+    static FMatrix MakeRotationY(float AngleRad);
+    static FMatrix MakeRotationZ(float AngleRad);
+    static FMatrix MakeFromEuler(const struct FRotator &Rotation);
+    struct FRotator ToRotator() const;
 
     float   Determinant() const;
     FMatrix Inverse();

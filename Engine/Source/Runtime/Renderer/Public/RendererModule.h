@@ -29,7 +29,8 @@ class FRendererModule
                      const FVector4   &Color = FVector4(1.0f, 1.0f, 1.0f, 1.0f));
 
     void RenderWorld(const FSceneView *InSceneView,
-                     const FVector4   &Color = FVector4(1.0f, 1.0f, 1.0f, 1.0f));
+                     const FVector4   &Color = FVector4(1.0f, 1.0f, 1.0f, 1.0f),
+                     bool bUseInstancing = false);
 
     void RenderEditorOverlays(const FSceneView *InSceneView, const FGizmoState &InGizmoState);
 

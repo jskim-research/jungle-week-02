@@ -326,6 +326,8 @@ EKey FWindowsApplication::TranslateKey(WPARAM InWParam) const
         return EKey::E;
     case 'F':
         return EKey::F;
+    case 'L':
+        return EKey::L;
     case VK_SPACE:
         return EKey::SpaceBar;
     default:

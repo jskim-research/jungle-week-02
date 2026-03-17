@@ -3,6 +3,7 @@
 #include "Math/Matrix.h"
 #include "Math/Rotator.h"
 #include "Math/Vector.h"
+#include "Math/MathUtility.h"
 #include <cmath>
 
 class UPrimitiveComponent;
@@ -22,9 +23,10 @@ class FPrimitiveSceneProxy
         S.M[2][2] = Scale->Z;
 
         // Rotation (Yaw, Pitch, Roll → 행렬)
-        const float Pitch = Rotation->Pitch; // X
-        const float Yaw = Rotation->Yaw;     // Z
-        const float Roll = Rotation->Roll;   // Y
+
+        const float Pitch = DegreesToRadians(Rotation->Pitch); // X
+        const float Yaw = DegreesToRadians(Rotation->Yaw);       // Z
+        const float Roll = DegreesToRadians(Rotation->Roll);     // Y
 
         const float SP = sinf(Pitch);
         const float CP = cosf(Pitch);

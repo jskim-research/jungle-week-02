@@ -57,12 +57,13 @@ namespace
         const float     YawRad = DegToRad(Rotation.Yaw);
         const float     PitchRad = DegToRad(Rotation.Pitch);
 
-        const float CY = std::cos(YawRad);
         const float SY = std::sin(YawRad);
-        const float CP = std::cos(PitchRad);
+        const float CY = std::cos(YawRad);
         const float SP = std::sin(PitchRad);
+        const float CP = std::cos(PitchRad);
 
-        FVector Forward(CP * CY, CP * SY, SP);
+        // Y-Up System: Pitch 0 rotates in X-Z plane, Pitch 90 looks at +Y (UP)
+        FVector Forward(CP * SY, SP, CP * CY);
         Forward.Normalize();
         return Forward;
     }
@@ -109,31 +110,48 @@ namespace
         return Up;
     }
 
-    FVector GetAxisDirection(EGizmoAxis InAxis)
+    FVector GetAxisDirection(EGizmoAxis InAxis, const FGizmoState &InGizmoState)
     {
+        FVector Dir = FVector::Zero;
         switch (InAxis)
         {
         case EGizmoAxis::X:
-            return FVector(-1.0f, 0.0f, 0.0f);
+            Dir = FVector(1.0f, 0.0f, 0.0f);
+            break;
         case EGizmoAxis::Y:
-            return FVector(0.0f, 1.0f, 0.0f);
+            Dir = FVector(0.0f, 1.0f, 0.0f);
+            break;
         case EGizmoAxis::Z:
-            return FVector(0.0f, 0.0f, -1.0f);
+            Dir = FVector(0.0f, 0.0f, 1.0f);
+            break;
         default:
             return FVector::Zero;
         }
-    }
 
-    FVector4 TransformPoint(const FVector4 &InPoint, const FMatrix &InMatrix)
-    {
-        return FVector4(InPoint.X * InMatrix.M[0][0] + InPoint.Y * InMatrix.M[1][0] +
-                            InPoint.Z * InMatrix.M[2][0] + InPoint.W * InMatrix.M[3][0],
-                        InPoint.X * InMatrix.M[0][1] + InPoint.Y * InMatrix.M[1][1] +
-                            InPoint.Z * InMatrix.M[2][1] + InPoint.W * InMatrix.M[3][1],
-                        InPoint.X * InMatrix.M[0][2] + InPoint.Y * InMatrix.M[1][2] +
-                            InPoint.Z * InMatrix.M[2][2] + InPoint.W * InMatrix.M[3][2],
-                        InPoint.X * InMatrix.M[0][3] + InPoint.Y * InMatrix.M[1][3] +
-                            InPoint.Z * InMatrix.M[2][3] + InPoint.W * InMatrix.M[3][3]);
+        if (InGizmoState.Space == EGizmoSpace::Local)
+        {
+            const float sp = std::sin(InGizmoState.Rotation.Pitch);
+            const float cp = std::cos(InGizmoState.Rotation.Pitch);
+            const float sy = std::sin(InGizmoState.Rotation.Yaw);
+            const float cy = std::cos(InGizmoState.Rotation.Yaw);
+            const float sr = std::sin(InGizmoState.Rotation.Roll);
+            const float cr = std::cos(InGizmoState.Rotation.Roll);
+
+            if (InAxis == EGizmoAxis::X)
+            {
+                return FVector(cy * cr + sy * sp * sr, -cp * sr, -sy * cr + cy * sp * sr);
+            }
+            else if (InAxis == EGizmoAxis::Y)
+            {
+                return FVector(cy * sr - sy * sp * cr, cp * cr, -sy * sr - cy * sp * cr);
+            }
+            else if (InAxis == EGizmoAxis::Z)
+            {
+                return FVector(cp * sy, sp, cp * cy);
+            }
+        }
+
+        return Dir;
     }
 
     bool ProjectToScreen(const FSceneView &InSceneView, const FVector &InWorld, float &OutX,
@@ -146,8 +164,7 @@ namespace
             return false;
         }
 
-        const FMatrix  VP = InSceneView.GetCameraMatrix() * InSceneView.GetProjectionMatrix();
-        const FVector4 Clip = TransformPoint(FVector4(InWorld, 1.0f), VP);
+        const FVector4 Clip = InSceneView.ProjectWorldToClip(InWorld);
         if (std::abs(Clip.W) <= 0.000001f)
         {
             return false;
@@ -220,9 +237,7 @@ void FEditorViewportClient::SetCameraLocation(const FVector &InLocation)
 
 void FEditorViewportClient::SetCameraRotation(const FRotator &InRotation)
 {
-    FRotator Rotation = InRotation;
-    Rotation.Pitch = Clamp(Rotation.Pitch, Config.MinPitchDegrees, Config.MaxPitchDegrees);
-    CameraTransform.SetRotation(Rotation);
+    CameraTransform.SetRotation(InRotation);
     ResetVelocity();
 }
 
@@ -231,7 +246,7 @@ void FEditorViewportClient::SetCameraRotation(float InYawDegrees, float InPitchD
 {
     FRotator Rotation;
     Rotation.Yaw = InYawDegrees;
-    Rotation.Pitch = Clamp(InPitchDegrees, Config.MinPitchDegrees, Config.MaxPitchDegrees);
+    Rotation.Pitch = InPitchDegrees;
     Rotation.Roll = InRollDegrees;
 
     CameraTransform.SetRotation(Rotation);
@@ -342,6 +357,14 @@ bool FEditorViewportClient::InputKey(EKey Key, EInputEvent Event)
         }
         break;
 
+    case EKey::L:
+        if (Event == EInputEvent::Pressed)
+        {
+            GizmoState.Space = (GizmoState.Space == EGizmoSpace::World) ? EGizmoSpace::Local : EGizmoSpace::World;
+            UE_LOG(LogEditor, Log, "Gizmo Space: %s", (GizmoState.Space == EGizmoSpace::World) ? "World" : "Local");
+        }
+        break;
+
     case EKey::RightMouseButton:
         if (Event == EInputEvent::Pressed || Event == EInputEvent::DoubleClick)
         {
@@ -420,8 +443,8 @@ bool FEditorViewportClient::CapturedMouseMove(int32 DeltaX, int32 DeltaY)
     if (bRightMouseDown)
     {
         Input.ControlMode = EEditorCameraControlMode::Rotate;
-        Input.YawDelta += static_cast<float>(-DeltaY);
-        Input.PitchDelta += static_cast<float>(-DeltaX);
+        Input.YawDelta += static_cast<float>(DeltaX);
+        Input.PitchDelta += static_cast<float>(-DeltaY);
         return true;
     }
 
@@ -463,34 +486,36 @@ EPointerReleaseType FEditorViewportClient::GetReleaseType(int32 X, int32 Y) cons
 void FEditorViewportClient::Tick(float DeltaTime)
 {
     UpdateCamera(DeltaTime);
-
     if (GRenderer != nullptr)
     {
         uint32 PickId = 0;
         if (GRenderer->TryConsumePickResult(PickId))
         {
-            if (bPendingLeftPressPick)
+            if (IsGizmoPickId(PickId))
             {
-                if (IsGizmoPickId(PickId))
-                {
-                    GizmoState.ActiveAxis = DecodeGizmoAxis(PickId);
+                GizmoState.ActiveAxis = DecodeGizmoAxis(PickId);
+                UE_LOG(LogEditor, Log, "Gizmo picked!!!");
 
-                    if (bLeftMouseDown && SelectedActor != nullptr)
-                    {
-                        bIsDraggingGizmo = true;
-                        DragStartMouseX = LastMouseX;
-                        DragStartMouseY = LastMouseY;
-                        DragStartActorLocation = SelectedActor->GetActorLocation();
-                        DragStartActorRotation = SelectedActor->GetActorRotation();
-                    }
+                if (bLeftMouseDown)
+                {
+                    bIsDraggingGizmo = true;
+                    DragStartMouseX = LastMouseX;
+                    DragStartMouseY = LastMouseY;
+                    DragStartActorLocation = (SelectedActor != nullptr)
+                                                 ? SelectedActor->GetActorLocation()
+                                                 : GizmoState.Origin;
+                    DragStartActorRotation = (SelectedActor != nullptr)
+                                                 ? SelectedActor->GetActorRotation()
+                                                 : GizmoState.Rotation;
                 }
-                else
+            }
+            else
+            {
+                if (!bLeftMouseDown)
                 {
                     GizmoState.ActiveAxis = EGizmoAxis::None;
-                    bIsDraggingGizmo = false;
-
-                    SelectedComponent = nullptr;
                     SelectedActor = nullptr;
+                    SelectedComponent = nullptr;
 
                     if (PickId > 0 && World != nullptr)
                     {
@@ -498,12 +523,28 @@ void FEditorViewportClient::Tick(float DeltaTime)
                         if (SelectedComponent != nullptr)
                         {
                             SelectedActor = SelectedComponent->GetOwner();
+                            if (SelectedActor != nullptr)
+                            {
+                                UE_LOG(LogEditor, Log,
+                                       "Successfully Picked Actor! [UUID: %u] [Address: %p]",
+                                       SelectedActor->UUID, SelectedActor);
+                            }
+                        }
+                        else
+                        {
+                            UE_LOG(LogEditor, Warning,
+                                   "PickId %u received, but component not found in World map",
+                                   PickId);
                         }
                     }
+                    else
+                    {
+                        UE_LOG(LogEditor, Log, "No object picked (Background/Sky)");
+                    }
                 }
-
-                bPendingLeftPressPick = false;
             }
+
+            bPendingLeftPressPick = false;
         }
     }
 
@@ -544,54 +585,55 @@ void FEditorViewportClient::UpdateGizmoDrag(int32 InMouseX, int32 InMouseY)
         while (DeltaAngle < -Math::Pi)
             DeltaAngle += 2.0f * Math::Pi;
 
-        float RotationDeltaDegrees = DeltaAngle * (180.0f / Math::Pi);
+        float RotationDelta = DeltaAngle;
 
         // Determine rotation sign based on axis orientation relative to camera
-        FVector Normal(0.0f, 0.0f, 0.0f);
-        switch (GizmoState.ActiveAxis)
-        {
-        case EGizmoAxis::X:
-            Normal = FVector(1.0f, 0.0f, 0.0f);
-            break;
-        case EGizmoAxis::Y:
-            Normal = FVector(0.0f, 1.0f, 0.0f);
-            break;
-        case EGizmoAxis::Z:
-            Normal = FVector(0.0f, 0.0f, 1.0f);
-            break;
-        default:
-            break;
-        }
+        FVector Normal = GetAxisDirection(GizmoState.ActiveAxis, GizmoState);
 
         const FVector ViewDir = GetForwardVector(CameraTransform);
         const float   Dot = Normal.Dot(ViewDir);
         if (Dot > 0.0f)
         {
-            RotationDeltaDegrees *= -1.0f;
+            RotationDelta *= -1.0f;
         }
 
-        FRotator NewRotation = DragStartActorRotation;
+        FMatrix DeltaRotationMatrix;
         switch (GizmoState.ActiveAxis)
         {
         case EGizmoAxis::X:
-            NewRotation.Roll = DragStartActorRotation.Roll + RotationDeltaDegrees;
+            DeltaRotationMatrix = FMatrix::MakeRotationX(RotationDelta);
             break;
         case EGizmoAxis::Y:
-            NewRotation.Pitch = DragStartActorRotation.Pitch + RotationDeltaDegrees;
+            DeltaRotationMatrix = FMatrix::MakeRotationY(RotationDelta);
             break;
         case EGizmoAxis::Z:
-            NewRotation.Yaw = DragStartActorRotation.Yaw + RotationDeltaDegrees;
+            DeltaRotationMatrix = FMatrix::MakeRotationZ(RotationDelta);
             break;
         default:
+            DeltaRotationMatrix = FMatrix::Identity;
             break;
         }
 
-        SelectedActor->SetActorRotation(NewRotation);
+        FMatrix CurrentRotationMatrix = FMatrix::MakeFromEuler(DragStartActorRotation);
+        FMatrix NewRotationMatrix;
+
+        if (GizmoState.Space == EGizmoSpace::Local)
+        {
+            // Local rotation: Apply delta after current rotation
+            NewRotationMatrix = CurrentRotationMatrix * DeltaRotationMatrix;
+        }
+        else
+        {
+            // World rotation: Apply delta before current rotation
+            NewRotationMatrix = DeltaRotationMatrix * CurrentRotationMatrix;
+        }
+
+        SelectedActor->SetActorRotation(NewRotationMatrix.ToRotator());
         GizmoState.Rotation = SelectedActor->GetActorRotation();
         return;
     }
 
-    const FVector AxisDir = GetAxisDirection(GizmoState.ActiveAxis);
+    const FVector AxisDir = GetAxisDirection(GizmoState.ActiveAxis, GizmoState);
     if (AxisDir.LengthSquare() <= 0.0f)
     {
         return;
@@ -667,7 +709,6 @@ void FEditorViewportClient::UpdateRotation(float InDeltaTime)
 
     Rotation.Yaw += Input.YawDelta * Config.RotationSpeed;
     Rotation.Pitch += Input.PitchDelta * Config.RotationSpeed;
-    Rotation.Pitch = ClampFloat(Rotation.Pitch, Config.MinPitchDegrees, Config.MaxPitchDegrees);
     Rotation.Roll = 0.0f;
 
     CameraTransform.SetRotation(Rotation);

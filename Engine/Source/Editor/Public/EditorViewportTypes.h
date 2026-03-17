@@ -116,8 +116,8 @@ struct FViewportCameraTransform
     void SetRotation(const FRotator &InRotation) { ViewRotation = InRotation; }
 
   private:
-    FVector  CaemeraLocation = FVector(-100.0f, 0.0f, 0.0f);
-    FRotator ViewRotation = FRotator(0.0f, 0.0f, 0.0f);
+    FVector  CaemeraLocation = FVector(360.0f, 360.0f, 360.0f);
+    FRotator ViewRotation = FRotator(-45.0f, -135.0f, 0.0f);
 };
 
 struct FGizmoState

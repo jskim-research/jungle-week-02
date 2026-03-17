@@ -1,6 +1,7 @@
 cbuffer constants : register(b0)
 {
     row_major Matrix MVP;
+    int UseInstance;
 }
 
 cbuffer pickingConstants : register(b1)
@@ -14,6 +15,11 @@ struct VS_INPUT
 {
     float4 position : POSITION; // Input position from vertex buffer
     float4 color : COLOR; // Input color from vertex buffer
+    
+    float4 i0 : INSTANCE0;
+    float4 i1 : INSTANCE1;
+    float4 i2 : INSTANCE2;
+    float4 i3 : INSTANCE3;
 };
 
 struct PS_INPUT
@@ -25,7 +31,25 @@ struct PS_INPUT
 PS_INPUT mainVS(VS_INPUT input)
 {
     PS_INPUT output;
-    output.position = mul(input.position, MVP);
+    
+    if (UseInstance)
+    {
+        float4x4 Model =
+        {
+            input.i0,
+            input.i1,
+            input.i2,
+            input.i3
+        };
+        
+        output.position = mul(input.position, Model);
+        output.position = mul(output.position, MVP);
+    }
+    else
+    {
+        output.position = mul(input.position, MVP);
+    }
+    
     output.color = input.color;
     return output;
 }

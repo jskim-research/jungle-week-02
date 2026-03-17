@@ -11,3 +11,7 @@ uint32 RoundUpToPowerOfTwo(uint32 v)
     v++;
     return v;
 }
+
+
+float DegreesToRadians(float Deg)
+{ return Deg * 0.01745329251994329577f; }

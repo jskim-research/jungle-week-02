@@ -1,4 +1,4 @@
-﻿#include "EditorOverlayRenderer.h"
+#include "EditorOverlayRenderer.h"
 #include "D3D11DynamicRHI.h"
 #include "D3D11SimpleMeshPassRenderer.h"
 #include "EditorViewportClient.h"
@@ -110,6 +110,31 @@ namespace
 
         return FindAxisVisibilityBoundary(View, Origin, Dir, VisibleT, NonVisibleT);
     }
+
+    void GetGizmoAxes(const FGizmoState &InGizmoState, FVector &OutX, FVector &OutY, FVector &OutZ)
+    {
+        OutX = FVector(1.0f, 0.0f, 0.0f);
+        OutY = FVector(0.0f, 1.0f, 0.0f);
+        OutZ = FVector(0.0f, 0.0f, 1.0f);
+
+        if (InGizmoState.Space == EGizmoSpace::Local)
+        {
+            const float YawRad = InGizmoState.Rotation.Yaw;
+            const float PitchRad = InGizmoState.Rotation.Pitch;
+            const float RollRad = InGizmoState.Rotation.Roll;
+
+            const float SY = std::sin(YawRad);
+            const float CY = std::cos(YawRad);
+            const float SP = std::sin(PitchRad);
+            const float CP = std::cos(PitchRad);
+            const float SR = std::sin(RollRad);
+            const float CR = std::cos(RollRad);
+
+            OutX = FVector(CY * CR + SY * SP * SR, -CP * SR, -SY * CR + CY * SP * SR);
+            OutY = FVector(CY * SR - SY * SP * CR, CP * CR, -SY * SR - CY * SP * CR);
+            OutZ = FVector(CP * SY, SP, CP * CY);
+        }
+    }
 } // namespace
 
 struct FDebugLineVertex
@@ -218,7 +243,6 @@ void FEditorOverlayRenderer::DrawWorldAxes(const FSceneView &View)
 void FEditorOverlayRenderer::DrawTransformGizmo(const FSceneView  &View,
                                                 const FGizmoState &GizmoState)
 {
-    DrawTranslationGizmo(View, GizmoState);
     if (!GizmoState.bVisible)
     {
         return;
@@ -227,6 +251,7 @@ void FEditorOverlayRenderer::DrawTransformGizmo(const FSceneView  &View,
     switch (GizmoState.Mode)
     {
     case EGizmoMode::Translate:
+        DrawTranslationGizmo(View, GizmoState);
         break;
 
     case EGizmoMode::Rotate:
@@ -244,6 +269,11 @@ void FEditorOverlayRenderer::DrawTransformGizmo(const FSceneView  &View,
 
 void FEditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState &GizmoState)
 {
+    ID3D11DeviceContext     *Context = RHI->GetDeviceContext();
+    D3D11_MAPPED_SUBRESOURCE Mapped;
+    UINT                     Stride, Offset;
+    FMatrix                  World;
+
     MeshRenderer->PrepareShader();
 
     /*
@@ -251,95 +281,100 @@ void FEditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState &Giz
     */
     if (Lines.empty())
     {
-
+        // do nothing
     }
-    const uint32 LineVertexNum = Lines.size() * 2;
-
-    // 버퍼 크기 체크 (필요하면 재생성)
-    if (LineVertexNum > CurrentMaxLineNum * 2)
+    else
     {
-        CreateLineBuffer(RoundUpToPowerOfTwo(LineVertexNum));
+        const uint32 LineVertexNum = Lines.size() * 2;
+
+        // 버퍼 크기 체크 (필요하면 재생성)
+        if (LineVertexNum > CurrentMaxLineNum * 2)
+        {
+            CreateLineBuffer(RoundUpToPowerOfTwo(LineVertexNum));
+        }
+
+
+        Context->Map(LineBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &Mapped);
+
+        FDebugLineVertex *Dest = (FDebugLineVertex *)Mapped.pData;
+
+        for (const FDebugLine &Line : Lines)
+        {
+            Dest->Position = Line.Start;
+            Dest->Color = Line.Color;
+            Dest++;
+            Dest->Position = Line.End;
+            Dest->Color = Line.Color;
+            Dest++;
+        }
+
+        Context->Unmap(LineBuffer, 0);
+
+        Stride = sizeof(FDebugLineVertex);
+        Offset = 0;
+
+        Context->IASetVertexBuffers(0, 1, &LineBuffer, &Stride, &Offset);
+        Context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
+
+        World.SetIdentity();
+
+        MeshRenderer->UpdateConstant(World.GetTranspose(), View.GetCameraMatrix().GetTranspose(),
+                                     View.GetProjectionMatrix().GetTranspose());
+
+        Context->Draw(LineVertexNum, 0);
+
+        Lines.clear();
     }
-
-    ID3D11DeviceContext *Context = RHI->GetDeviceContext();
-
-    D3D11_MAPPED_SUBRESOURCE Mapped;
-    Context->Map(LineBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &Mapped);
-
-    FDebugLineVertex *Dest = (FDebugLineVertex *)Mapped.pData;
-
-    for (const FDebugLine &Line : Lines)
-    {
-        Dest->Position = Line.Start;
-        Dest->Color = Line.Color;
-        Dest++;
-        Dest->Position = Line.End;
-        Dest->Color = Line.Color;
-        Dest++;
-    }
-
-    Context->Unmap(LineBuffer, 0);
-
-    UINT Stride = sizeof(FDebugLineVertex);
-    UINT Offset = 0;
-
-    Context->IASetVertexBuffers(0, 1, &LineBuffer, &Stride, &Offset);
-    Context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
-
-    FMatrix World;
-    World.SetIdentity();
-
-    MeshRenderer->UpdateConstant(World.GetTranspose(), View.GetCameraMatrix().GetTranspose(),
-                                 View.GetProjectionMatrix().GetTranspose());
-
-    Context->Draw(LineVertexNum, 0);
-
-    Lines.clear();
+    
 
     /*
         Triangle Draw
     */
 
     if (Triangles.empty())
-        return;
-
-    const uint32 TriangleVertexNum = Triangles.size() * 3;
-
-    if (TriangleVertexNum > CurrentMaxTriangleNum * 3)
     {
-        CreateTriangleBuffer(RoundUpToPowerOfTwo(TriangleVertexNum));
+        // do nothing
     }
-
-    Context->Map(TriangleBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &Mapped);
-
-    FDebugTriangleVertex *TriangleDest = (FDebugTriangleVertex *)Mapped.pData;
-
-    for (const FDebugTriangle &Triangle : Triangles)
+    else
     {
-        for (int32 i = 0; i < 3; i++)
+        const uint32 TriangleVertexNum = Triangles.size() * 3;
+
+        if (TriangleVertexNum > CurrentMaxTriangleNum * 3)
         {
-            TriangleDest->Position = Triangle.V[i];
-            TriangleDest->Color = Triangle.Color[i];
-            TriangleDest++;
+            CreateTriangleBuffer(RoundUpToPowerOfTwo(TriangleVertexNum));
         }
+
+        Context->Map(TriangleBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &Mapped);
+
+        FDebugTriangleVertex *TriangleDest = (FDebugTriangleVertex *)Mapped.pData;
+
+        for (const FDebugTriangle &Triangle : Triangles)
+        {
+            for (int32 i = 0; i < 3; i++)
+            {
+                TriangleDest->Position = Triangle.V[i];
+                TriangleDest->Color = Triangle.Color[i];
+                TriangleDest++;
+            }
+        }
+
+        Context->Unmap(TriangleBuffer, 0);
+
+        Stride = sizeof(FDebugTriangleVertex);
+        Offset = 0;
+
+        Context->IASetVertexBuffers(0, 1, &TriangleBuffer, &Stride, &Offset);
+        Context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+        World.SetIdentity();
+
+        MeshRenderer->UpdateConstant(World.GetTranspose(), View.GetCameraMatrix().GetTranspose(),
+                                     View.GetProjectionMatrix().GetTranspose());
+
+        Context->Draw(TriangleVertexNum, 0);
+
+        Triangles.clear();
     }
-
-    Context->Unmap(TriangleBuffer, 0);
-
-    Stride = sizeof(FDebugTriangleVertex);
-    Offset = 0;
-
-    Context->IASetVertexBuffers(0, 1, &TriangleBuffer, &Stride, &Offset);
-    Context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-
-    World.SetIdentity();
-
-    MeshRenderer->UpdateConstant(World.GetTranspose(), View.GetCameraMatrix().GetTranspose(),
-                                 View.GetProjectionMatrix().GetTranspose());
-
-    Context->Draw(TriangleVertexNum, 0);
-
-    Triangles.clear();
 }
 
 void FEditorOverlayRenderer::DrawTranslationGizmo(const FSceneView  &View,
@@ -352,9 +387,8 @@ void FEditorOverlayRenderer::DrawTranslationGizmo(const FSceneView  &View,
     constexpr float ConeHeight = 24.0f;
     constexpr float ConeRadius = 5.0f;
 
-    const FVector XAxis(1.0f, 0.0f, 0.0f);
-    const FVector YAxis(0.0f, 1.0f, 0.0f);
-    const FVector ZAxis(0.0f, 0.0f, 1.0f);
+    FVector XAxis, YAxis, ZAxis;
+    GetGizmoAxes(GizmoState, XAxis, YAxis, ZAxis);
 
     DrawCylinderAxis(View, Origin, XAxis, ShaftLength, ShaftRadius, GizmoXAxisColor);
     DrawConeAxis(View, Origin + XAxis * (ShaftLength + ConeHeight), XAxis, ConeHeight, ConeRadius,
@@ -377,9 +411,12 @@ void FEditorOverlayRenderer::DrawRotationGizmo(const FSceneView  &View,
     constexpr float Radius = 72.0f;
     constexpr int32 Segments = 64;
 
-    DrawRing(View, Origin, FVector(1.0f, 0.0f, 0.0f), Radius, Segments, GizmoXAxisColor);
-    DrawRing(View, Origin, FVector(0.0f, 1.0f, 0.0f), Radius, Segments, GizmoYAxisColor);
-    DrawRing(View, Origin, FVector(0.0f, 0.0f, 1.0f), Radius, Segments, GizmoZAxisColor);
+    FVector XAxis, YAxis, ZAxis;
+    GetGizmoAxes(GizmoState, XAxis, YAxis, ZAxis);
+
+    DrawRing(View, Origin, XAxis, Radius, Segments, GizmoXAxisColor);
+    DrawRing(View, Origin, YAxis, Radius, Segments, GizmoYAxisColor);
+    DrawRing(View, Origin, ZAxis, Radius, Segments, GizmoZAxisColor);
 }
 
 void FEditorOverlayRenderer::DrawScaleGizmo(const FSceneView &View, const FGizmoState &GizmoState)
@@ -391,13 +428,16 @@ void FEditorOverlayRenderer::DrawScaleGizmo(const FSceneView &View, const FGizmo
     constexpr float HandleLength = 10.0f;
     constexpr float HandleRadius = 4.0f;
 
-    DrawScaleHandle(View, Origin, FVector(1.0f, 0.0f, 0.0f), ShaftLength, ShaftRadius, HandleLength,
+    FVector XAxis, YAxis, ZAxis;
+    GetGizmoAxes(GizmoState, XAxis, YAxis, ZAxis);
+
+    DrawScaleHandle(View, Origin, XAxis, ShaftLength, ShaftRadius, HandleLength,
                     HandleRadius, GizmoXAxisColor);
 
-    DrawScaleHandle(View, Origin, FVector(0.0f, 1.0f, 0.0f), ShaftLength, ShaftRadius, HandleLength,
+    DrawScaleHandle(View, Origin, YAxis, ShaftLength, ShaftRadius, HandleLength,
                     HandleRadius, GizmoYAxisColor);
 
-    DrawScaleHandle(View, Origin, FVector(0.0f, 0.0f, 1.0f), ShaftLength, ShaftRadius, HandleLength,
+    DrawScaleHandle(View, Origin, ZAxis, ShaftLength, ShaftRadius, HandleLength,
                     HandleRadius, GizmoZAxisColor);
 }
 
@@ -474,6 +514,8 @@ void FEditorOverlayRenderer::DrawRing(const FSceneView &View, const FVector &Cen
     FVector Tangent, Bitangent;
     BuildPerpendicularBasis(Normal, Tangent, Bitangent);
 
+    constexpr float RingThickness = 1.2f;
+
     for (int32 Index = 0; Index < Segments; ++Index)
     {
         const float T0 =
@@ -484,7 +526,13 @@ void FEditorOverlayRenderer::DrawRing(const FSceneView &View, const FVector &Cen
         const FVector P0 = Center + (Tangent * std::cos(T0) + Bitangent * std::sin(T0)) * Radius;
         const FVector P1 = Center + (Tangent * std::cos(T1) + Bitangent * std::sin(T1)) * Radius;
 
-        DrawLine(View, P0, P1, Color);
+        FVector Delta = P1 - P0;
+        float   Len = Delta.Length();
+        if (Len > 0.0001f)
+        {
+            // 선분 대신 원통형 조각을 연결해서 그림
+            DrawCylinderAxis(View, P0, Delta, Len, RingThickness, Color);
+        }
     }
 }
 
@@ -542,14 +590,12 @@ void FEditorOverlayRenderer::BuildPerpendicularBasis(const FVector &Direction, F
 
 bool FEditorOverlayRenderer::CreateLineBuffer(uint32 NewMaxLineNum) 
 {
-    // 기존 버퍼가 있으면 먼저 Release (재할당 시 COM 누수 방지)
     if (LineBuffer)
     {
         LineBuffer->Release();
         LineBuffer = nullptr;
     }
 
-    CurrentMaxLineNum = NewMaxLineNum;
     const uint32 LineVertexNum = NewMaxLineNum * 2;
 
     D3D11_BUFFER_DESC Desc = {};
@@ -560,28 +606,30 @@ bool FEditorOverlayRenderer::CreateLineBuffer(uint32 NewMaxLineNum)
 
     if (FAILED(RHI->GetDevice()->CreateBuffer(&Desc, nullptr, &LineBuffer)))
         return false;
+
+    CurrentMaxLineNum = NewMaxLineNum;
     return true; 
 }
 
-bool FEditorOverlayRenderer::CreateTriangleBuffer(uint32 NewMaxTriangleNum)
-{
-    // 기존 버퍼가 있으면 먼저 Release (재할당 시 COM 누수 방지)
+bool FEditorOverlayRenderer::CreateTriangleBuffer(uint32 NewMaxTriangleNum) 
+{ 
     if (TriangleBuffer)
     {
         TriangleBuffer->Release();
         TriangleBuffer = nullptr;
     }
 
-    CurrentMaxTriangleNum = NewMaxTriangleNum;
     const uint32 TriangleVertexNum = NewMaxTriangleNum * 3;
 
     D3D11_BUFFER_DESC Desc = {};
     Desc.Usage = D3D11_USAGE_DYNAMIC;
-    Desc.ByteWidth = sizeof(FDebugTriangle) * TriangleVertexNum;
+    Desc.ByteWidth = sizeof(FDebugTriangleVertex) * TriangleVertexNum;
     Desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
     Desc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
 
     if (FAILED(RHI->GetDevice()->CreateBuffer(&Desc, nullptr, &TriangleBuffer)))
         return false;
+
+    CurrentMaxTriangleNum = NewMaxTriangleNum;
     return true; 
 }
