@@ -14,9 +14,9 @@ namespace
     const FColor GridMinorLineColor(0.25f, 0.25f, 0.25f, FullAlpha);
     const FColor GridMajorLineColor(0.40f, 0.40f, 0.40f, FullAlpha);
 
-    const FColor WorldXAxisColor(1.0f, 0.2f, 0.2f, FullAlpha);
-    const FColor WorldYAxisColor(0.2f, 1.0f, 0.2f, FullAlpha);
-    const FColor WorldZAxisColor(0.2f, 0.6f, 1.0f, FullAlpha);
+    const FColor WorldXAxisColor(1.0f, 0.0f, 0.0f, FullAlpha);
+    const FColor WorldYAxisColor(0.0f, 1.0f, 0.0f, FullAlpha);
+    const FColor WorldZAxisColor(0.0f, 0.0f, 1.0f, FullAlpha);
 
     const FColor GizmoXAxisColor(1.0f, 0.15f, 0.15f, FullAlpha);
     const FColor GizmoYAxisColor(0.15f, 1.0f, 0.15f, FullAlpha);
@@ -130,7 +130,7 @@ void FEditorOverlayRenderer::Initialize(FD3D11DynamicRHI             *InRHI,
     MeshRenderer = InMeshRenderer;
 
     /** 미리 메모리 할당 */
-    const int32      LineVertexNum = MaxLineNum * 2;
+    const int32 LineVertexNum = MaxLineNum * 2;
 
     D3D11_BUFFER_DESC Desc = {};
     Desc.Usage = D3D11_USAGE_DYNAMIC;
@@ -150,7 +150,6 @@ void FEditorOverlayRenderer::Initialize(FD3D11DynamicRHI             *InRHI,
 
     assert(!FAILED(RHI->GetDevice()->CreateBuffer(&Desc, nullptr, &TriangleBuffer)) &&
            "Failed to create triangle buffer");
-
 }
 
 void FEditorOverlayRenderer::Shutdown()
@@ -197,6 +196,8 @@ void FEditorOverlayRenderer::DrawWorldAxes(const FSceneView &View)
     const FVector YAxis(0.0f, 1.0f, 0.0f);
     const FVector ZAxis(0.0f, 0.0f, 1.0f);
 
+    constexpr float AxisRadius = 2.0f;
+
     const bool bOriginVisible = View.IsWorldPointVisible(Origin);
 
     if (bOriginVisible)
@@ -205,9 +206,12 @@ void FEditorOverlayRenderer::DrawWorldAxes(const FSceneView &View)
         const FVector YEnd = FindVisibleEndOfAxis(View, Origin, YAxis);
         const FVector ZEnd = FindVisibleEndOfAxis(View, Origin, ZAxis);
 
-        DrawLine(View, Origin, XEnd, WorldXAxisColor);
-        DrawLine(View, Origin, YEnd, WorldYAxisColor);
-        DrawLine(View, Origin, ZEnd, WorldZAxisColor);
+        DrawCylinderAxis(View, Origin, XAxis, (XEnd - Origin).Length(), AxisRadius,
+                         WorldXAxisColor);
+        DrawCylinderAxis(View, Origin, YAxis, (YEnd - Origin).Length(), AxisRadius,
+                         WorldYAxisColor);
+        DrawCylinderAxis(View, Origin, ZAxis, (ZEnd - Origin).Length(), AxisRadius,
+                         WorldZAxisColor);
     }
     else
     {
@@ -219,9 +223,12 @@ void FEditorOverlayRenderer::DrawWorldAxes(const FSceneView &View)
         const FVector YEnd = FindVisibleEndOfAxis(View, YStart, YAxis);
         const FVector ZEnd = FindVisibleEndOfAxis(View, ZStart, ZAxis);
 
-        DrawLine(View, XStart, XEnd, WorldXAxisColor);
-        DrawLine(View, YStart, YEnd, WorldYAxisColor);
-        DrawLine(View, ZStart, ZEnd, WorldZAxisColor);
+        DrawCylinderAxis(View, XStart, XAxis, (XEnd - XStart).Length(), AxisRadius,
+                         WorldXAxisColor);
+        DrawCylinderAxis(View, YStart, YAxis, (YEnd - YStart).Length(), AxisRadius,
+                         WorldYAxisColor);
+        DrawCylinderAxis(View, ZStart, ZAxis, (ZEnd - ZStart).Length(), AxisRadius,
+                         WorldZAxisColor);
     }
 }
 
