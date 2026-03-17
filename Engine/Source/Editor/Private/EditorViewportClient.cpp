@@ -81,7 +81,7 @@ namespace
         FVector Right = WorldUp.Cross(Forward);
         if (Right.LengthSquare() <= 0.000001f)
         {
-            Right = FVector(0.0f, 1.0f, 0.0f);
+            Right = FVector(1.0f, .0f, 0.0f);
         }
 
         Right.Normalize();
@@ -464,65 +464,46 @@ void FEditorViewportClient::Tick(float DeltaTime)
 {
     UpdateCamera(DeltaTime);
 
-    if (GRenderer)
+    if (GRenderer != nullptr)
     {
         uint32 PickId = 0;
         if (GRenderer->TryConsumePickResult(PickId))
         {
-            if (IsGizmoPickId(PickId))
+            if (bPendingLeftPressPick)
             {
-                GizmoState.ActiveAxis = DecodeGizmoAxis(PickId);
-                UE_LOG(LogEditor, Log, "Gizmo picked!!!");
-
-                if (bLeftMouseDown)
+                if (IsGizmoPickId(PickId))
                 {
-                    bIsDraggingGizmo = true;
-                    DragStartMouseX = LastMouseX;
-                    DragStartMouseY = LastMouseY;
-                    DragStartActorLocation = (SelectedActor != nullptr)
-                                                 ? SelectedActor->GetActorLocation()
-                                                 : GizmoState.Origin;
-                    DragStartActorRotation = (SelectedActor != nullptr)
-                                                 ? SelectedActor->GetActorRotation()
-                                                 : GizmoState.Rotation;
+                    GizmoState.ActiveAxis = DecodeGizmoAxis(PickId);
+
+                    if (bLeftMouseDown && SelectedActor != nullptr)
+                    {
+                        bIsDraggingGizmo = true;
+                        DragStartMouseX = LastMouseX;
+                        DragStartMouseY = LastMouseY;
+                        DragStartActorLocation = SelectedActor->GetActorLocation();
+                        DragStartActorRotation = SelectedActor->GetActorRotation();
+                    }
                 }
-            }
-            else
-            {
-                if (!bLeftMouseDown)
+                else
                 {
                     GizmoState.ActiveAxis = EGizmoAxis::None;
-                    SelectedActor = nullptr;
-                    SelectedComponent = nullptr;
+                    bIsDraggingGizmo = false;
 
-                    if (PickId > 0 && World)
+                    SelectedComponent = nullptr;
+                    SelectedActor = nullptr;
+
+                    if (PickId > 0 && World != nullptr)
                     {
                         SelectedComponent = World->FindComponentByPickId(PickId);
-                        if (SelectedComponent)
+                        if (SelectedComponent != nullptr)
                         {
                             SelectedActor = SelectedComponent->GetOwner();
-                            if (SelectedActor)
-                            {
-                                UE_LOG(LogEditor, Log,
-                                       "Successfully Picked Actor! [UUID: %u] [Address: %p]",
-                                       SelectedActor->GetRootComponent()->UUID, SelectedActor);
-                            }
                         }
-                        else
-                        {
-                            UE_LOG(LogEditor, Warning,
-                                   "PickId %u received, but component not found in World map",
-                                   PickId);
-                        }
-                    }
-                    else
-                    {
-                        UE_LOG(LogEditor, Log, "No object picked (Background/Sky)");
                     }
                 }
-            }
 
-            bPendingLeftPressPick = false;
+                bPendingLeftPressPick = false;
+            }
         }
     }
 
