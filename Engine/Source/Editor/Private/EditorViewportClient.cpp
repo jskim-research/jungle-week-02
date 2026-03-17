@@ -468,6 +468,57 @@ void FEditorViewportClient::Tick(float DeltaTime)
     Input.ResetFrameInput();
 }
 
+void FEditorViewportClient::UpdateGizmoDrag(int32 InMouseX, int32 InMouseY)
+{
+    if (!bIsDraggingGizmo || SelectedActor == nullptr || SceneView == nullptr)
+    {
+        return;
+    }
+
+    const FVector AxisDir = GetAxisDirection(GizmoState.ActiveAxis);
+    if (AxisDir.LengthSquare() <= 0.0f)
+    {
+        return;
+    }
+
+    float OriginScreenX = 0.0f;
+    float OriginScreenY = 0.0f;
+    float AxisEndScreenX = 0.0f;
+    float AxisEndScreenY = 0.0f;
+
+    if (!ProjectToScreen(*SceneView, DragStartActorLocation, OriginScreenX, OriginScreenY) ||
+        !ProjectToScreen(*SceneView, DragStartActorLocation + AxisDir, AxisEndScreenX, AxisEndScreenY))
+    {
+        return;
+    }
+
+    const float ScreenAxisX = AxisEndScreenX - OriginScreenX;
+    const float ScreenAxisY = AxisEndScreenY - OriginScreenY;
+    const float ScreenAxisLenSq = ScreenAxisX * ScreenAxisX + ScreenAxisY * ScreenAxisY;
+    if (ScreenAxisLenSq <= 0.0001f)
+    {
+        return;
+    }
+
+    const float MouseDeltaX = static_cast<float>(InMouseX - DragStartMouseX);
+    const float MouseDeltaY = static_cast<float>(InMouseY - DragStartMouseY);
+    const float PixelAlongAxis =
+        (MouseDeltaX * ScreenAxisX + MouseDeltaY * ScreenAxisY) / std::sqrt(ScreenAxisLenSq);
+
+    const float ScreenAxisLen = std::sqrt(ScreenAxisLenSq);
+    const float WorldDistance = (PixelAlongAxis / ScreenAxisLen) * 50.0f; 
+
+    SelectedActor->SetActorLocation(DragStartActorLocation + AxisDir * WorldDistance);
+    GizmoState.Origin = SelectedActor->GetActorLocation();
+}
+
+void FEditorViewportClient::EndGizmoDrag()
+{
+    bIsDraggingGizmo = false;
+    bPendingLeftPressPick = false;
+    GizmoState.ActiveAxis = EGizmoAxis::None;
+}
+
 void FEditorViewportClient::UpdateCamera(float InDeltaTime)
 {
     UpdateRotation(InDeltaTime);
