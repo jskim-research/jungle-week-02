@@ -69,6 +69,11 @@ bool FEditorViewport::OnMouseUp(EKey Button, int32 X, int32 Y)
 
 bool FEditorViewport::OnMouseDoubleClick(EKey Button, int32 X, int32 Y)
 {
+    if (ImGui::GetIO().WantCaptureMouse)
+    {
+        return true;
+    }
+
     if (ViewportClient == nullptr)
     {
         return false;
