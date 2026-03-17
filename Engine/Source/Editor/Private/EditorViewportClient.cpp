@@ -114,26 +114,14 @@ namespace
         switch (InAxis)
         {
         case EGizmoAxis::X:
-            return FVector(-1.0f, 0.0f, 0.0f);
+            return FVector(1.0f, 0.0f, 0.0f);
         case EGizmoAxis::Y:
             return FVector(0.0f, 1.0f, 0.0f);
         case EGizmoAxis::Z:
-            return FVector(0.0f, 0.0f, -1.0f);
+            return FVector(0.0f, 0.0f, 1.0f);
         default:
             return FVector::Zero;
         }
-    }
-
-    FVector4 TransformPoint(const FVector4 &InPoint, const FMatrix &InMatrix)
-    {
-        return FVector4(InPoint.X * InMatrix.M[0][0] + InPoint.Y * InMatrix.M[1][0] +
-                            InPoint.Z * InMatrix.M[2][0] + InPoint.W * InMatrix.M[3][0],
-                        InPoint.X * InMatrix.M[0][1] + InPoint.Y * InMatrix.M[1][1] +
-                            InPoint.Z * InMatrix.M[2][1] + InPoint.W * InMatrix.M[3][1],
-                        InPoint.X * InMatrix.M[0][2] + InPoint.Y * InMatrix.M[1][2] +
-                            InPoint.Z * InMatrix.M[2][2] + InPoint.W * InMatrix.M[3][2],
-                        InPoint.X * InMatrix.M[0][3] + InPoint.Y * InMatrix.M[1][3] +
-                            InPoint.Z * InMatrix.M[2][3] + InPoint.W * InMatrix.M[3][3]);
     }
 
     bool ProjectToScreen(const FSceneView &InSceneView, const FVector &InWorld, float &OutX,
@@ -146,8 +134,7 @@ namespace
             return false;
         }
 
-        const FMatrix  VP = InSceneView.GetCameraMatrix() * InSceneView.GetProjectionMatrix();
-        const FVector4 Clip = TransformPoint(FVector4(InWorld, 1.0f), VP);
+        const FVector4 Clip = InSceneView.ProjectWorldToClip(InWorld);
         if (std::abs(Clip.W) <= 0.000001f)
         {
             return false;
