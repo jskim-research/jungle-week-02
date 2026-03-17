@@ -7,6 +7,7 @@
 #include <Runtime/Core/CoreGlobals.h>
 #include <UIManager.h>
 #include "EngineGlobals.h"
+#include "Editor/StatPanel.h"
 
 
 void FEditor::Init()
@@ -28,12 +29,17 @@ void FEditor::Init()
     PropertyPanel->SetPosition(636, 7);
     PropertyPanel->SetSize(300, 200);
 
+    StatPanel = new SStatPanel("Jungle Stat Panel");
+    PropertyPanel->SetPosition(776, 232);
+    PropertyPanel->SetSize(249, 188);
+
     OutputLog = new SOutputLog("Jungle Console Log");
     OutputLog->SetSize(1000, 300);
     OutputLog->SetPosition(12, 720);
 
     SUIManager::Get().RegisterPanel(ControlPanel);
     SUIManager::Get().RegisterPanel(PropertyPanel);
+    SUIManager::Get().RegisterPanel(StatPanel);
     SUIManager::Get().RegisterPanel(OutputLog);
 
     GLog = OutputLog;
@@ -55,11 +61,13 @@ void FEditor::Exit()
 {
     SUIManager::Get().UnregisterPanel(ControlPanel);
     SUIManager::Get().UnregisterPanel(PropertyPanel);
+    SUIManager::Get().UnregisterPanel(StatPanel);
     SUIManager::Get().UnregisterPanel(OutputLog);
 
     delete ControlPanel;
     delete PropertyPanel;
     delete OutputLog;
+    delete StatPanel;
 
     if (EditorViewport != nullptr)
     {
@@ -69,6 +77,7 @@ void FEditor::Exit()
 
     ControlPanel = nullptr;
     PropertyPanel = nullptr;
+    StatPanel = nullptr;
     OutputLog = nullptr;
     EditorViewport = nullptr;
 }

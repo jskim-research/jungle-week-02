@@ -2,3 +2,12 @@
 #include "HAL/Platform.h"
 
 uint32 RoundUpToPowerOfTwo(uint32 v);
+template<typename T> 
+T Clamp(T* value, T min, T max)
+{
+    if (*value < min)
+        *value = min;
+    else if (*value > max)
+        *value = max;
+    return *value;
+}

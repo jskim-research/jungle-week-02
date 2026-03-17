@@ -8,6 +8,7 @@
 #include <imgui.h>
 #include <imgui_stdlib.h>
 #include "GameFramework/Actor.h"
+#include "Math/MathUtility.h"
 
 SPropertyPanel::SPropertyPanel(FString name) : SUIPanel(std::move(name)) {}
 
@@ -39,7 +40,7 @@ void SPropertyPanel::Render()
      * Get SRT from Picked Actor and Set Actor's SRT.
      */
     // Test Code
-
+    
     // Location
     PickedActor = EditorViewportClient->GetSelectedActor();
     if (PickedActor == nullptr)
@@ -48,6 +49,8 @@ void SPropertyPanel::Render()
         ImGui::PopStyleVar();
         return;
     }
+    ImGui::Text("Picked Actor: %s", PickedActor->GetRootComponent()->GetClass()->GetName());
+    ImGui::Text("UUID: %d", PickedActor->GetRootComponent()->UUID);
 
     PrimitivePos = PickedActor->GetActorLocation();
     ImGui::InputFloat3("Translation", &PrimitivePos.X, "%.3f");
@@ -62,6 +65,7 @@ void SPropertyPanel::Render()
     ImGui::InputFloat3("Rotation", &PrimitiveRot.Pitch, "%.3f");
     if (ImGui::IsItemDeactivatedAfterEdit())
     {
+        Clamp(&PrimitiveRot.Pitch, -89.f, 89.f);
         PickedActor->SetActorRotation(PrimitiveRot);
         UE_LOG(LogProperty, Log, "Rotation: (%f, %f, %f)", PrimitiveRot.Pitch, PrimitiveRot.Yaw,
                PrimitiveRot.Roll);
