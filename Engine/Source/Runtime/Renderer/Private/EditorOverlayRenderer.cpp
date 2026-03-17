@@ -5,6 +5,7 @@
 #include "SceneView.h"
 #include <cmath>
 #include <cassert>
+#include "Math/MathUtility.h"
 
 namespace
 {
@@ -42,27 +43,8 @@ void FEditorOverlayRenderer::Initialize(FD3D11DynamicRHI             *InRHI,
     MeshRenderer = InMeshRenderer;
 
     /** 미리 메모리 할당 */
-    const int32      LineVertexNum = MaxLineNum * 2;
-
-    D3D11_BUFFER_DESC Desc = {};
-    Desc.Usage = D3D11_USAGE_DYNAMIC;
-    Desc.ByteWidth = sizeof(FDebugLineVertex) * LineVertexNum;
-    Desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-    Desc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-
-    assert(!FAILED(RHI->GetDevice()->CreateBuffer(&Desc, nullptr, &LineBuffer)) &&
-           "Failed to create line buffer");
-
-    const int32 TriangleVertexNum = MaxTriangleNum * 2;
-
-    Desc.Usage = D3D11_USAGE_DYNAMIC;
-    Desc.ByteWidth = sizeof(FDebugTriangle) * TriangleVertexNum;
-    Desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-    Desc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-
-    assert(!FAILED(RHI->GetDevice()->CreateBuffer(&Desc, nullptr, &TriangleBuffer)) &&
-           "Failed to create triangle buffer");
-
+    CreateLineBuffer(CurrentMaxLineNum);
+    CreateTriangleBuffer(CurrentMaxTriangleNum);
 }
 
 void FEditorOverlayRenderer::Shutdown()
@@ -112,6 +94,7 @@ void FEditorOverlayRenderer::DrawWorldAxes(const FSceneView &View, float AxisLen
 void FEditorOverlayRenderer::DrawTransformGizmo(const FSceneView  &View,
                                                 const FGizmoState &GizmoState)
 {
+    DrawTranslationGizmo(View, GizmoState);
     if (!GizmoState.bVisible)
     {
         return;
@@ -120,7 +103,6 @@ void FEditorOverlayRenderer::DrawTransformGizmo(const FSceneView  &View,
     switch (GizmoState.Mode)
     {
     case EGizmoMode::Translate:
-        DrawTranslationGizmo(View, GizmoState);
         break;
 
     case EGizmoMode::Rotate:
@@ -149,10 +131,9 @@ void FEditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState &Giz
     const uint32 LineVertexNum = Lines.size() * 2;
 
     // 버퍼 크기 체크 (필요하면 재생성)
-    if (LineVertexNum > MaxLineNum * 2)
+    if (LineVertexNum > CurrentMaxLineNum * 2)
     {
-        // 필요 시 재생성... 우선은 exit 처리
-        assert(false && "Line Num > Max");
+        CreateLineBuffer(RoundUpToPowerOfTwo(LineVertexNum));
     }
 
     ID3D11DeviceContext *Context = RHI->GetDeviceContext();
@@ -199,9 +180,9 @@ void FEditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState &Giz
 
     const uint32 TriangleVertexNum = Triangles.size() * 3;
 
-    if (TriangleVertexNum > MaxTriangleNum)
+    if (TriangleVertexNum > CurrentMaxTriangleNum * 3)
     {
-        assert(false && "Triangle Num > Max");
+        CreateTriangleBuffer(RoundUpToPowerOfTwo(TriangleVertexNum));
     }
 
     Context->Map(TriangleBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &Mapped);
@@ -427,4 +408,34 @@ void FEditorOverlayRenderer::BuildPerpendicularBasis(const FVector &Direction, F
 
     OutBitangent = Dir.Cross(OutTangent);
     OutBitangent.Normalize();
+}
+
+bool FEditorOverlayRenderer::CreateLineBuffer(uint32 NewMaxLineNum) 
+{
+    const uint32 LineVertexNum = NewMaxLineNum * 2;
+
+    D3D11_BUFFER_DESC Desc = {};
+    Desc.Usage = D3D11_USAGE_DYNAMIC;
+    Desc.ByteWidth = sizeof(FDebugLineVertex) * LineVertexNum;
+    Desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+    Desc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+
+    if (FAILED(RHI->GetDevice()->CreateBuffer(&Desc, nullptr, &LineBuffer)))
+        return false;
+    return true; 
+}
+
+bool FEditorOverlayRenderer::CreateTriangleBuffer(uint32 NewMaxTriangleNum) 
+{ 
+    const uint32 TriangleVertexNum = NewMaxTriangleNum * 3;
+
+    D3D11_BUFFER_DESC Desc = {};
+    Desc.Usage = D3D11_USAGE_DYNAMIC;
+    Desc.ByteWidth = sizeof(FDebugTriangle) * TriangleVertexNum;
+    Desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+    Desc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+
+    if (FAILED(RHI->GetDevice()->CreateBuffer(&Desc, nullptr, &TriangleBuffer)))
+        return false;
+    return true; 
 }
