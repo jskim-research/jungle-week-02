@@ -14,6 +14,7 @@
 #include <imgui_stdlib.h>
 #include <random>
 #include "Components/PlaneComp.h"
+#include "EngineStatics.h"
 
 SControlPanel::SControlPanel(FString name) : SUIPanel(std::move(name)) {}
 
@@ -105,6 +106,7 @@ void SControlPanel::Render()
         }
 
         GEngine->GetWorld().ClearAll();
+        UEngineStatics::SetNextUUID(0);
     }
     if (ImGui::Button("Save Scene"))
     {
