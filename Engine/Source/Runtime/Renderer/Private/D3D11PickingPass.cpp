@@ -13,6 +13,8 @@ namespace
     constexpr uint32 GizmoPickIdX = 0xFF000001u;
     constexpr uint32 GizmoPickIdY = 0xFF000002u;
     constexpr uint32 GizmoPickIdZ = 0xFF000003u;
+    constexpr uint32 GizmoPickMask = 0x80000000u;
+    constexpr uint32 NoHitUUID = 0xFFFFFFFFu;
 
     FStaticMeshBuildVertex MakeVertex(const FVector &P)
     {
@@ -121,7 +123,7 @@ void FD3D11PickingPass::RenderPickingPass(FScene *InScene, const FSceneView *InS
 
         FPickingConstants Constants = {};
         Constants.MVP = MeshProxy->GetModelMatrix().GetTranspose() * V.GetTranspose() * P.GetTranspose();
-        Constants.ObjectId = MeshProxy->PickId;
+        Constants.ObjectId = MeshProxy->UUID + 1u;
         DeviceContext->UpdateSubresource(PickingConstantBuffer, 0, nullptr, &Constants, 0, 0);
 
         DeviceContext->IASetVertexBuffers(0, 1, &MeshProxy->RenderData->VertexBuffer, &Stride, &Offset);
@@ -563,16 +565,29 @@ bool FD3D11PickingPass::TryConsumePickResult(uint32& OutPickId)
 
     D3D11_MAPPED_SUBRESOURCE Mapped = {};
     const HRESULT MapResult = DeviceContext->Map(PickingReadbackPixel, 0, D3D11_MAP_READ, 0, &Mapped);
+
     if (FAILED(MapResult) || Mapped.pData == nullptr)
     {
         bPickRequestPending = false;
         return false;
     }
 
-    LastPickedId = *reinterpret_cast<uint32 *>(Mapped.pData);
+    const uint32 RawPickedId = *reinterpret_cast<uint32 *>(Mapped.pData);
+    if (RawPickedId == 0u)
+    {
+        OutPickId = NoHitUUID;
+    }
+    else if ((RawPickedId & GizmoPickMask) != 0u)
+    {
+        OutPickId = RawPickedId;
+    }
+    else
+    {
+        OutPickId = RawPickedId - 1u;
+    }
     DeviceContext->Unmap(PickingReadbackPixel, 0);
 
-    OutPickId = LastPickedId;
+    LastPickedId = OutPickId;
     bPickRequestPending = false;
     return true;
 }

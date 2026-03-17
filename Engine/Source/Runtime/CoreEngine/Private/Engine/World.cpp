@@ -78,8 +78,7 @@ void UWorld::ClearAll()
 
     ClearActors();
 
-    PickIdToComponentMap.clear();
-    NextPickId = 1;
+    UUIDToComponentMap.clear();
 }
 
 void UWorld::AddPrimitive(FPrimitiveSceneProxy *InPrimitive)
@@ -109,17 +108,19 @@ AActor *UWorld::SpawnActor(UClass *Class, const FVector *Location)
 
 FScene *UWorld::GetScene() const { return Scene; }
 
-uint32 UWorld::RegisterComponent(UPrimitiveComponent* Component)
+void UWorld::RegisterComponent(UPrimitiveComponent *InComponent)
 {
-    uint32 Id = NextPickId++;
-    PickIdToComponentMap[Id] = Component;
-    return Id;
+    if (InComponent == nullptr)
+    {
+        return;
+    }
+    UUIDToComponentMap[InComponent->UUID] = InComponent;
 }
 
-UPrimitiveComponent* UWorld::FindComponentByPickId(uint32 PickId)
+UPrimitiveComponent *UWorld::FindComponentByUUID(uint32 InUUID)
 {
-    auto It = PickIdToComponentMap.find(PickId);
-    if (It != PickIdToComponentMap.end())
+    auto It = UUIDToComponentMap.find(InUUID);
+    if (It != UUIDToComponentMap.end())
     {
         return It->second;
     }
