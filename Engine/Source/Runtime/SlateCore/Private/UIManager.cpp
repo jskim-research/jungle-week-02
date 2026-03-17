@@ -56,7 +56,6 @@ void SUIManager::RenderAll()
 void SUIManager::EndFrame()
 {
     ImGui::Render();
-
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 }
 

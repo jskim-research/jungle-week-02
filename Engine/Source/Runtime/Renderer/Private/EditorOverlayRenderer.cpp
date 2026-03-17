@@ -4,6 +4,7 @@
 #include "EditorViewportClient.h"
 #include "SceneView.h"
 #include <cmath>
+#include <cassert>
 
 namespace
 {
@@ -25,11 +26,13 @@ namespace
 struct FDebugLineVertex
 {
     FVector Position;
+    FColor  Color;
 };
 
 struct FDebugTriangleVertex
 {
     FVector Position;
+    FColor  Color;
 };
 
 void FEditorOverlayRenderer::Initialize(FD3D11DynamicRHI             *InRHI,
@@ -37,12 +40,47 @@ void FEditorOverlayRenderer::Initialize(FD3D11DynamicRHI             *InRHI,
 {
     RHI = InRHI;
     MeshRenderer = InMeshRenderer;
+
+    /** 미리 메모리 할당 */
+    const int32      LineVertexNum = MaxLineNum * 2;
+
+    D3D11_BUFFER_DESC Desc = {};
+    Desc.Usage = D3D11_USAGE_DYNAMIC;
+    Desc.ByteWidth = sizeof(FDebugLineVertex) * LineVertexNum;
+    Desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+    Desc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+
+    assert(!FAILED(RHI->GetDevice()->CreateBuffer(&Desc, nullptr, &LineBuffer)) &&
+           "Failed to create line buffer");
+
+    const int32 TriangleVertexNum = MaxTriangleNum * 2;
+
+    Desc.Usage = D3D11_USAGE_DYNAMIC;
+    Desc.ByteWidth = sizeof(FDebugTriangle) * TriangleVertexNum;
+    Desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+    Desc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+
+    assert(!FAILED(RHI->GetDevice()->CreateBuffer(&Desc, nullptr, &TriangleBuffer)) &&
+           "Failed to create triangle buffer");
+
 }
 
 void FEditorOverlayRenderer::Shutdown()
 {
     MeshRenderer = nullptr;
     RHI = nullptr;
+
+    if (LineBuffer)
+    {
+        LineBuffer->Release();
+        LineBuffer = nullptr;
+    }
+
+    if (TriangleBuffer)
+    {
+        TriangleBuffer->Release();
+        TriangleBuffer = nullptr;
+    }
 }
 
 void FEditorOverlayRenderer::DrawGrid(const FSceneView &View, float HalfExtent, float Spacing)
@@ -67,9 +105,7 @@ void FEditorOverlayRenderer::DrawGrid(const FSceneView &View, float HalfExtent, 
 void FEditorOverlayRenderer::DrawWorldAxes(const FSceneView &View, float AxisLength)
 {
     DrawLine(View, FVector(0.0f, 0.0f, 0.0f), FVector(AxisLength, 0.0f, 0.0f), WorldXAxisColor);
-
     DrawLine(View, FVector(0.0f, 0.0f, 0.0f), FVector(0.0f, AxisLength, 0.0f), WorldYAxisColor);
-
     DrawLine(View, FVector(0.0f, 0.0f, 0.0f), FVector(0.0f, 0.0f, AxisLength), WorldZAxisColor);
 }
 
@@ -98,6 +134,107 @@ void FEditorOverlayRenderer::DrawTransformGizmo(const FSceneView  &View,
     default:
         break;
     }
+}
+
+void FEditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState &GizmoState)
+{
+    MeshRenderer->PrepareShader();
+
+    /*
+        Line Draw
+    */
+    if (Lines.empty())
+        return;
+
+    const uint32 LineVertexNum = Lines.size() * 2;
+
+    // 버퍼 크기 체크 (필요하면 재생성)
+    if (LineVertexNum > MaxLineNum * 2)
+    {
+        // 필요 시 재생성... 우선은 exit 처리
+        assert(false && "Line Num > Max");
+    }
+
+    ID3D11DeviceContext *Context = RHI->GetDeviceContext();
+
+    D3D11_MAPPED_SUBRESOURCE Mapped;
+    Context->Map(LineBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &Mapped);
+
+    FDebugLineVertex *Dest = (FDebugLineVertex *)Mapped.pData;
+
+    for (const FDebugLine &Line : Lines)
+    {
+        Dest->Position = Line.Start;
+        Dest->Color = Line.Color;
+        Dest++;
+        Dest->Position = Line.End;
+        Dest->Color = Line.Color;
+        Dest++;
+    }
+
+    Context->Unmap(LineBuffer, 0);
+
+    UINT Stride = sizeof(FDebugLineVertex);
+    UINT Offset = 0;
+
+    Context->IASetVertexBuffers(0, 1, &LineBuffer, &Stride, &Offset);
+    Context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
+
+    FMatrix World;
+    World.SetIdentity();
+
+    MeshRenderer->UpdateConstant(World.GetTranspose(), View.GetCameraMatrix().GetTranspose(),
+                                 View.GetProjectionMatrix().GetTranspose());
+
+    Context->Draw(LineVertexNum, 0);
+
+    Lines.clear();
+
+    /*
+        Triangle Draw
+    */
+
+    if (Triangles.empty())
+        return;
+
+    const uint32 TriangleVertexNum = Triangles.size() * 3;
+
+    if (TriangleVertexNum > MaxTriangleNum)
+    {
+        assert(false && "Triangle Num > Max");
+    }
+
+    Context->Map(TriangleBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &Mapped);
+
+    FDebugTriangleVertex *TriangleDest = (FDebugTriangleVertex *)Mapped.pData;
+
+    for (const FDebugTriangle& Triangle : Triangles)
+    {
+        for (int32 i = 0; i < 3; i++)
+        {
+            TriangleDest->Position = Triangle.V[i];
+            TriangleDest->Color = Triangle.Color[i];
+            TriangleDest++;
+        }
+    }
+
+    Context->Unmap(TriangleBuffer, 0);
+
+    Stride = sizeof(FDebugTriangleVertex);
+    Offset = 0;
+
+    Context->IASetVertexBuffers(0, 1, &TriangleBuffer, &Stride, &Offset);
+    Context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+    World.SetIdentity();
+
+    MeshRenderer->UpdateConstant(World.GetTranspose(), View.GetCameraMatrix().GetTranspose(),
+                                 View.GetProjectionMatrix().GetTranspose());
+
+    Context->Draw(TriangleVertexNum, 0);
+
+    Triangles.clear();
+   
 }
 
 void FEditorOverlayRenderer::DrawTranslationGizmo(const FSceneView  &View,
@@ -257,86 +394,24 @@ void FEditorOverlayRenderer::DrawScaleHandle(const FSceneView &View, const FVect
 void FEditorOverlayRenderer::DrawLine(const FSceneView &View, const FVector &Start,
                                       const FVector &End, const FColor &Color)
 {
-    FDebugLineVertex Vertices[2];
-    Vertices[0].Position = Start;
-    Vertices[1].Position = End;
-
-    D3D11_BUFFER_DESC Desc = {};
-    Desc.Usage = D3D11_USAGE_DEFAULT;
-    Desc.ByteWidth = sizeof(Vertices);
-    Desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-
-    D3D11_SUBRESOURCE_DATA Data = {};
-    Data.pSysMem = Vertices;
-
-    ID3D11Buffer *LineBuffer = nullptr;
-    if (FAILED(RHI->GetDevice()->CreateBuffer(&Desc, &Data, &LineBuffer)))
-    {
-        return;
-    }
-
-    ID3D11DeviceContext *DeviceContext = RHI->GetDeviceContext();
-
-    UINT Stride = sizeof(FDebugLineVertex);
-    UINT Offset = 0;
-    DeviceContext->IASetVertexBuffers(0, 1, &LineBuffer, &Stride, &Offset);
-    DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
-
-    MeshRenderer->PrepareShader();
-
-    FMatrix World;
-    World.SetIdentity();
-    
-    MeshRenderer->UpdateConstant(World.GetTranspose(), View.GetCameraMatrix().GetTranspose(),
-                                 View.GetProjectionMatrix().GetTranspose(),
-                                 FVector4(Color.R, Color.G, Color.B, Color.A), true);
-
-    DeviceContext->Draw(2, 0);
-
-    LineBuffer->Release();
+    Lines.push_back(FDebugLine(Start, End, Color));
 }
 
 void FEditorOverlayRenderer::DrawTriangle(const FSceneView &View, const FVector &A,
                                           const FVector &B, const FVector &C, const FColor &Color)
 {
-    FDebugTriangleVertex Vertices[3];
-    Vertices[0].Position = A;
-    Vertices[1].Position = B;
-    Vertices[2].Position = C;
+    FVector V[3];
+    FColor  Colors[3];
 
-    D3D11_BUFFER_DESC Desc = {};
-    Desc.Usage = D3D11_USAGE_DEFAULT;
-    Desc.ByteWidth = sizeof(Vertices);
-    Desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+    V[0] = A;
+    V[1] = B;
+    V[2] = C;
 
-    D3D11_SUBRESOURCE_DATA Data = {};
-    Data.pSysMem = Vertices;
+    Colors[0] = Color;
+    Colors[1] = Color;
+    Colors[2] = Color;
 
-    ID3D11Buffer *TriangleBuffer = nullptr;
-    if (FAILED(RHI->GetDevice()->CreateBuffer(&Desc, &Data, &TriangleBuffer)))
-    {
-        return;
-    }
-
-    ID3D11DeviceContext *DeviceContext = RHI->GetDeviceContext();
-
-    UINT Stride = sizeof(FDebugTriangleVertex);
-    UINT Offset = 0;
-    DeviceContext->IASetVertexBuffers(0, 1, &TriangleBuffer, &Stride, &Offset);
-    DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-
-    MeshRenderer->PrepareShader();
-
-    FMatrix World;
-    World.SetIdentity();
-
-    MeshRenderer->UpdateConstant(World.GetTranspose(), View.GetCameraMatrix().GetTranspose(),
-                                 View.GetProjectionMatrix().GetTranspose(),
-                                 FVector4(Color.R, Color.G, Color.B, Color.A), true);
-
-    DeviceContext->Draw(3, 0);
-
-    TriangleBuffer->Release();
+    Triangles.push_back(FDebugTriangle(V, Colors));
 }
 
 void FEditorOverlayRenderer::BuildPerpendicularBasis(const FVector &Direction, FVector &OutTangent,
