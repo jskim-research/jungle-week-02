@@ -14,6 +14,7 @@
 #include <imgui_stdlib.h>
 #include <random>
 #include "Components/PlaneComp.h"
+#include "EngineStatics.h"
 
 SControlPanel::SControlPanel(FString name) : SUIPanel(std::move(name)) {}
 
@@ -27,9 +28,9 @@ void SControlPanel::Render()
     ImGuiWindowFlags flags = ImGuiWindowFlags_NoCollapse;
 
     if (PosX > 0.f || PosY > 0.f)
-        ImGui::SetNextWindowPos(ImVec2(PosX, PosY), ImGuiCond_Always);
+        ImGui::SetNextWindowPos(ImVec2(PosX, PosY), ImGuiCond_FirstUseEver);
     if (SizeX > 0.f && SizeY > 0.f)
-        ImGui::SetNextWindowSize(ImVec2(SizeX, SizeY), ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(SizeX, SizeY), ImGuiCond_FirstUseEver);
 
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(Padding, Padding));
 
@@ -105,6 +106,7 @@ void SControlPanel::Render()
         }
 
         GEngine->GetWorld().ClearAll();
+        UEngineStatics::SetNextUUID(0);
     }
     if (ImGui::Button("Save Scene"))
     {
