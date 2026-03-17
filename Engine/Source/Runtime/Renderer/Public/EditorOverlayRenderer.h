@@ -4,12 +4,14 @@
 #include "HAL/Platform.h"
 #include "Math/Vector.h"
 #include "Math/Vector4.h"
+#include "Containers/Array.h"
 #include <d3d11.h>
 
 class FD3D11DynamicRHI;
 class FD3D11SimpleMeshPassRenderer;
 class FSceneView;
 struct FGizmoState;
+struct FDebugLineVertex;
 
 struct FColor
 {
@@ -18,6 +20,30 @@ struct FColor
     FColor(float InR = 0.0f, float InG = 0.0f, float InB = 0.0f, float InA = 1.0f)
         : R(InR), G(InG), B(InB), A(InA)
     {
+    }
+};
+
+struct FDebugLine
+{
+    FVector Start;
+    FVector End;
+    FColor  Color;
+
+    FDebugLine(const FVector &InStart, const FVector &InEnd, const FColor& InColor) : Start(InStart), End(InEnd), Color(InColor) {}
+};
+
+struct FDebugTriangle
+{
+    FVector V[3];
+    FColor  Color[3];
+
+    FDebugTriangle(FVector InV[3], FColor InColor[3])
+    {
+        for (int32 i = 0; i < 3; i++)
+        {
+            V[i] = InV[i];
+            Color[i] = InColor[i];
+        }
     }
 };
 
@@ -31,6 +57,8 @@ class FEditorOverlayRenderer
     void DrawWorldAxes(const FSceneView &View, float AxisLength);
 
     void DrawTransformGizmo(const FSceneView &View, const FGizmoState &GizmoState);
+
+    void Draw(const FSceneView &View, const FGizmoState &GizmoState);
 
   private:
     void DrawTranslationGizmo(const FSceneView &View, const FGizmoState &GizmoState);
@@ -63,4 +91,12 @@ class FEditorOverlayRenderer
   private:
     FD3D11DynamicRHI             *RHI = nullptr;
     FD3D11SimpleMeshPassRenderer *MeshRenderer = nullptr;
+
+    ID3D11Buffer                 *LineBuffer = nullptr;
+    TArray<FDebugLine> Lines;
+    const int32                   MaxLineNum = 1000;
+
+    ID3D11Buffer *TriangleBuffer = nullptr;
+    TArray<FDebugTriangle> Triangles;
+    const int32            MaxTriangleNum = 1000;
 };

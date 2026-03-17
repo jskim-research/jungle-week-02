@@ -40,6 +40,7 @@ void SControlPanel::Render()
     ImGui::Text("Hello Jungle World!");
 
     ImGuiIO io = ImGui::GetIO();
+
     ImGui::Text("FPS %.0f (%.0f ms) ", io.Framerate, 1000.f / io.Framerate);
 
     ImGui::Separator();

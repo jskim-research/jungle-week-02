@@ -27,7 +27,8 @@ void FD3D11DynamicRHI::EndFrame()
 {
     if (SwapChain != nullptr)
     {
-        SwapChain->Present(1, 0);
+        // SwapChain->Present(1, 0);  // VSynch On
+        SwapChain->Present(0, 0);  // VSynch Off => 즉시 표시
     }
 }
 

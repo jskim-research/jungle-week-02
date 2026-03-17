@@ -24,8 +24,7 @@ class FD3D11SimpleMeshPassRenderer
     void PrepareShader();
     void RenderPrimitive(ID3D11Buffer *VertexBuffer, UINT NumVertices);
 
-    void UpdateConstant(const FMatrix &World, const FMatrix &View, const FMatrix &Projection,
-                        const FVector4 &Color, bool UseConstantColor = false);
+    void UpdateConstant(const FMatrix &World, const FMatrix &View, const FMatrix &Projection);
 
     ID3D11Buffer *CreateVertexBuffer(FStaticMeshBuildVertex *Vertices, UINT ByteWidth);
     void          ReleaseVertexBuffer(ID3D11Buffer *VertexBuffer);
