@@ -21,9 +21,9 @@ void SPropertyPanel::Render()
     ImGuiWindowFlags flags = ImGuiWindowFlags_NoCollapse;
 
     if (PosX > 0.f || PosY > 0.f)
-        ImGui::SetNextWindowPos(ImVec2(PosX, PosY), ImGuiCond_Always);
+        ImGui::SetNextWindowPos(ImVec2(PosX, PosY), ImGuiCond_FirstUseEver);
     if (SizeX > 0.f && SizeY > 0.f)
-        ImGui::SetNextWindowSize(ImVec2(SizeX, SizeY), ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(SizeX, SizeY), ImGuiCond_FirstUseEver);
 
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(Padding, Padding));
 
@@ -48,6 +48,8 @@ void SPropertyPanel::Render()
         ImGui::PopStyleVar();
         return;
     }
+
+    UE_LOG(LogProperty, Log, "PickedActor: %s", PickedActor->GetClass()->GetName());
     PrimitivePos = PickedActor->GetActorLocation();
     ImGui::InputFloat3("Translation", &PrimitivePos.X, "%.3f");
     if (ImGui::IsItemDeactivatedAfterEdit())

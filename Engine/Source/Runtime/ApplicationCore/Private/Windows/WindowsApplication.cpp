@@ -176,13 +176,16 @@ LRESULT FWindowsApplication::ProcessMessage(HWND InHWnd, UINT InMessage, WPARAM 
         const int32 X = GetMouseX(InLParam);
         const int32 Y = GetMouseY(InLParam);
 
-        ReleaseCapture();
+        const bool bOtherButtonsStillHeld = (InWParam & (MK_LBUTTON | MK_RBUTTON | MK_MBUTTON)) != 0;
+        if (!bOtherButtonsStillHeld)
+        {
+            ReleaseCapture();
+        }
         ProcessMouseUpEvent(Button, X, Y);
         return 0;
     }
 
     case WM_KILLFOCUS:
-    case WM_CAPTURECHANGED:
     case WM_CANCELMODE:
     {
         ReleaseCapture();
@@ -193,6 +196,11 @@ LRESULT FWindowsApplication::ProcessMessage(HWND InHWnd, UINT InMessage, WPARAM 
             MessageHandler->OnFocusLost();
         }
 
+        return 0;
+    }
+    case WM_CAPTURECHANGED:
+    {
+        bHasLastMousePosition = false;
         return 0;
     }
     case WM_LBUTTONDBLCLK:
