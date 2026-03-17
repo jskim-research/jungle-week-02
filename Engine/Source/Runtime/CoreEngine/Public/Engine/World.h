@@ -34,13 +34,12 @@ class UWorld
     FScene *GetScene() const;
     void    SetScene(FScene *InScene) { Scene = InScene; }
 
-    uint32 RegisterComponent(UPrimitiveComponent* Component);
-    UPrimitiveComponent* FindComponentByPickId(uint32 PickId);
+    void                 RegisterComponent(UPrimitiveComponent *InComponent);
+    UPrimitiveComponent *FindComponentByUUID(uint32 InUUID);
 
   private:
     TArray<AActor *> Actors;
     FScene                        *Scene;
 
-    uint32 NextPickId = 1;
-    std::map<uint32, UPrimitiveComponent*> PickIdToComponentMap;
+    std::map<uint32, UPrimitiveComponent *> UUIDToComponentMap;
 };

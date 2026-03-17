@@ -23,7 +23,7 @@ void UPlaneComp::OnRegister()
 
     if (World)
     {
-        PickId = World->RegisterComponent(this);
+        World->RegisterComponent(this);
         FScene *Scene = World->GetScene();
         Scene->AddPrimitive(new FStaticMeshSceneProxy(this));
     }

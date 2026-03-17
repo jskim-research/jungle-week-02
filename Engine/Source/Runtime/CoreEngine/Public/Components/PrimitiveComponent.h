@@ -7,6 +7,4 @@ class UPrimitiveComponent : public USceneComponent
     UPrimitiveComponent();
     static UClass *StaticClass();
     void           OnRegister() override;
-
-    uint32 PickId = 0;
 };

@@ -15,6 +15,7 @@
 namespace
 {
     constexpr int32 ClickThresholdPixels = 4;
+    constexpr uint32 NoHitUUID = 0xFFFFFFFFu;
 
     float DegToRad(float InDegrees) { return InDegrees * Math::Pi / 180.0f; }
 
@@ -225,11 +226,11 @@ namespace
                static_cast<uint32>(InAxis);
     }
 
-    bool IsGizmoPickId(uint32 InPickId) { return (InPickId & GizmoPickMask) != 0u; }
+    bool IsGizmoPickId(uint32 UUID) { return (UUID & GizmoPickMask) != 0u; }
 
-    EGizmoAxis DecodeGizmoAxis(uint32 InPickId)
+    EGizmoAxis DecodeGizmoAxis(uint32 UUID)
     {
-        return static_cast<EGizmoAxis>(InPickId & GizmoAxisMask);
+        return static_cast<EGizmoAxis>(UUID & GizmoAxisMask);
     }
 } // namespace
 
@@ -492,12 +493,16 @@ void FEditorViewportClient::Tick(float DeltaTime)
     UpdateCamera(DeltaTime);
     if (GRenderer != nullptr)
     {
-        uint32 PickId = 0;
-        if (GRenderer->TryConsumePickResult(PickId))
+        uint32 PickedUUID = 0;
+        if (GRenderer->TryConsumePickResult(PickedUUID))
         {
-            if (IsGizmoPickId(PickId))
+            if (PickedUUID == NoHitUUID)
             {
-                GizmoState.ActiveAxis = DecodeGizmoAxis(PickId);
+                UE_LOG(LogEditor, Log, "No object picked (Background/Sky)");
+            }
+            else if (IsGizmoPickId(PickedUUID))
+            {
+                GizmoState.ActiveAxis = DecodeGizmoAxis(PickedUUID);
                 UE_LOG(LogEditor, Log, "Gizmo picked!!!");
 
                 if (bLeftMouseDown)
@@ -521,9 +526,9 @@ void FEditorViewportClient::Tick(float DeltaTime)
                     SelectedActor = nullptr;
                     SelectedComponent = nullptr;
 
-                    if (PickId > 0 && World != nullptr)
+                    if (World != nullptr)
                     {
-                        SelectedComponent = World->FindComponentByPickId(PickId);
+                        SelectedComponent = World->FindComponentByUUID(PickedUUID);
                         if (SelectedComponent != nullptr)
                         {
                             SelectedActor = SelectedComponent->GetOwner();
@@ -537,8 +542,8 @@ void FEditorViewportClient::Tick(float DeltaTime)
                         else
                         {
                             UE_LOG(LogEditor, Warning,
-                                   "PickId %u received, but component not found in World map",
-                                   PickId);
+                                   "UUID %u received, but component not found in World map",
+                                   PickedUUID);
                         }
                     }
                     else

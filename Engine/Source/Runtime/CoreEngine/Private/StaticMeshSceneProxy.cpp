@@ -22,14 +22,14 @@ FStaticMeshSceneProxy::FStaticMeshSceneProxy(const UStaticMeshComponent *InCompo
     : FPrimitiveSceneProxy(InComponent)
 {
     RenderData = nullptr;
-    PickId = 0;
+    UUID = 0;
 
     if (InComponent == nullptr)
     {
         return;
     }
 
-    PickId = InComponent->PickId;
+    UUID = InComponent->UUID;
 
     UStaticMesh *StaticMesh = InComponent->GetStaticMesh();
     if (StaticMesh == nullptr)
@@ -46,14 +46,14 @@ FStaticMeshSceneProxy::FStaticMeshSceneProxy(const UCubeComp *InComponent)
     : FPrimitiveSceneProxy(InComponent)
 {
     RenderData = (GDefaultCube != nullptr) ? GDefaultCube->RenderData : nullptr;
-    PickId = 0;
+    UUID = 0;
 
     if (InComponent == nullptr)
     {
         return;
     }
 
-    PickId = InComponent->PickId;
+    UUID = InComponent->UUID;
     Location = &InComponent->GetRelativeLocation();
     Scale = &InComponent->GetRelativeScale3D();
 }
@@ -62,14 +62,14 @@ FStaticMeshSceneProxy::FStaticMeshSceneProxy(const USphereComp *InComponent)
     : FPrimitiveSceneProxy(InComponent)
 {
     RenderData = (GDefaultSphere != nullptr) ? GDefaultSphere->RenderData : nullptr;
-    PickId = 0;
+    UUID = 0;
 
     if (InComponent == nullptr)
     {
         return;
     }
 
-    PickId = InComponent->PickId;
+    UUID = InComponent->UUID;
     Location = &InComponent->GetRelativeLocation();
     Scale = &InComponent->GetRelativeScale3D();
 }
@@ -78,14 +78,14 @@ FStaticMeshSceneProxy::FStaticMeshSceneProxy(const UPlaneComp *InComponent)
     : FPrimitiveSceneProxy(InComponent)
 {
     RenderData = (GDefaultPlane != nullptr) ? GDefaultPlane->RenderData : nullptr;
-    PickId = 0;
+    UUID = 0;
 
     if (InComponent == nullptr)
     {
         return;
     }
 
-    PickId = InComponent->PickId;
+    UUID = InComponent->UUID;
     Location = &InComponent->GetRelativeLocation();
     Scale = &InComponent->GetRelativeScale3D();
     // PlaneComp에 별도 크기 프로퍼티가 없으면 일단 추가 스케일 없이 사용
