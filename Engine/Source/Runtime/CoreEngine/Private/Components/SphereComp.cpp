@@ -4,7 +4,12 @@
 #include "GameFramework/Actor.h"
 #include "StaticMeshSceneProxy.h"
 
- USphereComp::USphereComp() { SetClass(USphereComp::StaticClass()); }
+ USphereComp::USphereComp() 
+ { 
+     SetClass(USphereComp::StaticClass()); 
+     FVector Scale(Radius, Radius, Radius);
+     SetRelativeScale3D(Scale);
+ }
 
 UClass *USphereComp::StaticClass()
 {

@@ -92,15 +92,18 @@ class FEditorOverlayRenderer
     void BuildPerpendicularBasis(const FVector &Direction, FVector &OutTangent,
                                  FVector &OutBitangent) const;
 
+    bool CreateLineBuffer(uint32 NewMaxLineNum);
+    bool CreateTriangleBuffer(uint32 NewMaxTriangleNum);
+
   private:
     FD3D11DynamicRHI             *RHI = nullptr;
     FD3D11SimpleMeshPassRenderer *MeshRenderer = nullptr;
 
     ID3D11Buffer      *LineBuffer = nullptr;
     TArray<FDebugLine> Lines;
-    const int32        MaxLineNum = 1000;
+    uint32                         CurrentMaxLineNum = 1024;
 
     ID3D11Buffer          *TriangleBuffer = nullptr;
     TArray<FDebugTriangle> Triangles;
-    const int32            MaxTriangleNum = 1000;
+    uint32                  CurrentMaxTriangleNum = 1024;
 };

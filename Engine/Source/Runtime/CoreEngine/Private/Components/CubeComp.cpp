@@ -4,7 +4,14 @@
 #include "GameFramework/Actor.h"
 #include "StaticMeshSceneProxy.h"
 
-UCubeComp::UCubeComp() { SetClass(UCubeComp::StaticClass()); }
+UCubeComp::UCubeComp() 
+{ 
+    SetClass(UCubeComp::StaticClass()); 
+    
+    // BoxExtent가 "반쪽 크기"라면 실제 전체 크기를 맞추기 위해 2배
+    FVector Scale(BoxExtent * 2.0f);
+    SetRelativeScale3D(Scale);
+}
 
 UClass *UCubeComp::StaticClass()
 {
