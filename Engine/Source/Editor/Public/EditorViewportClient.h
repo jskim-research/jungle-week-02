@@ -1,5 +1,4 @@
 #pragma once
-
 #include "ComputedView.h"
 #include "EditorViewportTypes.h"
 #include "HAL/Platform.h"
@@ -9,6 +8,9 @@ class UWorld;
 class AActor;
 class FSceneView;
 
+/**
+ * Editor viewport client responsible for input handling, camera updates, selection state, gizmo behavior, and viewport drawing.
+ */
 class FEditorViewportClient
 {
   public:

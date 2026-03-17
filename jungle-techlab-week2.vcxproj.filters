@@ -128,7 +128,6 @@
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\Scene.h" />
     <ClInclude Include="Engine\Extras\Cube.h" />
     <ClInclude Include="Engine\Source\Editor\Public\EditorViewport.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportCameraTransform.h" />
     <ClInclude Include="Engine\Source\Editor\Public\EditorViewportClient.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Logging\LogMacros.h" />
     <ClInclude Include="Engine\Source\Editor\Public\LevelEditor\ControlPanel.h" />
