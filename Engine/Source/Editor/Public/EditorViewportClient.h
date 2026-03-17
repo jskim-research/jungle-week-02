@@ -94,6 +94,7 @@ class FEditorViewportClient
     FEditorViewportViewState      ViewState;
 
     AActor     *SelectedActor = nullptr;
+    class UPrimitiveComponent *SelectedComponent = nullptr;
     FGizmoState GizmoState;
 
     FVector LinearVelocity = FVector(0.0f, 0.0f, 0.0f);

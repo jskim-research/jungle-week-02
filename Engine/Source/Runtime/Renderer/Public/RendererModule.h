@@ -2,6 +2,7 @@
 
 #include "D3D11DynamicRHI.h"
 #include "D3D11SimpleMeshPassRenderer.h"
+#include "D3D11PickingPass.h"
 #include "EditorOverlayRenderer.h"
 #include "Math/Vector4.h"
 #include <Windows.h>
@@ -32,6 +33,10 @@ class FRendererModule
 
     void RenderEditorOverlays(const FSceneView *InSceneView, const FGizmoState &InGizmoState);
 
+    /** Picking API */
+    void RequestPick(const FSceneView* InSceneView, int32 MouseX, int32 MouseY);
+    bool TryConsumePickResult(uint32& OutPickId);
+
     FD3D11DynamicRHI             &GetRHI() { return RHI; }
     FD3D11SimpleMeshPassRenderer &GetMeshRenderer() { return MeshRenderer; }
     FEditorOverlayRenderer       &GetEditorOverlayRenderer() { return EditorOverlayRenderer; }
@@ -39,6 +44,7 @@ class FRendererModule
   private:
     FD3D11DynamicRHI             RHI;
     FD3D11SimpleMeshPassRenderer MeshRenderer;
+    FD3D11PickingPass            PickingPass;
     FEditorOverlayRenderer       EditorOverlayRenderer;
     FScene                      *Scene = nullptr;
 };

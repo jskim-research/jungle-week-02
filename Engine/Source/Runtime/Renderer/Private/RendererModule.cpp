@@ -12,6 +12,7 @@ void FRendererModule::StartupModule(HWND hWnd)
 {
     RHI.Initialize(hWnd);
     MeshRenderer.Initialize(&RHI);
+    PickingPass.Initialize(&RHI);
     EditorOverlayRenderer.Initialize(&RHI, &MeshRenderer);
 
     if (Scene == nullptr)
@@ -26,6 +27,7 @@ void FRendererModule::ShutdownModule()
     Scene = nullptr;
 
     EditorOverlayRenderer.Shutdown();
+    PickingPass.Shutdown();
     MeshRenderer.Shutdown();
     RHI.Shutdown();
 }
@@ -53,6 +55,7 @@ void FRendererModule::EndFrame()
 void FRendererModule::OnWindowResized(int32 InWidth, int32 InHeight)
 {
     RHI.Resize(InWidth, InHeight);
+    PickingPass.OnWindowResized(InWidth, InHeight);
 }
 
 void FRendererModule::RenderFrame(const FSceneView *InSceneView,
@@ -144,4 +147,15 @@ void FRendererModule::RenderEditorOverlays(const FSceneView *InSceneView, const 
         EditorOverlayRenderer.DrawTransformGizmo(*InSceneView, GizmoState);
     }
     */
+
+}
+
+void FRendererModule::RequestPick(const FSceneView* InSceneView, int32 MouseX, int32 MouseY)
+{
+    PickingPass.RequestPick(Scene, InSceneView, MouseX, MouseY);
+}
+
+bool FRendererModule::TryConsumePickResult(uint32& OutPickId)
+{
+    return PickingPass.TryConsumePickResult(OutPickId);
 }

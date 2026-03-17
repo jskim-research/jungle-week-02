@@ -15,8 +15,10 @@ class FStaticMeshSceneProxy : public FPrimitiveSceneProxy
     FStaticMeshSceneProxy(UCubeComp *InComponent);
     FStaticMeshSceneProxy(USphereComp *InComponent);
     FStaticMeshSceneProxy(UPlaneComp *InComponent);
-    FStaticMeshRenderData *RenderData;
-    const FVector         *Location;
+
+    FStaticMeshRenderData *RenderData = nullptr;
+    const FVector         *Location = nullptr;
+    uint32                 PickId = 0;
 
   private:
 };
