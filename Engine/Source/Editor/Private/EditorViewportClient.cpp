@@ -589,7 +589,7 @@ void FEditorViewportClient::UpdateGizmoDrag(int32 InMouseX, int32 InMouseY)
         while (DeltaAngle < -Math::Pi)
             DeltaAngle += 2.0f * Math::Pi;
 
-        float RotationDelta = -DeltaAngle;
+        float RotationDelta = DeltaAngle;
 
         // Determine rotation sign based on axis orientation relative to camera
         FVector Normal = GetAxisDirection(GizmoState.ActiveAxis, GizmoState);

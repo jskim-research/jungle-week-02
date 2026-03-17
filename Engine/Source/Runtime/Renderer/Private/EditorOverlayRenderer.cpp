@@ -579,7 +579,7 @@ void FEditorOverlayRenderer::BuildPerpendicularBasis(const FVector &Direction, F
     FVector Dir = Direction;
     Dir.Normalize();
 
-    FVector Up = (std::fabs(Dir.Z) < 0.99f) ? FVector(0.0f, 0.0f, 1.0f) : FVector(0.0f, 1.0f, 0.0f);
+    FVector Up = (std::fabs(Dir.Y) < 0.99f) ? FVector(0.0f, 1.0f, 0.0f) : FVector(0.0f, 0.0f, 1.0f);
 
     OutTangent = Dir.Cross(Up);
     OutTangent.Normalize();

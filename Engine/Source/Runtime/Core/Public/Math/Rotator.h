@@ -3,9 +3,6 @@
 /**
  * @brief FRotator
  *
- * Pitch: rotation around Y axis
- * Yaw  : rotation around Z axis
- * Roll : rotation around X axis
  * Composition order: Yaw -> Pitch -> Roll
  */
 struct FRotator

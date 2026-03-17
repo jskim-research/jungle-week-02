@@ -165,5 +165,7 @@
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\D3D11PickingPass.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Editor\StatPanel.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Math\MathUtility.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Math\MathConstants.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Math\ProjectionUtils.h" />
   </ItemGroup>
 </Project>

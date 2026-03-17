@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Engine/Source/Editor/Public/Camera/EditorViewportCameraTransform.h"
+#include "Engine\Source\Editor\Public\EditorViewportTypes.h"
 #include "Engine/Source/Runtime/Core/Public/Math/Rotator.h"
 #include "Engine/Source/Runtime/Core/Public/Math/Vector.h"
 #include <cmath>
@@ -11,7 +11,7 @@ namespace FCameraMath
 
     inline float DegToRad(float InDegrees) { return InDegrees * Pi / 180.0f; }
 
-    inline FVector GetWorldUp() { return FVector(0.0f, 0.0f, 1.0f); }
+    inline FVector GetWorldUp() { return FVector(0.0f, 1.0f, 0.0f); }
 
     inline FVector GetForward(const FViewportCameraTransform &InTransform)
     {
@@ -25,21 +25,20 @@ namespace FCameraMath
         float CP = std::cos(PitchRad);
         float SP = std::sin(PitchRad);
 
-        FVector Forward(CP * CY, CP * SY, SP);
+        FVector Forward(CP * SY, SP, CP * CY);
         Forward.Normalize();
         return Forward;
     }
 
     inline FVector GetRight(const FViewportCameraTransform &InTransform)
     {
-        FVector WorldUp = GetWorldUp();
-        FVector Forward = GetForward(InTransform);
+        const FVector WorldUp = GetWorldUp();
+        const FVector Forward = GetForward(InTransform);
 
         FVector Right = WorldUp.Cross(Forward);
-
         if (Right.LengthSquare() <= 0.000001f)
         {
-            Right = FVector(0.0f, 1.0f, 0.0f);
+            Right = FVector(1.0f, 0.0f, 0.0f);
         }
 
         Right.Normalize();
@@ -48,11 +47,10 @@ namespace FCameraMath
 
     inline FVector GetUp(const FViewportCameraTransform &InTransform)
     {
-        FVector Forward = GetForward(InTransform);
-        FVector Right = GetRight(InTransform);
+        const FVector Forward = GetForward(InTransform);
+        const FVector Right = GetRight(InTransform);
 
         FVector Up = Forward.Cross(Right);
-
         if (Up.LengthSquare() <= 0.000001f)
         {
             Up = GetWorldUp();
