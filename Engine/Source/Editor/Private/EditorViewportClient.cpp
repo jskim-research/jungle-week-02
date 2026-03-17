@@ -481,6 +481,8 @@ void FEditorViewportClient::Tick(float DeltaTime)
                     DragStartMouseY = LastMouseY;
                     DragStartActorLocation = (SelectedActor != nullptr) ? SelectedActor->GetActorLocation()
                                                                         : GizmoState.Origin;
+                    DragStartActorRotation = (SelectedActor != nullptr) ? SelectedActor->GetActorRotation()
+                                                                        : GizmoState.Rotation;
                 }
             }
             else
@@ -531,6 +533,68 @@ void FEditorViewportClient::UpdateGizmoDrag(int32 InMouseX, int32 InMouseY)
 {
     if (!bIsDraggingGizmo || SelectedActor == nullptr || SceneView == nullptr)
     {
+        return;
+    }
+
+    if (GizmoState.Mode == EGizmoMode::Rotate)
+    {
+        float OriginScreenX = 0.0f;
+        float OriginScreenY = 0.0f;
+        if (!ProjectToScreen(*SceneView, DragStartActorLocation, OriginScreenX, OriginScreenY))
+        {
+            return;
+        }
+
+        const float DXStart = static_cast<float>(DragStartMouseX) - OriginScreenX;
+        const float DYStart = static_cast<float>(DragStartMouseY) - OriginScreenY;
+        const float DXCurrent = static_cast<float>(InMouseX) - OriginScreenX;
+        const float DYCurrent = static_cast<float>(InMouseY) - OriginScreenY;
+
+        const float StartAngle = std::atan2(DYStart, DXStart);
+        const float CurrentAngle = std::atan2(DYCurrent, DXCurrent);
+        float DeltaAngle = CurrentAngle - StartAngle;
+
+        // Wrap angle
+        while (DeltaAngle > Pi) DeltaAngle -= 2.0f * Pi;
+        while (DeltaAngle < -Pi) DeltaAngle += 2.0f * Pi;
+
+        float RotationDeltaDegrees = DeltaAngle * (180.0f / Pi);
+
+        // Determine rotation sign based on axis orientation relative to camera
+        FVector Normal(0.0f, 0.0f, 0.0f);
+        switch (GizmoState.ActiveAxis)
+        {
+        case EGizmoAxis::X: Normal = FVector(1.0f, 0.0f, 0.0f); break;
+        case EGizmoAxis::Y: Normal = FVector(0.0f, 1.0f, 0.0f); break;
+        case EGizmoAxis::Z: Normal = FVector(0.0f, 0.0f, 1.0f); break;
+        default: break;
+        }
+
+        const FVector ViewDir = GetForwardVector(CameraTransform);
+        const float   Dot = Normal.Dot(ViewDir);
+        if (Dot > 0.0f)
+        {
+            RotationDeltaDegrees *= -1.0f;
+        }
+
+        FRotator NewRotation = DragStartActorRotation;
+        switch (GizmoState.ActiveAxis)
+        {
+        case EGizmoAxis::X:
+            NewRotation.Roll = DragStartActorRotation.Roll + RotationDeltaDegrees;
+            break;
+        case EGizmoAxis::Y:
+            NewRotation.Pitch = DragStartActorRotation.Pitch + RotationDeltaDegrees;
+            break;
+        case EGizmoAxis::Z:
+            NewRotation.Yaw = DragStartActorRotation.Yaw + RotationDeltaDegrees;
+            break;
+        default:
+            break;
+        }
+
+        SelectedActor->SetActorRotation(NewRotation);
+        GizmoState.Rotation = SelectedActor->GetActorRotation();
         return;
     }
 

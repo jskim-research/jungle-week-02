@@ -11,13 +11,12 @@ class FStaticMeshRenderData;
 class FStaticMeshSceneProxy : public FPrimitiveSceneProxy
 {
   public:
-    FStaticMeshSceneProxy(UStaticMeshComponent *InComponent);
-    FStaticMeshSceneProxy(UCubeComp *InComponent);
-    FStaticMeshSceneProxy(USphereComp *InComponent);
-    FStaticMeshSceneProxy(UPlaneComp *InComponent);
+    FStaticMeshSceneProxy(const UStaticMeshComponent *InComponent);
+    FStaticMeshSceneProxy(const UCubeComp *InComponent);
+    FStaticMeshSceneProxy(const USphereComp *InComponent);
+    FStaticMeshSceneProxy(const UPlaneComp *InComponent);
 
-    FStaticMeshRenderData *RenderData = nullptr;
-    const FVector         *Location = nullptr;
+    const FStaticMeshRenderData *RenderData = nullptr;
     uint32                 PickId = 0;
 
   private:
