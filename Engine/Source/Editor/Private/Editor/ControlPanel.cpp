@@ -1,4 +1,5 @@
 #include "Editor/ControlPanel.h"
+#include "Components/CubeComp.h"
 #include "Editor/Public/SceneIO.h"
 #include "EditorViewportClient.h"
 #include "EngineGlobals.h"
@@ -12,6 +13,7 @@
 #include <imgui.h>
 #include <imgui_stdlib.h>
 #include <random>
+#include "Components/PlaneComp.h"
 
 SControlPanel::SControlPanel(FString name) : SUIPanel(std::move(name)) {}
 
@@ -54,29 +56,29 @@ void SControlPanel::Render()
     // TODO: after fix Cube, Plane, SphereComp
     if (bSpawnActor)
     {
-        // switch (CurrentItem)
-        //{
-        // case 0: // Sphere
-        //
-        //     break;
-        // case 1: // Cube
-
-        //    break;
-        // case 2: // Plane
-
-        //    break;
-        //}
 
         std::random_device                    random;
         std::mt19937                          Gen(random());
         std::uniform_real_distribution<float> Dist(-range, range);
 
         FVector Pos;
-
         for (int32 i = 0; i < NumberOfSpawnActor; ++i)
         {
             Pos = FVector(Dist(Gen), Dist(Gen), Dist(Gen));
-            GEngine->GetWorld().SpawnActor(AActor::StaticClass(), &Pos);
+            AActor *tmp = GEngine->GetWorld().SpawnActor(AActor::StaticClass(), &Pos);
+            tmp->SetWorld(&GEngine->GetWorld());
+            switch (CurrentItem)
+            {
+            case 0: // Sphere
+                tmp->SetRootComponent(new USphereComp);
+                break;
+            case 1: // Cube
+                tmp->SetRootComponent(new UCubeComp);
+                break;
+            case 2: // Plane
+                tmp->SetRootComponent(new UPlaneComp);
+                break;
+            }
         }
     }
 

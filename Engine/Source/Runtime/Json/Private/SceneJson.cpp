@@ -11,8 +11,18 @@ using json = nlohmann::ordered_json;
 
 namespace
 {
-    json FVectorToJson(const FVector &V) { return json::array({V.X, V.Y, V.Z}); }
-    json FRotatorToJson(const FRotator &R) { return json::array({R.Roll, R.Pitch, R.Yaw}); }
+    auto RoundFloat = [](float v) -> double
+    { return std::round(static_cast<double>(v) * 1e5) / 1e5; };
+    json FVectorToJson(const FVector &V)
+    {
+        return json::array({RoundFloat(V.X), RoundFloat(V.Y), RoundFloat(V.Z)});
+    }
+
+
+    json FRotatorToJson(const FRotator &R) 
+    {
+        return json::array({RoundFloat(R.Roll), RoundFloat(R.Pitch), RoundFloat(R.Yaw)}); 
+    }
 
     bool JsonTo3Floats(const json &J, float &A, float &B, float &C)
     {
@@ -87,7 +97,7 @@ namespace SceneJson
             return false;
         }
 
-        File << std::setw(2) << Root;
+        File << Root.dump(2, ' ', false);
         return File.good();
     }
 
