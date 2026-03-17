@@ -147,7 +147,7 @@ void FRendererModule::RenderEditorOverlays(const FSceneView *InSceneView, const 
         EditorOverlayRenderer.DrawTransformGizmo(*InSceneView, GizmoState);
     }
     */
-}
+
 }
 
 void FRendererModule::RequestPick(const FSceneView* InSceneView, int32 MouseX, int32 MouseY)
