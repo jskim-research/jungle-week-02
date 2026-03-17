@@ -11,8 +11,8 @@ namespace
 {
     constexpr float FullAlpha = 1.0f;
 
-    const FColor GridMinorLineColor(0.25f, 0.25f, 0.25f, FullAlpha);
-    const FColor GridMajorLineColor(0.40f, 0.40f, 0.40f, FullAlpha);
+    const FColor GridMinorLineColor(0.15f, 0.15f, 0.15f, FullAlpha);
+    const FColor GridMajorLineColor(0.70f, 0.70f, 0.70f, FullAlpha);
 
     const FColor WorldXAxisColor(1.0f, 0.0f, 0.0f, FullAlpha);
     const FColor WorldYAxisColor(0.0f, 1.0f, 0.0f, FullAlpha);
