@@ -1,8 +1,10 @@
 #include "Editor/ControlPanel.h"
 #include "Components/CubeComp.h"
+#include "Components/PlaneComp.h"
 #include "Editor/Public/SceneIO.h"
 #include "EditorViewportClient.h"
 #include "EngineGlobals.h"
+#include "EngineStatics.h"
 #include "GameFramework/Actor.h"
 #include "HAL/Platform.h"
 #include "Logging/LogMacros.h"
@@ -13,8 +15,6 @@
 #include <imgui.h>
 #include <imgui_stdlib.h>
 #include <random>
-#include "Components/PlaneComp.h"
-#include "EngineStatics.h"
 
 SControlPanel::SControlPanel(FString name) : SUIPanel(std::move(name)) {}
 
@@ -63,23 +63,34 @@ void SControlPanel::Render()
         std::mt19937                          Gen(random());
         std::uniform_real_distribution<float> Dist(-range, range);
 
-        FVector Pos;
+        FVector          Pos;
+        TArray<AActor *> SpawnedActors;
+        SpawnedActors.reserve(NumberOfSpawnActor);
         for (int32 i = 0; i < NumberOfSpawnActor; ++i)
         {
             Pos = FVector(Dist(Gen), Dist(Gen), Dist(Gen));
             AActor *tmp = GEngine->GetWorld().SpawnActor(AActor::StaticClass(), &Pos);
-            tmp->SetWorld(&GEngine->GetWorld());
             switch (CurrentItem)
             {
             case 0: // Sphere
-                tmp->SetRootComponent(new USphereComp);
+                tmp->SetRootComponent(new USphereComp());
                 break;
             case 1: // Cube
-                tmp->SetRootComponent(new UCubeComp);
+                tmp->SetRootComponent(new UCubeComp());
                 break;
             case 2: // Plane
-                tmp->SetRootComponent(new UPlaneComp);
+                tmp->SetRootComponent(new UPlaneComp());
                 break;
+            }
+
+            if (tmp)
+            {
+                tmp->SetActorLocation(Pos);
+                UE_LOG(LogSpawn, Log, "%s Spawn Success! [UUID: %d], [addr: %p], ", tmp->GetRootComponent()->GetClass()->GetName(), tmp->GetRootComponent()->UUID, tmp);
+            }
+            else
+            {
+                UE_LOG(LogSpawn, Log, "Spawn Failed");
             }
         }
     }

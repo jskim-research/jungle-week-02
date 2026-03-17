@@ -13,5 +13,5 @@ class UPlaneComp : public UPrimitiveComponent
 
     void OnRegister() override;
     // todo: 삭제 고려 (아니면 기본값 설정)
-    FVector Extent;
+    FVector Extent = {100.f, 100.f, 1.f};
 };

@@ -503,7 +503,7 @@ void FEditorViewportClient::Tick(float DeltaTime)
                             {
                                 UE_LOG(LogEditor, Log,
                                        "Successfully Picked Actor! [UUID: %u] [Address: %p]",
-                                       SelectedActor->UUID, SelectedActor);
+                                       SelectedActor->GetRootComponent()->UUID, SelectedActor);
                             }
                         }
                         else
