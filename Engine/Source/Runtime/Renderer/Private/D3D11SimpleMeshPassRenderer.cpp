@@ -44,9 +44,9 @@ void FD3D11SimpleMeshPassRenderer::Initialize(FD3D11DynamicRHI *InRHI)
     GDefaultPlane = new UStaticMesh;
     GDefaultPlane->RenderData = new FStaticMeshRenderData;
 
-    FStaticMeshBuildVertex PlaneVertices[3] = {{0.f, -1.f, -0.5f, 1, 0, 0, 1},
-                                               {0.0f, 1.f, -0.5f, 0, 1, 0, 1},
-                                               {-1.f, -1.f, -0.5f, 0, 0, 1, 1}};
+    FStaticMeshBuildVertex PlaneVertices[3] = {{1.0f, -1.0f, -0.5f, 1, 0, 0, 1},
+                                               {0.0f, 1.0f, -0.5f, 0, 1, 0, 1},
+                                               {-1.0f, -1.0f, -0.5f, 0, 0, 1, 1}};
 
     GDefaultPlane->RenderData->Vertices.assign(std::begin(PlaneVertices), std::end(PlaneVertices));
 

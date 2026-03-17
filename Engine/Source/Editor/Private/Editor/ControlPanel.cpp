@@ -85,6 +85,7 @@ void SControlPanel::Render()
 
             if (tmp)
             {
+                tmp->SetActorLocation(Pos);
                 UE_LOG(LogSpawn, Log, "%s Spawn Success! [UUID: %d], [addr: %p], ", tmp->GetRootComponent()->GetClass()->GetName(), tmp->GetRootComponent()->UUID, tmp);
             }
             else
