@@ -534,7 +534,6 @@ void FEditorViewportClient::Tick(float DeltaTime)
 
 void FEditorViewportClient::UpdateGizmoDrag(int32 InMouseX, int32 InMouseY)
 {
-    const float Pi = 3.14159265358979323846f;
     if (!bIsDraggingGizmo || SelectedActor == nullptr || SceneView == nullptr)
     {
         return;
