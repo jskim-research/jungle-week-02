@@ -137,6 +137,7 @@
     <ClInclude Include="Engine\Source\Editor\Public\Editor\ControlPanel.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Editor\Editor.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Editor\PropertyPanel.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Editor\StatPanel.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Gizmo.h" />
     <ClInclude Include="Engine\Source\Editor\Public\LevelEditor\ControlPanel.h" />
     <ClInclude Include="Engine\Source\Editor\Public\LevelEditor\Editor.h" />
@@ -229,6 +230,7 @@
     <ClCompile Include="Engine\Source\Editor\Private\EditorViewportClient.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\Editor\ControlPanel.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\Editor\Editor.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\Editor\StatPanel.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\OutputLog.cpp" />
     <ClCompile Include="Engine\Source\Editor\Private\Editor\PropertyPanel.cpp" />
     <ClCompile Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsApplication.cpp" />

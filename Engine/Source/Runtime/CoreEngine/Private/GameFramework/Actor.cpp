@@ -9,6 +9,7 @@
 #include "Engine/StaticMesh.h"
 #include "EngineGlobals.h"
 #include "StaticMeshResources.h"
+#include "Math/MathUtility.h"
 
 
 UClass *AActor::StaticClass()
@@ -46,10 +47,7 @@ void AActor::SetActorRotation(FRotator InRelativeRotation)
 {
     if (RootComponent)
     {
-        if (InRelativeRotation.Pitch >= -89.f && InRelativeRotation.Pitch <= 89.f)
-        {
-            RootComponent->SetRelativeRotation(InRelativeRotation);
-        }
+        RootComponent->SetRelativeRotation(InRelativeRotation);
     }
 }
 
