@@ -61,6 +61,10 @@ private:
                             const FVector &AxisDirection, float AxisLength, float AxisThickness,
                             uint32 InObjectId);
 
+    void DrawPickingRing(const FSceneView *InSceneView, const FVector &Center,
+                         const FVector &Normal, float Radius, float Thickness,
+                         uint32 InObjectId);
+
     void BuildPerpendicularBasis(const FVector &Direction, FVector &OutTangent,
                                  FVector &OutBitangent) const;
 

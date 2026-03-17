@@ -260,15 +260,143 @@ void FD3D11PickingPass::RenderGizmoPicking(const FSceneView *InSceneView,
     }
 
     const FVector Origin = InGizmoState.Origin;
-    const float AxisLength = 120.0f;
-    const float AxisThickness = 8.0f;
 
-    DrawPickingAxisBox(InSceneView, Origin, FVector(1.0f, 0.0f, 0.0f), AxisLength, AxisThickness,
-                       GizmoPickIdX);
-    DrawPickingAxisBox(InSceneView, Origin, FVector(0.0f, 1.0f, 0.0f), AxisLength, AxisThickness,
-                       GizmoPickIdY);
-    DrawPickingAxisBox(InSceneView, Origin, FVector(0.0f, 0.0f, 1.0f), AxisLength, AxisThickness,
-                       GizmoPickIdZ);
+    switch (InGizmoState.Mode)
+    {
+    case EGizmoMode::Translate:
+    case EGizmoMode::Scale:
+    {
+        const float AxisLength = 120.0f;
+        const float AxisThickness = 12.0f;
+
+        DrawPickingAxisBox(InSceneView, Origin, FVector(1.0f, 0.0f, 0.0f), AxisLength, AxisThickness,
+                           GizmoPickIdX);
+        DrawPickingAxisBox(InSceneView, Origin, FVector(0.0f, 1.0f, 0.0f), AxisLength, AxisThickness,
+                           GizmoPickIdY);
+        DrawPickingAxisBox(InSceneView, Origin, FVector(0.0f, 0.0f, 1.0f), AxisLength, AxisThickness,
+                           GizmoPickIdZ);
+        break;
+    }
+
+    case EGizmoMode::Rotate:
+    {
+        const float Radius = 72.0f;
+        const float Thickness = 12.0f;
+
+        DrawPickingRing(InSceneView, Origin, FVector(1.0f, 0.0f, 0.0f), Radius, Thickness,
+                        GizmoPickIdX);
+        DrawPickingRing(InSceneView, Origin, FVector(0.0f, 1.0f, 0.0f), Radius, Thickness,
+                        GizmoPickIdY);
+        DrawPickingRing(InSceneView, Origin, FVector(0.0f, 0.0f, 1.0f), Radius, Thickness,
+                        GizmoPickIdZ);
+        break;
+    }
+
+    default:
+        break;
+    }
+}
+
+void FD3D11PickingPass::DrawPickingRing(const FSceneView *InSceneView, const FVector &Center,
+                                         const FVector &Normal, float Radius, float Thickness,
+                                         uint32 InObjectId)
+{
+    if (InSceneView == nullptr || RHI == nullptr)
+    {
+        return;
+    }
+
+    FVector T, B;
+    BuildPerpendicularBasis(Normal, T, B);
+
+    constexpr int32 Segments = 32;
+    TArray<FStaticMeshBuildVertex> Vertices;
+    Vertices.reserve(Segments * 36);
+
+    auto PushTri = [&Vertices](const FVector &A, const FVector &Bv, const FVector &C)
+    {
+        Vertices.push_back(MakeVertex(A));
+        Vertices.push_back(MakeVertex(Bv));
+        Vertices.push_back(MakeVertex(C));
+    };
+
+    const float Half = Thickness * 0.5f;
+
+    for (int32 i = 0; i < Segments; ++i)
+    {
+        const float a0 = (2.0f * 3.14159f * (float)i) / (float)Segments;
+        const float a1 = (2.0f * 3.14159f * (float)(i + 1)) / (float)Segments;
+
+        const FVector P0 = Center + (T * std::cos(a0) + B * std::sin(a0)) * Radius;
+        const FVector P1 = Center + (T * std::cos(a1) + B * std::sin(a1)) * Radius;
+
+        FVector Dir = P1 - P0;
+        float   Len = Dir.Length();
+        if (Len < 0.001f)
+            continue;
+        Dir.Normalize();
+
+        FVector t, b;
+        BuildPerpendicularBasis(Dir, t, b);
+
+        const FVector S0 = P0 - t * Half - b * Half;
+        const FVector S1 = P0 + t * Half - b * Half;
+        const FVector S2 = P0 + t * Half + b * Half;
+        const FVector S3 = P0 - t * Half + b * Half;
+
+        const FVector E0 = P1 - t * Half - b * Half;
+        const FVector E1 = P1 + t * Half - b * Half;
+        const FVector E2 = P1 + t * Half + b * Half;
+        const FVector E3 = P1 - t * Half + b * Half;
+
+        PushTri(S0, S2, S1);
+        PushTri(S0, S3, S2);
+        PushTri(E0, E1, E2);
+        PushTri(E0, E2, E3);
+        PushTri(S0, S1, E1);
+        PushTri(S0, E1, E0);
+        PushTri(S1, S2, E2);
+        PushTri(S1, E2, E1);
+        PushTri(S2, S3, E3);
+        PushTri(S2, E3, E2);
+        PushTri(S3, S0, E0);
+        PushTri(S3, E0, E3);
+    }
+
+    ID3D11Buffer       *VertexBuffer = nullptr;
+    D3D11_BUFFER_DESC   Desc = {};
+    Desc.Usage = D3D11_USAGE_DEFAULT;
+    Desc.ByteWidth = static_cast<UINT>(Vertices.size() * sizeof(FStaticMeshBuildVertex));
+    Desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+
+    D3D11_SUBRESOURCE_DATA Data = {};
+    Data.pSysMem = Vertices.data();
+
+    if (FAILED(RHI->GetDevice()->CreateBuffer(&Desc, &Data, &VertexBuffer)))
+    {
+        return;
+    }
+
+    FPickingConstants Constants = {};
+    FMatrix           World;
+    World.SetIdentity();
+
+    const FMatrix V = InSceneView->GetCameraMatrix();
+    const FMatrix P = InSceneView->GetProjectionMatrix();
+
+    Constants.MVP = World.GetTranspose() * V.GetTranspose() * P.GetTranspose();
+    Constants.ObjectId = InObjectId;
+
+    ID3D11DeviceContext *DeviceContext = RHI->GetDeviceContext();
+    DeviceContext->UpdateSubresource(PickingConstantBuffer, 0, nullptr, &Constants, 0, 0);
+
+    UINT Stride = sizeof(FStaticMeshBuildVertex);
+    UINT Offset = 0;
+    DeviceContext->IASetVertexBuffers(0, 1, &VertexBuffer, &Stride, &Offset);
+    DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    DeviceContext->Draw(static_cast<UINT>(Vertices.size()), 0);
+
+    VertexBuffer->Release();
 }
 
 void FD3D11PickingPass::DrawPickingAxisBox(const FSceneView *InSceneView, const FVector &Origin,

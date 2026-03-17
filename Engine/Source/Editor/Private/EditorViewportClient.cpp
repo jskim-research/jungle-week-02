@@ -578,13 +578,13 @@ void FEditorViewportClient::UpdateGizmoDrag(int32 InMouseX, int32 InMouseY)
         switch (GizmoState.ActiveAxis)
         {
         case EGizmoAxis::X:
-            NewRotation.Roll = DragStartActorRotation.Roll + RotationDeltaDegrees;
-            break;
-        case EGizmoAxis::Y:
             NewRotation.Pitch = DragStartActorRotation.Pitch + RotationDeltaDegrees;
             break;
-        case EGizmoAxis::Z:
+        case EGizmoAxis::Y:
             NewRotation.Yaw = DragStartActorRotation.Yaw + RotationDeltaDegrees;
+            break;
+        case EGizmoAxis::Z:
+            NewRotation.Roll = DragStartActorRotation.Roll + RotationDeltaDegrees;
             break;
         default:
             break;
