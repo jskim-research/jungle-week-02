@@ -56,7 +56,7 @@ class FD3D11SimpleMeshPassRenderer
   private:
     void CreateShader();
     void CreateConstantBuffer();
-    void CreateInstanceBuffer();
+    void CreateInstanceBuffer(uint32 NewMaxInstanceNum);
     void ReleaseShader();
     void ReleaseConstantBuffer();
 
