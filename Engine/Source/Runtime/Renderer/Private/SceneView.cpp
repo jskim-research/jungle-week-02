@@ -12,6 +12,12 @@ void FSceneView::SetComputedView(const FEditorComputedView &InComputedView)
     ViewHeight = InComputedView.ViewHeight;
 }
 
+/**
+ * return Clip4 (World4 * GetCameraMatrix * GetProjectionMatrix).
+ * 
+ * \param WorldPoint
+ * \return 
+ */
 FVector4 FSceneView::ProjectWorldToClip(const FVector &WorldPoint) const
 {
     const FVector4 World4(WorldPoint.X, WorldPoint.Y, WorldPoint.Z, 1.0f);
