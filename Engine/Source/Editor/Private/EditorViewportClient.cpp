@@ -5,6 +5,7 @@
 #include "Math/MathConstants.h"
 #include "Math/Matrix.h"
 #include "Math/Ray.h"
+#include "Math/Intersection.h"
 #include "RendererModule.h"
 #include "Runtime/Core/CoreGlobals.h"
 #include "Runtime/CoreEngine/Public/Components/PrimitiveComponent.h"
@@ -17,8 +18,6 @@ namespace
 {
     constexpr int32 ClickThresholdPixels = 4;
     constexpr uint32 NoHitUUID = 0xFFFFFFFFu;
-
-    float DegToRad(float InDegrees) { return InDegrees * Math::Pi / 180.0f; }
 
     float ClampFloat(float InValue, float InMinValue, float InMaxValue)
     {
@@ -56,8 +55,8 @@ namespace
     FVector GetForwardVector(const FViewportCameraTransform &InCameraTransform)
     {
         const FRotator &Rotation = InCameraTransform.GetRotation();
-        const float     YawRad = DegToRad(Rotation.Yaw);
-        const float     PitchRad = DegToRad(Rotation.Pitch);
+        const float     YawRad = DegreesToRadians(Rotation.Yaw);
+        const float     PitchRad = DegreesToRadians(Rotation.Pitch);
 
         const float SY = std::sin(YawRad);
         const float CY = std::cos(YawRad);
@@ -112,6 +111,13 @@ namespace
         return Up;
     }
 
+     /**
+     * Computes the direction of the requested gizmo axis, applying local rotation when needed.
+     *
+     * \param InAxis
+     * \param InGizmoState
+     * \return
+     */
     FVector GetAxisDirection(EGizmoAxis InAxis, const FGizmoState &InGizmoState)
     {
         FVector Dir = FVector::Zero;
@@ -132,9 +138,9 @@ namespace
 
         if (InGizmoState.Space == EGizmoSpace::Local)
         {
-            const float PitchRad = DegToRad(InGizmoState.Rotation.Pitch);
-            const float YawRad = DegToRad(InGizmoState.Rotation.Yaw);
-            const float RollRad = DegToRad(InGizmoState.Rotation.Roll);
+            const float PitchRad = DegreesToRadians(InGizmoState.Rotation.Pitch);
+            const float YawRad = DegreesToRadians(InGizmoState.Rotation.Yaw);
+            const float RollRad = DegreesToRadians(InGizmoState.Rotation.Roll);
 
             const float sp = std::sin(PitchRad);
             const float cp = std::cos(PitchRad);
@@ -160,6 +166,12 @@ namespace
         return Dir;
     }
 
+    /**
+     * Projects a world-space position to screen-space pixel coordinates.
+     *
+     * Returns false if the view size is invalid or the projected point cannot be
+     * converted to normalized device coordinates safely.
+     */
     bool ProjectToScreen(const FSceneView &InSceneView, const FVector &InWorld, float &OutX,
                          float &OutY)
     {
@@ -185,6 +197,13 @@ namespace
         return true;
     }
 
+    /**
+     * Estimates a stable world-units-per-pixel value around a world-space origin
+     * along the given axis direction.
+     *
+     * This is useful for keeping gizmo hit bounds or visual sizes consistent in
+     * screen space as the camera distance and view angle change.
+     */
     float ComputeStableWorldUnitsPerPixel(const FSceneView &InSceneView, const FVector &InOrigin,
                                           const FVector &InAxisDir)
     {
@@ -342,6 +361,18 @@ namespace
         OutBitangent.Normalize();
     }
 
+    void ExpandAABB(const FVector &InPoint, FVector &InOutMin, FVector &InOutMax)
+    {
+        InOutMin.X = (std::min)(InOutMin.X, InPoint.X);
+        InOutMin.Y = (std::min)(InOutMin.Y, InPoint.Y);
+        InOutMin.Z = (std::min)(InOutMin.Z, InPoint.Z);
+
+        InOutMax.X = (std::max)(InOutMax.X, InPoint.X);
+        InOutMax.Y = (std::max)(InOutMax.Y, InPoint.Y);
+        InOutMax.Z = (std::max)(InOutMax.Z, InPoint.Z);
+    }
+
+
     void TestAxisBox(const FRay &InRay, const FVector &InOrigin, const FVector &InAxisDir,
                      float InLength, float InThickness, float &InOutClosestT, EGizmoAxis InAxis,
                      EGizmoAxis &OutAxis)
@@ -364,6 +395,22 @@ namespace
         const FVector P5 = E + T * Half - B * Half;
         const FVector P6 = E + T * Half + B * Half;
         const FVector P7 = E - T * Half + B * Half;
+
+        FVector BoxMin = P0;
+        FVector BoxMax = P0;
+        ExpandAABB(P1, BoxMin, BoxMax);
+        ExpandAABB(P2, BoxMin, BoxMax);
+        ExpandAABB(P3, BoxMin, BoxMax);
+        ExpandAABB(P4, BoxMin, BoxMax);
+        ExpandAABB(P5, BoxMin, BoxMax);
+        ExpandAABB(P6, BoxMin, BoxMax);
+        ExpandAABB(P7, BoxMin, BoxMax);
+
+        float BoxHitT = 0.0f;
+        if (!IntersectRayAABB(InRay, BoxMin, BoxMax, BoxHitT) || BoxHitT > InOutClosestT)
+        {
+            return;
+        }
 
         const FVector Tris[12][3] = {{P0, P2, P1}, {P0, P3, P2}, {P4, P5, P6}, {P4, P6, P7},
                                      {P0, P1, P5}, {P0, P5, P4}, {P1, P2, P6}, {P1, P6, P5},
@@ -843,8 +890,8 @@ void FEditorViewportClient::UpdateGizmoDrag(int32 InMouseX, int32 InMouseY)
 
         // Determine rotation sign based on axis orientation relative to camera
         FVector Normal = GetAxisDirection(GizmoState.ActiveAxis, GizmoState);
-
         const FVector ViewDir = GetForwardVector(CameraTransform);
+
         const float   Dot = Normal.Dot(ViewDir);
         if (Dot > 0.0f)
         {
@@ -1139,7 +1186,7 @@ FEditorViewportClient::BuildComputedView(const FViewportCameraTransform &InCamer
 
     if (InViewState.ProjectionMode == EEditorProjectionMode::Perspective)
     {
-        const float HalfFovRad = DegToRad(InViewState.VerticalFovDegrees) * 0.5f;
+        const float HalfFovRad = DegreesToRadians(InViewState.VerticalFovDegrees) * 0.5f;
         const float TanHalfFov = std::tan(HalfFovRad);
 
         const float m00 = 1.0f / (AspectRatio * TanHalfFov);
