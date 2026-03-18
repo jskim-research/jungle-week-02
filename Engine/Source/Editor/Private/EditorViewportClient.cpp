@@ -5,6 +5,7 @@
 #include "Math/MathConstants.h"
 #include "Math/Matrix.h"
 #include "Math/Ray.h"
+#include "Math/Intersection.h"
 #include "RendererModule.h"
 #include "Runtime/Core/CoreGlobals.h"
 #include "Runtime/CoreEngine/Public/Components/PrimitiveComponent.h"
@@ -342,6 +343,18 @@ namespace
         OutBitangent.Normalize();
     }
 
+    void ExpandAABB(const FVector &InPoint, FVector &InOutMin, FVector &InOutMax)
+    {
+        InOutMin.X = (std::min)(InOutMin.X, InPoint.X);
+        InOutMin.Y = (std::min)(InOutMin.Y, InPoint.Y);
+        InOutMin.Z = (std::min)(InOutMin.Z, InPoint.Z);
+
+        InOutMax.X = (std::max)(InOutMax.X, InPoint.X);
+        InOutMax.Y = (std::max)(InOutMax.Y, InPoint.Y);
+        InOutMax.Z = (std::max)(InOutMax.Z, InPoint.Z);
+    }
+
+
     void TestAxisBox(const FRay &InRay, const FVector &InOrigin, const FVector &InAxisDir,
                      float InLength, float InThickness, float &InOutClosestT, EGizmoAxis InAxis,
                      EGizmoAxis &OutAxis)
@@ -364,6 +377,22 @@ namespace
         const FVector P5 = E + T * Half - B * Half;
         const FVector P6 = E + T * Half + B * Half;
         const FVector P7 = E - T * Half + B * Half;
+
+        FVector BoxMin = P0;
+        FVector BoxMax = P0;
+        ExpandAABB(P1, BoxMin, BoxMax);
+        ExpandAABB(P2, BoxMin, BoxMax);
+        ExpandAABB(P3, BoxMin, BoxMax);
+        ExpandAABB(P4, BoxMin, BoxMax);
+        ExpandAABB(P5, BoxMin, BoxMax);
+        ExpandAABB(P6, BoxMin, BoxMax);
+        ExpandAABB(P7, BoxMin, BoxMax);
+
+        float BoxHitT = 0.0f;
+        if (!IntersectRayAABB(InRay, BoxMin, BoxMax, BoxHitT) || BoxHitT > InOutClosestT)
+        {
+            return;
+        }
 
         const FVector Tris[12][3] = {{P0, P2, P1}, {P0, P3, P2}, {P4, P5, P6}, {P4, P6, P7},
                                      {P0, P1, P5}, {P0, P5, P4}, {P1, P2, P6}, {P1, P6, P5},
