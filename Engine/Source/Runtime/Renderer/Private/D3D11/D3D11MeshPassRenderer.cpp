@@ -134,6 +134,8 @@ void FD3D11MeshPassRenderer::RegisterInstance(ID3D11Buffer *VertexBuffer, UINT N
 {
     // TODO: InstanceMap 개선
     /** 이미 등록된 Primitive List 의 경우 중도에 삭제되는 등의 작업이 없음 가정 */
+    /** 즉, Data.Matrices 의 Index 가 유지됨 */
+    /** Scene 이 Clear 되는 경우에는 InstanceMap 도 Clear 하므로 문제 없음 */
 
     if (InstanceMap.count(VertexBuffer) > 0)
     {
