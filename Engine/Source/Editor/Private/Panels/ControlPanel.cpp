@@ -1,8 +1,8 @@
-#include "Editor/ControlPanel.h"
+#include "Panels/ControlPanel.h"
 #include "Components/CubeComp.h"
 #include "Components/PlaneComp.h"
-#include "Editor/Public/SceneIO.h"
-#include "EditorViewportClient.h"
+#include "SceneFileIO.h"
+#include "Viewport/EditorViewportClient.h"
 #include "EngineGlobals.h"
 #include "EngineStatics.h"
 #include "GameFramework/Actor.h"
@@ -86,7 +86,9 @@ void SControlPanel::Render()
             if (tmp)
             {
                 tmp->SetActorLocation(Pos);
-                UE_LOG(LogSpawn, Log, "%s Spawn Success! [UUID: %d], [addr: %p], ", tmp->GetRootComponent()->GetClass()->GetName(), tmp->GetRootComponent()->UUID, tmp);
+                UE_LOG(LogSpawn, Log, "%s Spawn Success! [UUID: %d], [addr: %p], ",
+                       tmp->GetRootComponent()->GetClass()->GetName(),
+                       tmp->GetRootComponent()->UUID, tmp);
             }
             else
             {
@@ -122,7 +124,7 @@ void SControlPanel::Render()
     if (ImGui::Button("Save Scene"))
     {
         FString FilePath = SceneName + ".Scene";
-        if (FSceneIO::SaveSceneToFile(FilePath, GEngine->GetWorld()))
+        if (FSceneFileIO::SaveSceneToFile(FilePath, GEngine->GetWorld()))
         {
             UE_LOG(LogFile, Log, "Save File Success Path: %s", FilePath.c_str());
         }
@@ -139,7 +141,7 @@ void SControlPanel::Render()
         }
 
         FString FilePath = SceneName + ".Scene";
-        if (FSceneIO::LoadSceneFromFile(FilePath, GEngine->GetWorld()))
+        if (FSceneFileIO::LoadSceneFromFile(FilePath, GEngine->GetWorld()))
         {
             UE_LOG(LogFile, Log, "Load File Success Path: %s", FilePath.c_str());
         }

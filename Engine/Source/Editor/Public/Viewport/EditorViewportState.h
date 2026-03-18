@@ -31,28 +31,6 @@ enum class EEditorCameraControlMode : uint8
     Zoom,
 };
 
-enum class EGizmoMode : uint8
-{
-    None,
-    Translate,
-    Rotate,
-    Scale
-};
-
-enum class EGizmoSpace : uint8
-{
-    World,
-    Local
-};
-
-enum class EGizmoAxis : uint8
-{
-    None,
-    X,
-    Y,
-    Z
-};
-
 struct FEditorViewportViewState
 {
     EEditorProjectionMode ProjectionMode = EEditorProjectionMode::Perspective;
@@ -118,16 +96,4 @@ struct FViewportCameraTransform
   private:
     FVector  CaemeraLocation = FVector(360.0f, 360.0f, 360.0f);
     FRotator ViewRotation = FRotator(-45.0f, -135.0f, 0.0f);
-};
-
-struct FGizmoState
-{
-    bool        bVisible = false;
-    EGizmoMode  Mode = EGizmoMode::Translate;
-    EGizmoSpace Space = EGizmoSpace::World;
-    EGizmoAxis  HighlightedAxis = EGizmoAxis::None;
-    EGizmoAxis  ActiveAxis = EGizmoAxis::None;
-
-    FVector  Origin = FVector(0.0f, 0.0f, 0.0f);
-    FRotator Rotation = FRotator(0.0f, 0.0f, 0.0f);
 };

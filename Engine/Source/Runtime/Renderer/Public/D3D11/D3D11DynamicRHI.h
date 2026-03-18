@@ -27,7 +27,7 @@ class FD3D11DynamicRHI
     ID3D11DepthStencilState *GetDepthStencilState() const { return DepthStencilState; }
     ID3D11RasterizerState   *GetRasterizerState() const { return RasterizerState; }
 
-    const D3D11_VIEWPORT &GetCameraport() const { return ViewportInfo; }
+    const D3D11_VIEWPORT &GetViewport() const { return ViewportInfo; }
 
   private:
     void CreateDeviceAndSwapChain(HWND hWnd);

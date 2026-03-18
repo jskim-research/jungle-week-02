@@ -1,14 +1,13 @@
-﻿#include "Editor/PropertyPanel.h"
-#include "EditorViewportClient.h"
+#include "Panels/PropertyPanel.h"
 #include "GameFramework/Actor.h"
 #include "HAL/Platform.h"
 #include "Logging/LogMacros.h"
+#include "Math/MathUtility.h"
 #include "Runtime/Core/CoreGlobals.h"
+#include "Viewport/EditorViewportClient.h"
 #include <EngineGlobals.h>
 #include <imgui.h>
 #include <imgui_stdlib.h>
-#include "GameFramework/Actor.h"
-#include "Math/MathUtility.h"
 
 SPropertyPanel::SPropertyPanel(FString name) : SUIPanel(std::move(name)) {}
 
@@ -40,7 +39,7 @@ void SPropertyPanel::Render()
      * Get SRT from Picked Actor and Set Actor's SRT.
      */
     // Test Code
-    
+
     // Location
     PickedActor = EditorViewportClient->GetSelectedActor();
     if (PickedActor == nullptr)

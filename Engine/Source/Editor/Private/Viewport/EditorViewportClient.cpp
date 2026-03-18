@@ -1,4 +1,4 @@
-#include "EditorViewportClient.h"
+#include "Viewport/EditorViewportClient.h"
 #include "EngineGlobals.h"
 #include "GameFramework/Actor.h"
 #include "Logging/LogMacros.h"
@@ -15,7 +15,7 @@
 
 namespace
 {
-    constexpr int32 ClickThresholdPixels = 4;
+    constexpr int32  ClickThresholdPixels = 4;
     constexpr uint32 NoHitUUID = 0xFFFFFFFFu;
 
     float DegToRad(float InDegrees) { return InDegrees * Math::Pi / 180.0f; }
@@ -256,7 +256,7 @@ namespace
         const float NdcX = (2.0f * static_cast<float>(InMouseX) / ViewWidth) - 1.0f;
         const float NdcY = 1.0f - (2.0f * static_cast<float>(InMouseY) / ViewHeight);
 
-        const FMatrix ViewProj = InSceneView.GetProjectionMatrix() * InSceneView.GetCameraMatrix();
+        const FMatrix ViewProj = InSceneView.GetProjectionMatrix() * InSceneView.GetViewMatrix();
         FMatrix       InvViewProj = ViewProj;
         InvViewProj = InvViewProj.Inverse();
 
@@ -573,8 +573,10 @@ bool FEditorViewportClient::InputKey(EKey Key, EInputEvent Event)
     case EKey::L:
         if (Event == EInputEvent::Pressed)
         {
-            GizmoState.Space = (GizmoState.Space == EGizmoSpace::World) ? EGizmoSpace::Local : EGizmoSpace::World;
-            UE_LOG(LogEditor, Log, "Gizmo Space: %s", (GizmoState.Space == EGizmoSpace::World) ? "World" : "Local");
+            GizmoState.Space =
+                (GizmoState.Space == EGizmoSpace::World) ? EGizmoSpace::Local : EGizmoSpace::World;
+            UE_LOG(LogEditor, Log, "Gizmo Space: %s",
+                   (GizmoState.Space == EGizmoSpace::World) ? "World" : "Local");
         }
         break;
 
@@ -875,7 +877,7 @@ void FEditorViewportClient::UpdateGizmoDrag(int32 InMouseX, int32 InMouseY)
         return;
     }
 
-        if (GizmoState.Mode == EGizmoMode::Scale)
+    if (GizmoState.Mode == EGizmoMode::Scale)
     {
         const FVector AxisDir = GetAxisDirection(GizmoState.ActiveAxis, GizmoState);
         if (AxisDir.LengthSquare() <= 0.0f)
@@ -1100,15 +1102,13 @@ float FEditorViewportClient::Clamp(float InValue, float InMinValue, float InMaxV
     return ClampFloat(InValue, InMinValue, InMaxValue);
 }
 
-FEditorComputedView
-FEditorViewportClient::BuildComputedView(const FViewportCameraTransform &InCameraTransform,
-                                         const FEditorViewportViewState &InViewState,
-                                         float InViewportWidth, float InViewportHeight)
+FSceneView FEditorViewportClient::BuildSceneView(const FViewportCameraTransform &InCameraTransform,
+                                                 const FEditorViewportViewState &InViewState,
+                                                 float InViewportWidth, float InViewportHeight)
 {
-    FEditorComputedView Result;
+    FSceneView Result;
 
-    Result.ViewWidth = InViewportWidth;
-    Result.ViewHeight = InViewportHeight;
+    Result.SetCameraSize(InViewportWidth, InViewportHeight);
 
     const float SafeWidth = (InViewportWidth > 0.0f) ? InViewportWidth : 1.0f;
     const float SafeHeight = (InViewportHeight > 0.0f) ? InViewportHeight : 1.0f;
@@ -1119,11 +1119,13 @@ FEditorViewportClient::BuildComputedView(const FViewportCameraTransform &InCamer
     const FVector Right = GetRightVector(InCameraTransform);
     const FVector Up = GetUpVector(InCameraTransform);
 
-    Result.EyePosition = Eye;
+    Result.SetEyePosition(Eye);
 
-    Result.ViewMatrix =
-        FMatrix(Right.X, Right.Y, Right.Z, -Right.Dot(Eye), Up.X, Up.Y, Up.Z, -Up.Dot(Eye),
-                Forward.X, Forward.Y, Forward.Z, -Forward.Dot(Eye), 0.0f, 0.0f, 0.0f, 1.0f);
+    const FMatrix ViewMatrix(Right.X, Right.Y, Right.Z, -Right.Dot(Eye), Up.X, Up.Y, Up.Z,
+                             -Up.Dot(Eye), Forward.X, Forward.Y, Forward.Z, -Forward.Dot(Eye), 0.0f,
+                             0.0f, 0.0f, 1.0f);
+
+    Result.SetViewMatrix(ViewMatrix);
 
     if (InViewState.ProjectionMode == EEditorProjectionMode::Perspective)
     {
@@ -1137,8 +1139,10 @@ FEditorViewportClient::BuildComputedView(const FViewportCameraTransform &InCamer
                           (InViewState.FarPlane - InViewState.NearPlane);
         const float m32 = 1.0f;
 
-        Result.ProjectionMatrix = FMatrix(m00, 0.0f, 0.0f, 0.0f, 0.0f, m11, 0.0f, 0.0f, 0.0f, 0.0f,
-                                          m22, m23, 0.0f, 0.0f, m32, 0.0f);
+        const FMatrix ProjectionMatrix(m00, 0.0f, 0.0f, 0.0f, 0.0f, m11, 0.0f, 0.0f, 0.0f, 0.0f,
+                                       m22, m23, 0.0f, 0.0f, m32, 0.0f);
+
+        Result.SetProjectionMatrix(ProjectionMatrix);
     }
     else
     {
@@ -1148,8 +1152,10 @@ FEditorViewportClient::BuildComputedView(const FViewportCameraTransform &InCamer
         const float m22 = 1.0f / (InViewState.FarPlane - InViewState.NearPlane);
         const float m23 = -InViewState.NearPlane / (InViewState.FarPlane - InViewState.NearPlane);
 
-        Result.ProjectionMatrix = FMatrix(m00, 0.0f, 0.0f, 0.0f, 0.0f, m11, 0.0f, 0.0f, 0.0f, 0.0f,
-                                          m22, m23, 0.0f, 0.0f, 0.0f, 1.0f);
+        const FMatrix ProjectionMatrix(m00, 0.0f, 0.0f, 0.0f, 0.0f, m11, 0.0f, 0.0f, 0.0f, 0.0f,
+                                       m22, m23, 0.0f, 0.0f, 0.0f, 1.0f);
+
+        Result.SetProjectionMatrix(ProjectionMatrix);
     }
 
     return Result;
@@ -1162,11 +1168,7 @@ void FEditorViewportClient::Draw(float Width, float Height)
         return;
     }
 
-    const FEditorComputedView ComputedView =
-        BuildComputedView(CameraTransform, ViewState, Width, Height);
-
-    SceneView->SetComputedView(ComputedView);
-
+    *SceneView = BuildSceneView(CameraTransform, ViewState, Width, Height);
     GRenderer->RenderFrame(SceneView, GizmoState);
 }
 

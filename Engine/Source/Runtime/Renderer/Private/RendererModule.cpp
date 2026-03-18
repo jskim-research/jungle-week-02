@@ -1,14 +1,14 @@
 ﻿#include "RendererModule.h"
-#include "EditorViewportTypes.h"
-#include "Engine\Source\Runtime\Core\Public\HAL\Platform.h"
+#include "EditorRenderState.h"
+#include "HAL/Platform.h"
 #include "PrimitiveSceneProxy.h"
 #include "Scene.h"
 #include "SceneView.h"
 #include "StaticMeshResources.h"
 #include "StaticMeshSceneProxy.h"
 #include "UIManager.h"
+#include "Viewport/EditorViewportState.h"
 #include <cassert>
-
 
 void FRendererModule::StartupModule(HWND hWnd)
 {
@@ -89,7 +89,7 @@ void FRendererModule::RenderWorld(const FSceneView *InSceneView, const FVector4 
         return;
     }
 
-    const FMatrix &View = InSceneView->GetCameraMatrix();
+    const FMatrix &View = InSceneView->GetViewMatrix();
     const FMatrix &Projection = InSceneView->GetProjectionMatrix();
 
     MeshRenderer.PrepareShader();

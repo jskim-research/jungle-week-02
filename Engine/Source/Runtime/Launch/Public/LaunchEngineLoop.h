@@ -1,9 +1,9 @@
 ﻿#pragma once
 
-#include "Editor/Editor.h"
+#include "Editor.h"
 #include "Engine/Source/Runtime/Renderer/Public/RendererModule.h"
-#include "HAL/Platform.h"
 #include "GenericPlatform/GenericApplication.h"
+#include "HAL/Platform.h"
 #include "Scene.h"
 #include <vector>
 #include <windows.h>

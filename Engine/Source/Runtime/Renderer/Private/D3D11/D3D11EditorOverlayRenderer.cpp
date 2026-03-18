@@ -1,10 +1,10 @@
-#include "D3D11DynamicRHI.h"
-#include "D3D11EditorOverlayRenderer.h"
-#include "D3D11MeshPassRenderer.h"
-#include "EditorViewportClient.h"
+﻿#include "D3D11/D3D11EditorOverlayRenderer.h"
+#include "D3D11/D3D11DynamicRHI.h"
+#include "D3D11/D3D11MeshPassRenderer.h"
 #include "Math/MathConstants.h"
 #include "Math/MathUtility.h"
 #include "SceneView.h"
+#include "Viewport/EditorViewportClient.h"
 #include <cassert>
 #include <cmath>
 
@@ -362,7 +362,7 @@ void FD3D11EditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState
 
         World.SetIdentity();
 
-        MeshRenderer->UpdateConstant(World.GetTranspose(), View.GetCameraMatrix().GetTranspose(),
+        MeshRenderer->UpdateConstant(World.GetTranspose(), View.GetViewMatrix().GetTranspose(),
                                      View.GetProjectionMatrix().GetTranspose());
 
         Context->Draw(LineVertexNum, 0);
@@ -411,7 +411,7 @@ void FD3D11EditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState
 
         World.SetIdentity();
 
-        MeshRenderer->UpdateConstant(World.GetTranspose(), View.GetCameraMatrix().GetTranspose(),
+        MeshRenderer->UpdateConstant(World.GetTranspose(), View.GetViewMatrix().GetTranspose(),
                                      View.GetProjectionMatrix().GetTranspose());
 
         Context->Draw(TriangleVertexNum, 0);

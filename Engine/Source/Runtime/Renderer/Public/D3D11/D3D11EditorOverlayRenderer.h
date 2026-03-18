@@ -1,11 +1,12 @@
 #pragma once
 
 #include "Containers/Array.h"
-#include "EditorViewportTypes.h"
 #include "HAL/Platform.h"
 #include "Math/Vector.h"
 #include "Math/Vector4.h"
+#include "Viewport/EditorViewportState.h"
 #include <d3d11.h>
+
 
 class FD3D11DynamicRHI;
 class FD3D11MeshPassRenderer;

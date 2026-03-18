@@ -1,7 +1,7 @@
 #pragma once
-#include "Editor/public/EditorViewportClient.h"
-#include "Runtime/ApplicationCore/Public/GenericPlatform/GenericApplicationMessageHandler.h"
-#include "Runtime/Core/Public/HAL/Platform.h"
+#include "GenericPlatform/GenericApplicationMessageHandler.h"
+#include "HAL/Platform.h"
+#include "Viewport/EditorViewportClient.h"
 
 class FEditorViewportClient;
 

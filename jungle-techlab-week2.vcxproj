@@ -127,24 +127,15 @@
   <ItemGroup>
     <ClInclude Include="Engine\Extras\Cube.h" />
     <ClInclude Include="Engine\Extras\Sphere.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\ComputedView.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\ComputedView.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\EditorViewport.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraConfig.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorCameraInput.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\EditorViewportClient.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\EditorViewportTypes.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Editor\ControlPanel.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Editor\Editor.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Editor\PropertyPanel.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Editor\StatPanel.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\Gizmo.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\LevelEditor\ControlPanel.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\LevelEditor\Editor.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\LevelEditor\PropertyPanel.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\OutputLog.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Editor.h" />
     <ClInclude Include="Engine\Source\Editor\Public\Camera\EditorViewportViewState.h" />
-    <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsApplicationImpl.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Panels\ControlPanel.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Panels\OutputLog.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Panels\PropertyPanel.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Panels\StatPanel.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Viewport\EditorViewport.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Viewport\EditorViewportClient.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\Viewport\EditorViewportState.h" />
     <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\GenericPlatform\GenericApplication.h" />
     <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\GenericPlatform\GenericApplicationMessageHandler.h" />
     <ClInclude Include="Engine\Source\Runtime\ApplicationCore\Public\Input\InputEvent.h" />
@@ -156,7 +147,6 @@
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\Object.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\ObjectArray.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\ObjectFactory.h" />
-    <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\SceneComponent.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\UObject\UObjectGlobals.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\CoreGlobals.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Array.h" />
@@ -196,12 +186,11 @@
     <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\EngineGlobals.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\Engine\Engine.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\Engine\PrimitiveType.h" />
-    <ClInclude Include="Engine\Source\Editor\Public\SceneIO.h" />
+    <ClInclude Include="Engine\Source\Editor\Public\SceneFileIO.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\Engine\StaticMesh.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\Engine\World.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\GameFramework\Actor.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\PrimitiveSceneProxy.h" />
-    <ClInclude Include="Engine\Source\Runtime\Engine\Public\StaticMeshRenderData.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\StaticMeshSceneProxy.h" />
     <ClInclude Include="Engine\Source\Runtime\Json\Public\SceneJson.h" />
     <ClInclude Include="Engine\Source\Runtime\Json\Public\SceneRawData.h" />
@@ -209,6 +198,8 @@
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\D3D11\D3D11DynamicRHI.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\D3D11\D3D11PickingPass.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\D3D11\D3D11EditorOverlayRenderer.h" />
+    <ClInclude Include="Engine\Source\Runtime\Renderer\Public\EditorRenderState.h" />
+    <ClInclude Include="Engine\Source\Runtime\Renderer\Public\MeshRenderState.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\RendererModule.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\Scene.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\SceneView.h" />
@@ -228,13 +219,13 @@
     <ClInclude Include="Engine\Source\ThirdParty\nlohmann\json.hpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Engine\Source\Editor\Private\EditorViewport.cpp" />
-    <ClCompile Include="Engine\Source\Editor\Private\EditorViewportClient.cpp" />
-    <ClCompile Include="Engine\Source\Editor\Private\Editor\ControlPanel.cpp" />
-    <ClCompile Include="Engine\Source\Editor\Private\Editor\Editor.cpp" />
-    <ClCompile Include="Engine\Source\Editor\Private\Editor\StatPanel.cpp" />
-    <ClCompile Include="Engine\Source\Editor\Private\OutputLog.cpp" />
-    <ClCompile Include="Engine\Source\Editor\Private\Editor\PropertyPanel.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\Editor.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\Panels\ControlPanel.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\Panels\OutputLog.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\Panels\PropertyPanel.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\Panels\StatPanel.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\Viewport\EditorViewport.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\Viewport\EditorViewportClient.cpp" />
     <ClCompile Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsApplication.cpp" />
     <ClCompile Include="Engine\Source\Runtime\ApplicationCore\Private\Windows\WindowsWindow.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\Components\ActorComponent.cpp" />
@@ -266,7 +257,7 @@
     <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\EngineGlobals.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\Engine\Engine.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\Engine\PrimitiveType.cpp" />
-    <ClCompile Include="Engine\Source\Editor\Private\SceneIO.cpp" />
+    <ClCompile Include="Engine\Source\Editor\Private\SceneFileIO.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\Engine\World.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\GameFramework\Actor.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Json\Private\SceneJson.cpp" />

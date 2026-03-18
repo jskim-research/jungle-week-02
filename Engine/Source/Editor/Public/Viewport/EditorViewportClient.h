@@ -1,6 +1,7 @@
 #pragma once
-#include "ComputedView.h"
-#include "EditorViewportTypes.h"
+#include "SceneView.h"
+#include "EditorRenderState.h"
+#include "EditorViewportState.h"
 #include "HAL/Platform.h"
 #include "Input/InputEvent.h"
 
@@ -9,7 +10,8 @@ class AActor;
 class FSceneView;
 
 /**
- * Editor viewport client responsible for input handling, camera updates, selection state, gizmo behavior, and viewport drawing.
+ * Editor viewport client responsible for input handling, camera updates, selection state, gizmo
+ * behavior, and viewport drawing.
  */
 class FEditorViewportClient
 {
@@ -72,9 +74,9 @@ class FEditorViewportClient
     bool IsAxesVisible() const { return bShowAxes; }
     bool IsGizmoVisible() const { return bShowGizmo; }
 
-    static FEditorComputedView BuildComputedView(const FViewportCameraTransform &InCameraTransform,
-                                                 const FEditorViewportViewState &InViewState,
-                                                 float InViewportWidth, float InViewportHeight);
+    static FSceneView BuildSceneView(const FViewportCameraTransform &InCameraTransform,
+                                     const FEditorViewportViewState &InViewState,
+                                     float InViewportWidth, float InViewportHeight);
 
   private:
     void ResetVelocity();
@@ -98,9 +100,9 @@ class FEditorViewportClient
     FViewportCameraTransform      CameraTransform;
     FEditorViewportViewState      ViewState;
 
-    AActor     *SelectedActor = nullptr;
+    AActor                    *SelectedActor = nullptr;
     class UPrimitiveComponent *SelectedComponent = nullptr;
-    FGizmoState GizmoState;
+    FGizmoState                GizmoState;
 
     FVector LinearVelocity = FVector(0.0f, 0.0f, 0.0f);
     float   FovVelocity = 0.0f;
@@ -118,13 +120,13 @@ class FEditorViewportClient
     bool bShowAxes = true;
     bool bShowGizmo = true;
 
-    bool    bPendingLeftPressPick = false;
-    bool    bIsDraggingGizmo = false;
-    FVector DragStartActorLocation = FVector(0.0f, 0.0f, 0.0f);
+    bool     bPendingLeftPressPick = false;
+    bool     bIsDraggingGizmo = false;
+    FVector  DragStartActorLocation = FVector(0.0f, 0.0f, 0.0f);
     FRotator DragStartActorRotation = FRotator(0.0f, 0.0f, 0.0f);
     FVector  DragStartActorScale = FVector(1.0f, 1.0f, 1.0f);
-    int32   DragStartMouseX = 0;
-    int32   DragStartMouseY = 0;
+    int32    DragStartMouseX = 0;
+    int32    DragStartMouseY = 0;
 
     bool bScaleUniformModifier = false;
 };

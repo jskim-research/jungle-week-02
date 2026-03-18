@@ -1,11 +1,10 @@
-﻿#include "D3D11DynamicRHI.h"
-#include "D3D11MeshPassRenderer.h"
+﻿#include "D3D11/D3D11MeshPassRenderer.h"
+#include "D3D11/D3D11DynamicRHI.h"
 #include "Engine/Extras/Cube.h"
 #include "Engine/Extras/Sphere.h"
 #include "EngineGlobals.h"
 #include "StaticMeshResources.h"
 #include <d3dcompiler.h>
-
 
 namespace
 {

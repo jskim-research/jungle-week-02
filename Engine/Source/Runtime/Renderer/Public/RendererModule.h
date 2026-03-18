@@ -1,9 +1,9 @@
 #pragma once
 
-#include "D3D11DynamicRHI.h"
-#include "D3D11EditorOverlayRenderer.h"
-#include "D3D11MeshPassRenderer.h"
-#include "D3D11PickingPass.h"
+#include "D3D11/D3D11DynamicRHI.h"
+#include "D3D11/D3D11EditorOverlayRenderer.h"
+#include "D3D11/D3D11MeshPassRenderer.h"
+#include "D3D11/D3D11PickingPass.h"
 #include "Math/Vector4.h"
 #include <Windows.h>
 

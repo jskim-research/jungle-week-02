@@ -3,19 +3,33 @@
 #include "Math/Matrix.h"
 #include "Math/Vector.h"
 
-struct FEditorComputedView;
-
+// TODO: GetViewMatrix -> GetViewMatrix
 class FSceneView
 {
   public:
-    void SetComputedView(const FEditorComputedView &InComputedView);
+    const FMatrix &GetViewMatrix() const { return ViewMatrix; }
+    void           SetViewMatrix(const FMatrix &InViewMatrix) { ViewMatrix = InViewMatrix; }
 
-    const FMatrix &GetCameraMatrix() const { return ViewMatrix; }
     const FMatrix &GetProjectionMatrix() const { return ProjectionMatrix; }
+    void           SetProjectionMatrix(const FMatrix &InProjectionMatrix)
+    {
+        ProjectionMatrix = InProjectionMatrix;
+    }
+
     const FVector &GetEyePosition() const { return EyePosition; }
+    void           SetEyePosition(const FVector &InEyePosition) { EyePosition = InEyePosition; }
 
     float GetCameraWidth() const { return ViewWidth; }
+    void  SetCameraWidth(float InViewWidth) { ViewWidth = InViewWidth; }
+
     float GetCameraHeight() const { return ViewHeight; }
+    void  SetCameraHeight(float InViewHeight) { ViewHeight = InViewHeight; }
+
+    void SetCameraSize(float InViewWidth, float InViewHeight)
+    {
+        ViewWidth = InViewWidth;
+        ViewHeight = InViewHeight;
+    }
 
     FVector4 ProjectWorldToClip(const FVector &WorldPoint) const;
     bool     IsWorldPointVisible(const FVector &WorldPoint) const;

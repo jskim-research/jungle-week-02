@@ -4,7 +4,7 @@
 
 class UWorld;
 
-class FSceneIO
+class FSceneFileIO
 {
   public:
     static bool LoadSceneFromFile(const FString &FilePath, UWorld &OutWorld);
