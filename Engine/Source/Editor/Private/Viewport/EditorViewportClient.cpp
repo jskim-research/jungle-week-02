@@ -904,13 +904,13 @@ void FEditorViewportClient::UpdateGizmoDrag(int32 InMouseX, int32 InMouseY)
         switch (GizmoState.ActiveAxis)
         {
         case EGizmoAxis::X:
-            DeltaRotationMatrix = FMatrix::MakeRotationX(RotationDelta);
+            DeltaRotationMatrix = FMatrix::MakeRotationX(-RotationDelta);
             break;
         case EGizmoAxis::Y:
             DeltaRotationMatrix = FMatrix::MakeRotationY(RotationDelta);
             break;
         case EGizmoAxis::Z:
-            DeltaRotationMatrix = FMatrix::MakeRotationZ(RotationDelta);
+            DeltaRotationMatrix = FMatrix::MakeRotationZ(-RotationDelta);
             break;
         default:
             DeltaRotationMatrix = FMatrix::Identity;

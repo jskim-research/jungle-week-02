@@ -129,12 +129,12 @@ FMatrix FMatrix::MakeFromEuler(const FRotator &Rotation)
     // M = Ry(Yaw) * Rx(Pitch) * Rz(Roll)
     // Note: To match Forward.Y = sinP, Rx must be left-handed or Pitch sign flipped.
     // Using explicit construction for clarity and to match Viewport's Forward vector.
-    return FMatrix(
-        cy * cr + sy * sp * sr,  cy * sr - sy * sp * cr,  cp * sy,  0.f,
-        -cp * sr,                cp * cr,                 sp,       0.f,
-        -sy * cr + cy * sp * sr, -sy * sr - cy * sp * cr, cp * cy,  0.f,
-        0.f,                     0.f,                     0.f,      1.f
-    );
+    FMatrix Rx = MakeRotationX(PitchRad);
+    FMatrix Ry = MakeRotationY(YawRad);
+    FMatrix Rz = MakeRotationZ(RollRad);
+
+    FMatrix M = Ry * Rx * Rz;
+    return M;
 }
 
 FRotator FMatrix::ToRotator() const
