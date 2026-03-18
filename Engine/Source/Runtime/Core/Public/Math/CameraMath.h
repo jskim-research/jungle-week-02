@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Engine\Source\Editor\Public\EditorViewportTypes.h"
-#include "Engine/Source/Runtime/Core/Public/Math/Rotator.h"
-#include "Engine/Source/Runtime/Core/Public/Math/Vector.h"
+#include "Math/Rotator.h"
+#include "Math/Vector.h"
+#include "Viewport/EditorViewportState.h"
 #include <cmath>
 
 namespace FCameraMath

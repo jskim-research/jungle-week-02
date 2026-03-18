@@ -1,5 +1,5 @@
-#include "EditorViewport.h"
-#include "EditorViewportClient.h"
+#include "Viewport/EditorViewport.h"
+#include "Viewport/EditorViewportClient.h"
 #include "EngineGlobals.h"
 #include "Logging/LogMacros.h"
 #include "RendererModule.h"

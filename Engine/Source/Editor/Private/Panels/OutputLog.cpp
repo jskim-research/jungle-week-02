@@ -1,4 +1,4 @@
-#include "OutputLog.h"
+﻿#include "Panels/OutputLog.h"
 #include "ThirdParty/imgui/imgui.h"
 
 SOutputLog::SOutputLog(FString name) : SUIPanel(std::move(name)) {}

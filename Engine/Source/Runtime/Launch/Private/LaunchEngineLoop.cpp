@@ -1,7 +1,7 @@
-﻿#include "LaunchEngineLoop.h"
-#include "Editor/Editor.h"
-#include "Editor/Public/SceneIO.h"
-#include "Engine/Source/Editor/public/EditorViewport.h"
+#include "LaunchEngineLoop.h"
+#include "Editor.h"
+#include "Editor/Public/SceneFileIO.h"
+#include "Viewport/EditorViewport.h"
 #include "EngineGlobals.h"
 #include "HAL/Platform.h"
 #include "Logging/LogMacros.h"
@@ -79,7 +79,7 @@ int32 FEngineLoop::Init()
     if (GEngine != nullptr)
     {
         const FString DefaultScenePath = "Default.Scene";
-        if (!FSceneIO::LoadSceneFromFile(DefaultScenePath, GEngine->GetWorld()))
+        if (!FSceneFileIO::LoadSceneFromFile(DefaultScenePath, GEngine->GetWorld()))
         {
             UE_LOG(LogFile, Warning, "Failed to load startup scene: %s", DefaultScenePath.c_str());
         }
@@ -117,10 +117,7 @@ int32 FEngineLoop::Init()
     return 0;
 }
 
-void InitStaticMesh()
-{
-
-}
+void InitStaticMesh() {}
 
 void FEngineLoop::Exit()
 {

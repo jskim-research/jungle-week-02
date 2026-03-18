@@ -1,14 +1,13 @@
-#include "Editor/Editor.h"
-#include "Editor/ControlPanel.h"
-#include "Editor/PropertyPanel.h"
-#include "EditorViewport.h"
-#include "EditorViewportClient.h"
-#include "OutputLog.h"
+#include "Editor.h"
+#include "Panels/ControlPanel.h"
+#include "Panels/PropertyPanel.h"
+#include "Panels/StatPanel.h"
+#include "Viewport/EditorViewport.h"
+#include "Viewport/EditorViewportClient.h"
+#include "EngineGlobals.h"
+#include "Panels/OutputLog.h"
 #include <Runtime/Core/CoreGlobals.h>
 #include <UIManager.h>
-#include "EngineGlobals.h"
-#include "Editor/StatPanel.h"
-
 
 void FEditor::Init()
 {

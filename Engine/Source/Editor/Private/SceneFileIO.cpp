@@ -1,18 +1,18 @@
-#include "Editor/public/SceneIO.h"
 #include "Class.h"
 #include "Components/CubeComp.h"
 #include "Components/PlaneComp.h"
 #include "Components/SceneComponent.h"
 #include "Components/SphereComp.h"
+#include "Editor/public/SceneFileIO.h"
 #include "Engine/PrimitiveType.h"
 #include "Engine/World.h"
 #include "EngineGlobals.h"
 #include "GameFramework/Actor.h"
+#include "Runtime/Core/CoreGlobals.h"
 #include "SceneJson.h"
 #include "SceneRawData.h"
 #include <EngineStatics.h>
 #include <Logging/LogMacros.h>
-#include "Runtime/Core/CoreGlobals.h"
 
 namespace
 {
@@ -161,7 +161,7 @@ namespace
     }
 } // namespace
 
-bool FSceneIO::LoadSceneFromFile(const FString &FilePath, UWorld &OutWorld)
+bool FSceneFileIO::LoadSceneFromFile(const FString &FilePath, UWorld &OutWorld)
 {
     SceneRawData LoadedScene;
     if (!SceneJson::LoadScene(FilePath, LoadedScene))
@@ -172,7 +172,7 @@ bool FSceneIO::LoadSceneFromFile(const FString &FilePath, UWorld &OutWorld)
     return ApplySceneRawData(LoadedScene, OutWorld);
 }
 
-bool FSceneIO::SaveSceneToFile(const FString &FilePath, const UWorld &InWorld)
+bool FSceneFileIO::SaveSceneToFile(const FString &FilePath, const UWorld &InWorld)
 {
     SceneRawData Scene;
     if (!BuildSceneRawData(InWorld, Scene))
@@ -183,7 +183,7 @@ bool FSceneIO::SaveSceneToFile(const FString &FilePath, const UWorld &InWorld)
     return SceneJson::SaveScene(FilePath, Scene);
 }
 
-bool FSceneIO::ApplySceneRawData(const SceneRawData &InScene, UWorld &OutWorld)
+bool FSceneFileIO::ApplySceneRawData(const SceneRawData &InScene, UWorld &OutWorld)
 {
     TArray<AActor *> SpawnedActors;
     SpawnedActors.reserve(InScene.Actors.size());
@@ -219,7 +219,7 @@ bool FSceneIO::ApplySceneRawData(const SceneRawData &InScene, UWorld &OutWorld)
     return true;
 }
 
-bool FSceneIO::BuildSceneRawData(const UWorld &InWorld, SceneRawData &OutScene)
+bool FSceneFileIO::BuildSceneRawData(const UWorld &InWorld, SceneRawData &OutScene)
 {
     OutScene = SceneRawData{};
     OutScene.Version = 1;

@@ -1,4 +1,4 @@
-#include "Editor/StatPanel.h"
+#include "Panels/StatPanel.h"
 #include "HAL/MemoryBase.h"
 #include "Runtime/Core/CoreGlobals.h"
 #include <imgui.h>
