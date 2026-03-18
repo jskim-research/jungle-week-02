@@ -150,6 +150,7 @@
     <ClInclude Include="Engine\Source\Runtime\CoreUObject\Public\UObject\UObjectGlobals.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\CoreGlobals.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Array.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Deque.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\List.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Map.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Containers\Queue.h" />

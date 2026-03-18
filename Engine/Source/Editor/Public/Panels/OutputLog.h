@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Containers/Array.h"
+#include "Containers/Deque.h"
 #include "HAL/Platform.h"
 #include "Logging/LogOutputDevice.h"
 #include "Misc/UnrealString.h"
@@ -30,7 +30,7 @@ class SOutputLog : public SUIPanel, public FLogOutputDevice
     void Clear();
 
   private:
-    TArray<FLogEntry> LogEntries;
+    TDeque<FLogEntry> LogEntries;
     bool              bScrollToBottom = false;
     int32             size;
 };

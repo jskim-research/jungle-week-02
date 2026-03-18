@@ -8,7 +8,7 @@ void SOutputLog::Log(ELogVerbosity Verbosity, const char *Message)
     // TODO: Change Deque
     if (LogEntries.size() >= 100)
     {
-        LogEntries.erase(LogEntries.begin());
+        LogEntries.pop_front();
     }
 
     LogEntries.push_back({Verbosity, FString(Message)});
