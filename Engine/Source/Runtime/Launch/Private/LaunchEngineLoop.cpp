@@ -6,9 +6,11 @@
 #include "HAL/Platform.h"
 #include "Logging/LogMacros.h"
 #include "Misc/UnrealString.h"
-#include "Runtime/ApplicationCore/Public/Windows/WindowsApplication.h"
 #include "Runtime/Core/CoreGlobals.h"
 #include "Windows/WindowsApplication.h"
+#include "UObject/UObjectGlobals.h"
+#include "Runtime/CoreEngine/Public/GameFramework/Actor.h"
+
 
 FEngineLoop::FEngineLoop() {}
 

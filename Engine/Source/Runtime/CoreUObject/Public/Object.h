@@ -16,6 +16,8 @@ class UObject
     const UClass *GetClass() const { return ClassPrivate; }
     void    SetClass(const UClass *InClass) { ClassPrivate = InClass; }
 
+    bool IsA(const UClass *OtherClass);
+
   public:
     uint32 UUID = 0;
     uint32 InternalIndex = 0;
