@@ -7,9 +7,8 @@
 #include "Math/Vector4.h"
 #include <d3d11.h>
 
-
 class FD3D11DynamicRHI;
-class FD3D11SimpleMeshPassRenderer;
+class FD3D11MeshPassRenderer;
 class FSceneView;
 struct FGizmoState;
 struct FDebugLineVertex;
@@ -51,10 +50,10 @@ struct FDebugTriangle
     }
 };
 
-class FEditorOverlayRenderer
+class FD3D11EditorOverlayRenderer
 {
   public:
-    void Initialize(FD3D11DynamicRHI *InRHI, FD3D11SimpleMeshPassRenderer *InMeshRenderer);
+    void Initialize(FD3D11DynamicRHI *InRHI, FD3D11MeshPassRenderer *InMeshRenderer);
     void Shutdown();
 
     void DrawGrid(const FSceneView &View, float HalfExtent, float Spacing);
@@ -96,16 +95,16 @@ class FEditorOverlayRenderer
     bool CreateTriangleBuffer(uint32 NewMaxTriangleNum);
 
   private:
-    FD3D11DynamicRHI             *RHI = nullptr;
-    FD3D11SimpleMeshPassRenderer *MeshRenderer = nullptr;
+    FD3D11DynamicRHI       *RHI = nullptr;
+    FD3D11MeshPassRenderer *MeshRenderer = nullptr;
 
     ID3D11DepthStencilState *OverlayDepthDisabledState = nullptr;
 
     ID3D11Buffer      *LineBuffer = nullptr;
     TArray<FDebugLine> Lines;
-    uint32                         CurrentMaxLineNum = 1024;
+    uint32             CurrentMaxLineNum = 1024;
 
     ID3D11Buffer          *TriangleBuffer = nullptr;
     TArray<FDebugTriangle> Triangles;
-    uint32                  CurrentMaxTriangleNum = 1024;
+    uint32                 CurrentMaxTriangleNum = 1024;
 };

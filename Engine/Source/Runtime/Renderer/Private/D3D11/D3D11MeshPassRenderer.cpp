@@ -1,10 +1,11 @@
-﻿#include "D3D11SimpleMeshPassRenderer.h"
-#include "D3D11DynamicRHI.h"
+﻿#include "D3D11DynamicRHI.h"
+#include "D3D11MeshPassRenderer.h"
 #include "Engine/Extras/Cube.h"
 #include "Engine/Extras/Sphere.h"
 #include "EngineGlobals.h"
 #include "StaticMeshResources.h"
 #include <d3dcompiler.h>
+
 
 namespace
 {
@@ -15,7 +16,7 @@ namespace
     constexpr const char    *PixelShaderTarget = "ps_5_0";
 } // namespace
 
-void FD3D11SimpleMeshPassRenderer::Initialize(FD3D11DynamicRHI *InRHI)
+void FD3D11MeshPassRenderer::Initialize(FD3D11DynamicRHI *InRHI)
 {
     RHI = InRHI;
     Stride = sizeof(FStaticMeshBuildVertex);
@@ -60,12 +61,13 @@ void FD3D11SimpleMeshPassRenderer::Initialize(FD3D11DynamicRHI *InRHI)
     CreateInstanceBuffer(CurrentMaxInstanceNum);
 }
 
-void FD3D11SimpleMeshPassRenderer::Shutdown()
+void FD3D11MeshPassRenderer::Shutdown()
 {
     // GDefault* 메시의 VertexBuffer(COM) Release + 메모리 해제
     auto CleanupMesh = [](UStaticMesh *&Mesh)
     {
-        if (!Mesh) return;
+        if (!Mesh)
+            return;
         if (Mesh->RenderData)
         {
             if (Mesh->RenderData->VertexBuffer)
@@ -97,7 +99,7 @@ void FD3D11SimpleMeshPassRenderer::Shutdown()
     }
 }
 
-void FD3D11SimpleMeshPassRenderer::Draw() 
+void FD3D11MeshPassRenderer::Draw()
 {
     if (InstanceMap.empty())
         return;
@@ -113,7 +115,7 @@ void FD3D11SimpleMeshPassRenderer::Draw()
     InstanceMap.clear();
 }
 
-void FD3D11SimpleMeshPassRenderer::PrepareShader()
+void FD3D11MeshPassRenderer::PrepareShader()
 {
     ID3D11DeviceContext *DeviceContext = GetDeviceContext();
     if (DeviceContext == nullptr)
@@ -132,7 +134,7 @@ void FD3D11SimpleMeshPassRenderer::PrepareShader()
     }
 }
 
-void FD3D11SimpleMeshPassRenderer::RenderPrimitive(ID3D11Buffer *VertexBuffer, UINT NumVertices)
+void FD3D11MeshPassRenderer::RenderPrimitive(ID3D11Buffer *VertexBuffer, UINT NumVertices)
 {
     if (VertexBuffer == nullptr || NumVertices == 0)
     {
@@ -152,7 +154,8 @@ void FD3D11SimpleMeshPassRenderer::RenderPrimitive(ID3D11Buffer *VertexBuffer, U
     DeviceContext->Draw(NumVertices, 0);
 }
 
-void FD3D11SimpleMeshPassRenderer::RegisterInstance(ID3D11Buffer *VertexBuffer, UINT NumVertices, const FMatrix& InModelMatrix) 
+void FD3D11MeshPassRenderer::RegisterInstance(ID3D11Buffer *VertexBuffer, UINT NumVertices,
+                                              const FMatrix &InModelMatrix)
 {
     auto &Data = InstanceMap[VertexBuffer];
 
@@ -165,7 +168,7 @@ void FD3D11SimpleMeshPassRenderer::RegisterInstance(ID3D11Buffer *VertexBuffer, 
     Data.Matrices.push_back(InModelMatrix);
 }
 
-void FD3D11SimpleMeshPassRenderer::RenderInstance(ID3D11Buffer *VertexBuffer, UINT NumVertices) 
+void FD3D11MeshPassRenderer::RenderInstance(ID3D11Buffer *VertexBuffer, UINT NumVertices)
 {
     HRESULT Hr;
 
@@ -181,7 +184,7 @@ void FD3D11SimpleMeshPassRenderer::RenderInstance(ID3D11Buffer *VertexBuffer, UI
     }
 
     const FInstanceDataArray &InstanceDataArray = InstanceMap[VertexBuffer];
-    D3D11_MAPPED_SUBRESOURCE Mapped;
+    D3D11_MAPPED_SUBRESOURCE  Mapped;
 
     if (InstanceDataArray.Matrices.size() > CurrentMaxInstanceNum)
         CreateInstanceBuffer(RoundUpToPowerOfTwo(InstanceDataArray.Matrices.size()));
@@ -193,7 +196,7 @@ void FD3D11SimpleMeshPassRenderer::RenderInstance(ID3D11Buffer *VertexBuffer, UI
         return;
     }
 
-    FInstanceBufferType *Data = (FInstanceBufferType*)Mapped.pData;
+    FInstanceBufferType *Data = (FInstanceBufferType *)Mapped.pData;
     for (SIZE_T i = 0; i < InstanceDataArray.Matrices.size(); i++)
     {
         Data->ModelMatrix = InstanceDataArray.Matrices[i].GetTranspose();
@@ -202,8 +205,8 @@ void FD3D11SimpleMeshPassRenderer::RenderInstance(ID3D11Buffer *VertexBuffer, UI
     DeviceContext->Unmap(InstanceBuffer, 0);
 
     ID3D11Buffer *Buffers[2] = {VertexBuffer, InstanceBuffer};
-    UINT Strides[2] = {sizeof(FStaticMeshBuildVertex), sizeof(FInstanceBufferType)};
-    UINT Offsets[2] = {0, 0};
+    UINT          Strides[2] = {sizeof(FStaticMeshBuildVertex), sizeof(FInstanceBufferType)};
+    UINT          Offsets[2] = {0, 0};
 
     DeviceContext->IASetVertexBuffers(0, 2, Buffers, Strides, Offsets);
     DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -211,8 +214,8 @@ void FD3D11SimpleMeshPassRenderer::RenderInstance(ID3D11Buffer *VertexBuffer, UI
     DeviceContext->DrawInstanced(NumVertices, InstanceDataArray.Matrices.size(), 0, 0);
 }
 
-void FD3D11SimpleMeshPassRenderer::UpdateConstant(const FMatrix &World, const FMatrix &View,
-                                                  const FMatrix &Projection, bool bUseInstance)
+void FD3D11MeshPassRenderer::UpdateConstant(const FMatrix &World, const FMatrix &View,
+                                            const FMatrix &Projection, bool bUseInstance)
 {
     if (ConstantBuffer == nullptr)
     {
@@ -233,8 +236,8 @@ void FD3D11SimpleMeshPassRenderer::UpdateConstant(const FMatrix &World, const FM
     DeviceContext->UpdateSubresource(ConstantBuffer, 0, nullptr, &Constants, 0, 0);
 }
 
-ID3D11Buffer *FD3D11SimpleMeshPassRenderer::CreateVertexBuffer(FStaticMeshBuildVertex *Vertices,
-                                                               UINT                    ByteWidth)
+ID3D11Buffer *FD3D11MeshPassRenderer::CreateVertexBuffer(FStaticMeshBuildVertex *Vertices,
+                                                         UINT                    ByteWidth)
 {
     if (Vertices == nullptr || ByteWidth == 0)
     {
@@ -268,7 +271,7 @@ ID3D11Buffer *FD3D11SimpleMeshPassRenderer::CreateVertexBuffer(FStaticMeshBuildV
     return VertexBuffer;
 }
 
-void FD3D11SimpleMeshPassRenderer::ReleaseVertexBuffer(ID3D11Buffer *VertexBuffer)
+void FD3D11MeshPassRenderer::ReleaseVertexBuffer(ID3D11Buffer *VertexBuffer)
 {
     if (VertexBuffer != nullptr)
     {
@@ -276,7 +279,7 @@ void FD3D11SimpleMeshPassRenderer::ReleaseVertexBuffer(ID3D11Buffer *VertexBuffe
     }
 }
 
-void FD3D11SimpleMeshPassRenderer::CreateShader()
+void FD3D11MeshPassRenderer::CreateShader()
 {
     ID3DBlob *VertexShaderBlob = nullptr;
     ID3DBlob *PixelShaderBlob = nullptr;
@@ -326,7 +329,7 @@ void FD3D11SimpleMeshPassRenderer::CreateShader()
     ReleaseBlob(PixelShaderBlob);
 }
 
-void FD3D11SimpleMeshPassRenderer::CreateConstantBuffer()
+void FD3D11MeshPassRenderer::CreateConstantBuffer()
 {
     ID3D11Device *Device = GetDevice();
     if (Device == nullptr)
@@ -349,7 +352,7 @@ void FD3D11SimpleMeshPassRenderer::CreateConstantBuffer()
     }
 }
 
-void FD3D11SimpleMeshPassRenderer::CreateInstanceBuffer(uint32 NewMaxInstanceNum)
+void FD3D11MeshPassRenderer::CreateInstanceBuffer(uint32 NewMaxInstanceNum)
 {
     CurrentMaxInstanceNum = NewMaxInstanceNum;
     ID3D11Device *Device = GetDevice();
@@ -373,7 +376,7 @@ void FD3D11SimpleMeshPassRenderer::CreateInstanceBuffer(uint32 NewMaxInstanceNum
     }
 }
 
-void FD3D11SimpleMeshPassRenderer::ReleaseShader()
+void FD3D11MeshPassRenderer::ReleaseShader()
 {
     if (SimpleInputLayout != nullptr)
     {
@@ -394,7 +397,7 @@ void FD3D11SimpleMeshPassRenderer::ReleaseShader()
     }
 }
 
-void FD3D11SimpleMeshPassRenderer::ReleaseConstantBuffer()
+void FD3D11MeshPassRenderer::ReleaseConstantBuffer()
 {
     if (ConstantBuffer != nullptr)
     {
@@ -403,7 +406,7 @@ void FD3D11SimpleMeshPassRenderer::ReleaseConstantBuffer()
     }
 }
 
-ID3D11Device *FD3D11SimpleMeshPassRenderer::GetDevice() const
+ID3D11Device *FD3D11MeshPassRenderer::GetDevice() const
 {
     if (RHI == nullptr)
     {
@@ -413,7 +416,7 @@ ID3D11Device *FD3D11SimpleMeshPassRenderer::GetDevice() const
     return RHI->GetDevice();
 }
 
-ID3D11DeviceContext *FD3D11SimpleMeshPassRenderer::GetDeviceContext() const
+ID3D11DeviceContext *FD3D11MeshPassRenderer::GetDeviceContext() const
 {
     if (RHI == nullptr)
     {
@@ -423,7 +426,7 @@ ID3D11DeviceContext *FD3D11SimpleMeshPassRenderer::GetDeviceContext() const
     return RHI->GetDeviceContext();
 }
 
-void FD3D11SimpleMeshPassRenderer::ReleaseBlob(ID3DBlob *&Blob)
+void FD3D11MeshPassRenderer::ReleaseBlob(ID3DBlob *&Blob)
 {
     if (Blob != nullptr)
     {
@@ -432,9 +435,8 @@ void FD3D11SimpleMeshPassRenderer::ReleaseBlob(ID3DBlob *&Blob)
     }
 }
 
-bool FD3D11SimpleMeshPassRenderer::CompileShaderFromFile(const wchar_t *FileName,
-                                                         const char *EntryPoint, const char *Target,
-                                                         ID3DBlob *&OutShaderBlob)
+bool FD3D11MeshPassRenderer::CompileShaderFromFile(const wchar_t *FileName, const char *EntryPoint,
+                                                   const char *Target, ID3DBlob *&OutShaderBlob)
 {
     OutShaderBlob = nullptr;
 
@@ -448,7 +450,7 @@ bool FD3D11SimpleMeshPassRenderer::CompileShaderFromFile(const wchar_t *FileName
     return SUCCEEDED(Hr) && OutShaderBlob != nullptr;
 }
 
-bool FD3D11SimpleMeshPassRenderer::CreateVertexShaderInternal(ID3DBlob *VertexShaderBlob)
+bool FD3D11MeshPassRenderer::CreateVertexShaderInternal(ID3DBlob *VertexShaderBlob)
 {
     if (VertexShaderBlob == nullptr)
     {
@@ -467,7 +469,7 @@ bool FD3D11SimpleMeshPassRenderer::CreateVertexShaderInternal(ID3DBlob *VertexSh
     return SUCCEEDED(Hr);
 }
 
-bool FD3D11SimpleMeshPassRenderer::CreatePixelShaderInternal(ID3DBlob *PixelShaderBlob)
+bool FD3D11MeshPassRenderer::CreatePixelShaderInternal(ID3DBlob *PixelShaderBlob)
 {
     if (PixelShaderBlob == nullptr)
     {
@@ -486,7 +488,7 @@ bool FD3D11SimpleMeshPassRenderer::CreatePixelShaderInternal(ID3DBlob *PixelShad
     return SUCCEEDED(Hr);
 }
 
-bool FD3D11SimpleMeshPassRenderer::CreateInputLayoutInternal(ID3DBlob *VertexShaderBlob)
+bool FD3D11MeshPassRenderer::CreateInputLayoutInternal(ID3DBlob *VertexShaderBlob)
 {
     if (VertexShaderBlob == nullptr)
     {
