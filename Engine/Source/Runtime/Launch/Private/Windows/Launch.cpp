@@ -31,12 +31,6 @@ int32 Main(const TCHAR* CmdLine)
     bool          bLimitFrame = false;
     const int32   TargetFPS = 60;
 
-    int *a = new int[4];
-    printf("%d\n", GMalloc->MallocStats.CurrentAllocationBytes);
-
-    delete[] a;
-    printf("%d\n", GMalloc->MallocStats.CurrentAllocationBytes);
-
     GEngineLoop.PreInit(CmdLine);
     GEngineLoop.Init();
 

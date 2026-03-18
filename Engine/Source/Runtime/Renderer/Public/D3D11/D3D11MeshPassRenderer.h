@@ -58,6 +58,7 @@ class FD3D11MeshPassRenderer
     void CreateInstanceBuffer(uint32 NewMaxInstanceNum);
     void ReleaseShader();
     void ReleaseConstantBuffer();
+    void ReleaseInstanceBuffer();
 
   private:
     ID3D11Device        *GetDevice() const;

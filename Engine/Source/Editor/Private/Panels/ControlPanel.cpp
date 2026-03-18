@@ -15,6 +15,7 @@
 #include <imgui.h>
 #include <imgui_stdlib.h>
 #include <random>
+#include "UObject/UObjectGlobals.h"
 
 SControlPanel::SControlPanel(FString name) : SUIPanel(std::move(name)) {}
 
@@ -64,22 +65,21 @@ void SControlPanel::Render()
         std::uniform_real_distribution<float> Dist(-range, range);
 
         FVector          Pos;
-        TArray<AActor *> SpawnedActors;
-        SpawnedActors.reserve(NumberOfSpawnActor);
         for (int32 i = 0; i < NumberOfSpawnActor; ++i)
         {
             Pos = FVector(Dist(Gen), Dist(Gen), Dist(Gen));
             AActor *tmp = GEngine->GetWorld().SpawnActor(AActor::StaticClass(), &Pos);
+            
             switch (CurrentItem)
             {
             case 0: // Sphere
-                tmp->SetRootComponent(new USphereComp());
+                tmp->SetRootComponent(NewObject<USphereComp>(USphereComp::StaticClass()));
                 break;
             case 1: // Cube
-                tmp->SetRootComponent(new UCubeComp());
+                tmp->SetRootComponent(NewObject<UCubeComp>(UCubeComp::StaticClass()));
                 break;
             case 2: // Plane
-                tmp->SetRootComponent(new UPlaneComp());
+                tmp->SetRootComponent(NewObject<UPlaneComp>(UPlaneComp::StaticClass()));
                 break;
             }
 

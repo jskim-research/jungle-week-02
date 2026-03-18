@@ -15,3 +15,10 @@ void UStaticMeshComponent::OnRegister()
         Scene->AddPrimitive(new FStaticMeshSceneProxy(this));
     }
 }
+
+UClass* UStaticMeshComponent::StaticClass()
+{
+    static UClass StaticCls("UStaticMeshComponent", UMeshComponent::StaticClass(),
+                            sizeof(USceneComponent));
+    return &StaticCls;
+}

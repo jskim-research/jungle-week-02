@@ -68,17 +68,22 @@ void FEditor::Exit()
     delete OutputLog;
     delete StatPanel;
 
-    if (EditorViewport != nullptr)
-    {
-        delete EditorViewport->GetEditorViewportClient();
-        delete EditorViewport;
-    }
-
     ControlPanel = nullptr;
     PropertyPanel = nullptr;
     StatPanel = nullptr;
     OutputLog = nullptr;
-    EditorViewport = nullptr;
+
+    if (EditorViewportClient != nullptr)
+    {
+        delete EditorViewportClient;
+        EditorViewportClient = nullptr;
+    }
+
+    if (EditorViewport != nullptr)
+    {
+        delete EditorViewport;
+        EditorViewport = nullptr;
+    }
 }
 
 FEditorViewport *FEditor::GetEditorViewport() { return EditorViewport; }
