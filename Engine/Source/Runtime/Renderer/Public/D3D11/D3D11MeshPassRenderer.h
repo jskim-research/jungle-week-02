@@ -26,10 +26,11 @@ struct FInstanceDataArray
 {
     TArray<FMatrix> Matrices;
     uint32          VertexNum;
+    uint32          NextInstanceNum;
 
-    FInstanceDataArray() : VertexNum(0) {}
+    FInstanceDataArray() : VertexNum(0), NextInstanceNum(0) {}
 
-    FInstanceDataArray(uint32 InVertexNum) : VertexNum(InVertexNum) {}
+    FInstanceDataArray(uint32 InVertexNum) : VertexNum(InVertexNum), NextInstanceNum(0) {}
 };
 
 class FD3D11MeshPassRenderer
@@ -51,6 +52,8 @@ class FD3D11MeshPassRenderer
 
     ID3D11Buffer *CreateVertexBuffer(FStaticMeshBuildVertex *Vertices, UINT ByteWidth);
     void          ReleaseVertexBuffer(ID3D11Buffer *VertexBuffer);
+
+    void ClearInstanceMap();
 
   private:
     void CreateShader();
@@ -83,7 +86,8 @@ class FD3D11MeshPassRenderer
 
     UINT Stride = 0;
 
-    std::unordered_map<ID3D11Buffer *, FInstanceDataArray> InstanceMap;
     uint32                                                 CurrentMaxInstanceNum = 1024;
     ID3D11Buffer                                          *InstanceBuffer = nullptr;
+    std::unordered_map<ID3D11Buffer *, FInstanceDataArray> InstanceMap;
+
 };

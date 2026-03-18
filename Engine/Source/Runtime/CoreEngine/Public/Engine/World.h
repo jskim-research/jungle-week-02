@@ -5,6 +5,7 @@
 #include "PrimitiveSceneProxy.h"
 #include "Runtime/Renderer/Public/Scene.h"
 #include <map>
+#include <unordered_map>
 
 class AActor;
 class UClass;

@@ -4,6 +4,7 @@
 #include "Logging/LogMacros.h"
 #include "Runtime/Core/CoreGlobals.h"
 #include "UObject/UObjectGlobals.h"
+#include "Runtime/CoreEngine/Public/EngineGlobals.h"
 
 UWorld::UWorld() = default;
 
@@ -72,6 +73,11 @@ void UWorld::ClearPrimitives()
                 delete Primitive;
             }
         }
+    }
+
+    if (GRenderer)
+    {
+        GRenderer->GetMeshRenderer().ClearInstanceMap();
     }
 
     Scene->Primitives.clear();

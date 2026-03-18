@@ -84,6 +84,7 @@ void FD3D11MeshPassRenderer::Draw()
         auto &InstanceDataArray = Pair.second;
 
         RenderInstance(VertexBuffer, InstanceDataArray.VertexNum);
+        InstanceDataArray.NextInstanceNum = 0;
     }
 
     // InstanceMap.clear();
@@ -132,20 +133,32 @@ void FD3D11MeshPassRenderer::RegisterInstance(ID3D11Buffer *VertexBuffer, UINT N
                                               const FMatrix &InModelMatrix)
 {
     // TODO: InstanceMap 개선
-    /** 이미 등록된 VertexBuffer 의 경우 정적이므로 바뀌지 않을 것으로 가정 */
-    /** 향후 더 일반화를 위해 개선해야할 필요가 있음 */
+    /** 이미 등록된 Primitive List 의 경우 중도에 삭제되는 등의 작업이 없음 가정 */
+
     if (InstanceMap.count(VertexBuffer) > 0)
-        return;
-
-    auto &Data = InstanceMap[VertexBuffer];
-
-    // 최초 등록 시만 설정
-    if (Data.VertexNum == 0)
     {
-        Data.VertexNum = NumVertices;
-    }
+        FInstanceDataArray &Data = InstanceMap[VertexBuffer];
 
-    Data.Matrices.push_back(InModelMatrix);
+        if (Data.NextInstanceNum >= Data.Matrices.size())
+        {
+            Data.Matrices.push_back(InModelMatrix);
+        }
+        else
+        {
+            Data.Matrices[Data.NextInstanceNum] = InModelMatrix;
+        }
+
+        Data.NextInstanceNum++;
+    }
+    else
+    {
+        // 최초 등록
+        FInstanceDataArray &Data = InstanceMap[VertexBuffer];
+
+        Data.VertexNum = NumVertices;
+        Data.NextInstanceNum = 1;
+        Data.Matrices.push_back(InModelMatrix);
+    }
 }
 
 void FD3D11MeshPassRenderer::RenderInstance(ID3D11Buffer *VertexBuffer, UINT NumVertices)
@@ -257,6 +270,11 @@ void FD3D11MeshPassRenderer::ReleaseVertexBuffer(ID3D11Buffer *VertexBuffer)
     {
         VertexBuffer->Release();
     }
+}
+
+void FD3D11MeshPassRenderer::ClearInstanceMap() 
+{ 
+    InstanceMap.clear();
 }
 
 void FD3D11MeshPassRenderer::CreateShader()
