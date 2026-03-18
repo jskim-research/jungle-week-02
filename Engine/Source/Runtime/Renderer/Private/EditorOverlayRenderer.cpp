@@ -421,6 +421,10 @@ void FEditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState &Giz
 
         Triangles.clear();
     }
+    Context->OMSetDepthStencilState(PrevDepthState, PrevStencilRef);
+    if (PrevDepthState)
+        PrevDepthState->Release();
+
 }
 
 void FEditorOverlayRenderer::DrawTranslationGizmo(const FSceneView  &View,
