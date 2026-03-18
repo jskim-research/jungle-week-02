@@ -29,7 +29,12 @@ LRESULT CALLBACK AppWndProc(HWND HWnd, UINT Message, WPARAM WParam, LPARAM LPara
     return DefWindowProcW(HWnd, Message, WParam, LParam);
 }
 
-FWindowsApplication::FWindowsApplication() { GWindowsApplication = this; }
+FWindowsApplication::FWindowsApplication() 
+{ 
+    GWindowsApplication = this;
+
+    RawData = new BYTE[MaxRawDataNum];
+}
 
 FWindowsApplication::~FWindowsApplication()
 {
@@ -259,7 +264,12 @@ LRESULT FWindowsApplication::ProcessMessage(HWND InHWnd, UINT InMessage, WPARAM 
 
         if (DataSize > 0)
         {
-            BYTE *RawData = new BYTE[DataSize];
+            if (DataSize > MaxRawDataNum)
+            {
+                delete[] RawData;
+                RawData = new BYTE[RoundUpToPowerOfTwo(DataSize)];
+                MaxRawDataNum = DataSize;
+            }
 
             if (GetRawInputData(reinterpret_cast<HRAWINPUT>(InLParam), RID_INPUT, RawData,
                                 &DataSize, sizeof(RAWINPUTHEADER)) == DataSize)
@@ -272,8 +282,6 @@ LRESULT FWindowsApplication::ProcessMessage(HWND InHWnd, UINT InMessage, WPARAM 
                     ProcessRawMouseMoveEvent(DeltaX, DeltaY);
                 }
             }
-
-            delete[] RawData;
         }
 
         return 0;

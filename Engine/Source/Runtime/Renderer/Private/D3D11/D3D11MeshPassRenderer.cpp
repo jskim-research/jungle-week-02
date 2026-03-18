@@ -86,7 +86,7 @@ void FD3D11MeshPassRenderer::Draw()
         RenderInstance(VertexBuffer, InstanceDataArray.VertexNum);
     }
 
-    InstanceMap.clear();
+    // InstanceMap.clear();
 }
 
 void FD3D11MeshPassRenderer::PrepareShader()
@@ -131,6 +131,12 @@ void FD3D11MeshPassRenderer::RenderPrimitive(ID3D11Buffer *VertexBuffer, UINT Nu
 void FD3D11MeshPassRenderer::RegisterInstance(ID3D11Buffer *VertexBuffer, UINT NumVertices,
                                               const FMatrix &InModelMatrix)
 {
+    // TODO: InstanceMap 개선
+    /** 이미 등록된 VertexBuffer 의 경우 정적이므로 바뀌지 않을 것으로 가정 */
+    /** 향후 더 일반화를 위해 개선해야할 필요가 있음 */
+    if (InstanceMap.count(VertexBuffer) > 0)
+        return;
+
     auto &Data = InstanceMap[VertexBuffer];
 
     // 최초 등록 시만 설정

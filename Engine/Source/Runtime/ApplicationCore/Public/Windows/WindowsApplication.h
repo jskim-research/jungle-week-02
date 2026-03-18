@@ -61,4 +61,7 @@ class FWindowsApplication : public FGenericApplication
     bool                               bHasLastMousePosition = false;
     int32                              LastMouseX = 0;
     int32                              LastMouseY = 0;
+
+    BYTE *RawData = nullptr;
+    uint32 MaxRawDataNum = 128;
 };
