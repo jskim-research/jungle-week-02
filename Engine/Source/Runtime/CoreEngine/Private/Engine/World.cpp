@@ -63,10 +63,15 @@ void UWorld::ClearPrimitives()
     {
         return;
     }
-
-    for (FPrimitiveSceneProxy *Primitive : Scene->Primitives)
+    if (Scene->Primitives.size() != 0)
     {
-        delete Primitive;
+        for (FPrimitiveSceneProxy *Primitive : Scene->Primitives)
+        {
+            if (Primitive)
+            {
+                delete Primitive;
+            }
+        }
     }
 
     Scene->Primitives.clear();
