@@ -180,6 +180,16 @@ void FEditorOverlayRenderer::Initialize(FD3D11DynamicRHI             *InRHI,
     RHI = InRHI;
     MeshRenderer = InMeshRenderer;
 
+    D3D11_DEPTH_STENCIL_DESC DepthDesc = {};
+    DepthDesc.DepthEnable = FALSE;
+    DepthDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+    DepthDesc.DepthFunc = D3D11_COMPARISON_ALWAYS;
+    DepthDesc.StencilEnable = FALSE;
+
+    HRESULT Hr = RHI->GetDevice()->CreateDepthStencilState(&DepthDesc, &OverlayDepthDisabledState);
+    assert(SUCCEEDED(Hr));
+
+
     /** 미리 메모리 할당 */
     CreateLineBuffer(CurrentMaxLineNum);
     CreateTriangleBuffer(CurrentMaxTriangleNum);
@@ -189,6 +199,12 @@ void FEditorOverlayRenderer::Shutdown()
 {
     MeshRenderer = nullptr;
     RHI = nullptr;
+
+    if (OverlayDepthDisabledState)
+    {
+        OverlayDepthDisabledState->Release();
+        OverlayDepthDisabledState = nullptr;
+    }
 
     if (LineBuffer)
     {
@@ -298,6 +314,11 @@ void FEditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState &Giz
     D3D11_MAPPED_SUBRESOURCE Mapped;
     UINT                     Stride, Offset;
     FMatrix                  World;
+
+    ID3D11DepthStencilState *PrevDepthState = nullptr;
+    UINT                     PrevStencilRef = 0;
+    Context->OMGetDepthStencilState(&PrevDepthState, &PrevStencilRef);
+    Context->OMSetDepthStencilState(OverlayDepthDisabledState, 0);
 
     MeshRenderer->PrepareShader();
 

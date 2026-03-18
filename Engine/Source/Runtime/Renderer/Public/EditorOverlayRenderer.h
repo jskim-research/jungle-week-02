@@ -99,6 +99,8 @@ class FEditorOverlayRenderer
     FD3D11DynamicRHI             *RHI = nullptr;
     FD3D11SimpleMeshPassRenderer *MeshRenderer = nullptr;
 
+    ID3D11DepthStencilState *OverlayDepthDisabledState = nullptr;
+
     ID3D11Buffer      *LineBuffer = nullptr;
     TArray<FDebugLine> Lines;
     uint32                         CurrentMaxLineNum = 1024;
