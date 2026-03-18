@@ -381,6 +381,18 @@ namespace
         }
     }
 
+    /**
+     * Tests a ray against a gizmo rotation ring approximated by segmented box geometry
+     * 
+     * \param InRay
+     * \param InCenter
+     * \param InNormal
+     * \param InRadius
+     * \param InThickness
+     * \param InOutClosestT
+     * \param InAxis
+     * \param OutAxis
+     */
     void TestAxisRing(const FRay &InRay, const FVector &InCenter, const FVector &InNormal,
                       float InRadius, float InThickness, float &InOutClosestT, EGizmoAxis InAxis,
                       EGizmoAxis &OutAxis)
@@ -1182,6 +1194,10 @@ void FEditorViewportClient::ResetInputState()
     EndGizmoDrag();
 }
 
+/**
+ * Updates the hovered gizmo axis by raycasting from the current mouse position.
+ * 
+ */
 void FEditorViewportClient::UpdateGizmoHoverByRaycast()
 {
     if (SceneView == nullptr || !GizmoState.bVisible || SelectedActor == nullptr)
