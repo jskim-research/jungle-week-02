@@ -719,6 +719,11 @@ void FEditorViewportClient::Tick(float DeltaTime)
             if (PickedUUID == NoHitUUID)
             {
                 UE_LOG(LogEditor, Log, "No object picked (Background/Sky)");
+                EndGizmoDrag();
+                SelectedActor = nullptr;
+                SelectedComponent = nullptr;
+                GizmoState.ActiveAxis = EGizmoAxis::None;
+                GizmoState.HighlightedAxis = EGizmoAxis::None;
             }
             else if (IsGizmoPickId(PickedUUID))
             {
@@ -772,6 +777,11 @@ void FEditorViewportClient::Tick(float DeltaTime)
                     else
                     {
                         UE_LOG(LogEditor, Log, "No object picked (Background/Sky)");
+                        EndGizmoDrag();
+                        SelectedActor = nullptr;
+                        SelectedComponent = nullptr;
+                        GizmoState.ActiveAxis = EGizmoAxis::None;
+                        GizmoState.HighlightedAxis = EGizmoAxis::None;
                     }
                 }
             }
