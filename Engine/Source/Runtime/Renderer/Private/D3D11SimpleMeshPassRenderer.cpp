@@ -5,6 +5,7 @@
 #include "EngineGlobals.h"
 #include "StaticMeshResources.h"
 #include <d3dcompiler.h>
+#include "UObject/UObjectGlobals.h"
 
 namespace
 {
@@ -19,8 +20,8 @@ void FD3D11SimpleMeshPassRenderer::Initialize(FD3D11DynamicRHI *InRHI)
 {
     RHI = InRHI;
     Stride = sizeof(FStaticMeshBuildVertex);
-
-    GDefaultSphere = new UStaticMesh;
+    
+    GDefaultSphere = NewObject<UStaticMesh>(UStaticMesh::StaticClass());
     GDefaultSphere->RenderData = new FStaticMeshRenderData;
     const size_t SphereVertexCount = sizeof(sphere_vertices) / sizeof(FStaticMeshBuildVertex);
     GDefaultSphere->RenderData->Vertices.assign(sphere_vertices,
@@ -30,7 +31,7 @@ void FD3D11SimpleMeshPassRenderer::Initialize(FD3D11DynamicRHI *InRHI)
                            static_cast<UINT>(GDefaultSphere->RenderData->Vertices.size() *
                                              sizeof(FStaticMeshBuildVertex)));
 
-    GDefaultCube = new UStaticMesh;
+    GDefaultCube = NewObject<UStaticMesh>(UStaticMesh::StaticClass());
     GDefaultCube->RenderData = new FStaticMeshRenderData;
 
     const size_t CubeVertexCount = sizeof(cube_vertices) / sizeof(FStaticMeshBuildVertex);
@@ -41,7 +42,7 @@ void FD3D11SimpleMeshPassRenderer::Initialize(FD3D11DynamicRHI *InRHI)
                            static_cast<UINT>(GDefaultCube->RenderData->Vertices.size() *
                                              sizeof(FStaticMeshBuildVertex)));
 
-    GDefaultPlane = new UStaticMesh;
+    GDefaultPlane = NewObject<UStaticMesh>(UStaticMesh::StaticClass());
     GDefaultPlane->RenderData = new FStaticMeshRenderData;
 
     FStaticMeshBuildVertex PlaneVertices[3] = {{1.0f, -1.0f, -0.5f, 1, 0, 0, 1},

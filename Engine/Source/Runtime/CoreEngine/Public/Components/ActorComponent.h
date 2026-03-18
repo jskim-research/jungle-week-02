@@ -7,6 +7,8 @@ class AActor;
 class UActorComponent : public UObject
 {
   public:
+    static UClass *StaticClass();
+
     void    SetOwner(AActor *InOwner) { Owner = InOwner; }
     AActor *GetOwner() const { return Owner; }
     void    RegisterComponent();

@@ -13,6 +13,7 @@
 #include <EngineStatics.h>
 #include <Logging/LogMacros.h>
 #include "Runtime/Core/CoreGlobals.h"
+#include "UObject/UObjectGlobals.h"
 
 namespace
 {
@@ -35,10 +36,10 @@ namespace
         {
         case EPrimitiveType::Cube:
         {
-            UCubeComp *CubeComp = new UCubeComp();
+            
+            UCubeComp *CubeComp = NewObject<UCubeComp>(UCubeComp::StaticClass());
             if (CubeComp != nullptr)
             {
-                CubeComp->SetClass(UCubeComp::StaticClass());
                 CubeComp->BoxExtent = FVector(50.0f, 50.0f, 50.0f);
             }
             return CubeComp;
@@ -46,7 +47,7 @@ namespace
 
         case EPrimitiveType::Sphere:
         {
-            USphereComp *SphereComp = new USphereComp();
+            USphereComp *SphereComp = NewObject<USphereComp>(USphereComp::StaticClass());
             if (SphereComp != nullptr)
             {
                 SphereComp->SetClass(USphereComp::StaticClass());
@@ -56,7 +57,7 @@ namespace
 
         case EPrimitiveType::Plane:
         {
-            UPlaneComp *PlaneComp = new UPlaneComp();
+            UPlaneComp *PlaneComp = NewObject<UPlaneComp>(UPlaneComp::StaticClass());
             if (PlaneComp != nullptr)
             {
                 PlaneComp->SetClass(UPlaneComp::StaticClass());
@@ -72,7 +73,8 @@ namespace
 
     static AActor *CreateActorFromRawData(const ActorRawData &InRawData)
     {
-        AActor *NewActor = new AActor();
+        AActor *NewActor = NewObject<AActor>(AActor::StaticClass());
+
         if (NewActor == nullptr)
         {
             delete NewActor;
@@ -170,6 +172,7 @@ bool FSceneIO::LoadSceneFromFile(const FString &FilePath, UWorld &OutWorld)
     {
         return false;
     }
+
 
     return ApplySceneRawData(LoadedScene, OutWorld);
 }

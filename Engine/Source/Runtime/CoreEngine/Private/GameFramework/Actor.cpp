@@ -10,6 +10,7 @@
 #include "Math/MathUtility.h"
 #include "Object.h"
 #include "StaticMeshResources.h"
+#include "UObject/UObjectGlobals.h"
 
 AActor::~AActor()
 {
@@ -70,7 +71,7 @@ void AActor::SetActorScale3D(FVector InScale3D)
 void AActor::PostActorCreated()
 {
     // Default Root Component
-    RootComponent = new USceneComponent;
+    RootComponent = NewObject<USceneComponent>(USceneComponent::StaticClass());
     RootComponent->SetOwner(this);
 }
 

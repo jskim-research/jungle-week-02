@@ -18,3 +18,10 @@ void UActorComponent::RegisterComponent()
 }
 
 bool UActorComponent::IsRegistered() const { return bRegistered; }
+
+UClass *UActorComponent::StaticClass()
+{
+    static UClass ObjectClass("UActorComponent", UObject::StaticClass(),
+                              sizeof(UActorComponent));
+    return &ObjectClass;
+}

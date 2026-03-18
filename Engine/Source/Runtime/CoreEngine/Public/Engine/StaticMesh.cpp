@@ -8,3 +8,9 @@ UStaticMesh::~UStaticMesh()
         RenderData = nullptr;
     }
 }
+
+UClass* UStaticMesh::StaticClass()
+{
+    static UClass ObjectClass("UStaticMesh", UObject::StaticClass(), sizeof(UStaticMesh));
+    return &ObjectClass;
+}

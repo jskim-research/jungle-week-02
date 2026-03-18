@@ -13,7 +13,10 @@ template <typename T> T *NewObject(const UClass *Class)
     //static_assert(std::is_base_of_v<UObject, T> == true)
     
     void *Memory = FMemory::Malloc(Class->GetClassSize());
+    T    *Object = ::new (Memory) T();
+    Object->SetClass(Class);
+
     // 생성자를 호출해 할당받은 메모리 초기화
-    return new (Memory) T();
+    return Object;
     
 }

@@ -13,13 +13,15 @@ class UObject
 
     static UClass *StaticClass();
 
-    UClass *GetClass() const { return ClassPrivate; }
-    void    SetClass(UClass *InClass) { ClassPrivate = InClass; }
+    const UClass *GetClass() const { return ClassPrivate; }
+    void    SetClass(const UClass *InClass) { ClassPrivate = InClass; }
 
   public:
     uint32 UUID = 0;
     uint32 InternalIndex = 0;
 
   private:
-    UClass *ClassPrivate = nullptr;
+    const UClass *ClassPrivate = nullptr;
+
+    static void *operator new(SIZE_T) = delete;
 };

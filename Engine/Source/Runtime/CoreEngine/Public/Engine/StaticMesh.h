@@ -11,6 +11,8 @@ class UStaticMesh : public UObject
     ~UStaticMesh();
     FStaticMeshRenderData *RenderData;
 
+    static UClass *StaticClass();
+
     void Initialize() { RenderData = new FStaticMeshRenderData(); }
 
   public:
