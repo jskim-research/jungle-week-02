@@ -203,6 +203,20 @@ void SControlPanel::Render()
                    CameraRot.Yaw, CameraRot.Roll);
         }
     }
+    FGizmoState State = EditorViewportClient->GetGizmoState();
+    switch (State.Mode)
+    {
+    case EGizmoMode::Translate:
+        ImGui::Text("Gizmo MOde: Translate");
+        break;
+    case EGizmoMode::Rotate:
+        ImGui::Text("Gizmo MOde: Rotate");
+        break;
+    case EGizmoMode::Scale:
+        ImGui::Text("Gizmo MOde: Scale");
+        break;
+    }
+    
 
     ImGui::End();
     ImGui::PopStyleVar();
