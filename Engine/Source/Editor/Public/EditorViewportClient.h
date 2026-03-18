@@ -23,7 +23,7 @@ class FEditorViewportClient
     void Tick(float DeltaTime);
     void Draw(float Width, float Height);
     void ResetInputState();
-    void    UpdateGizmoHoverByRaycast();
+    void UpdateGizmoHoverByRaycast();
 
     void    SetWorld(UWorld *InWorld) { World = InWorld; }
     UWorld *GetWorld() const { return World; }
