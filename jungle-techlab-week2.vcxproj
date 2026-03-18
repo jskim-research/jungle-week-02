@@ -118,9 +118,10 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Engine\Source;$(ProjectDir)Engine\Source\Editor\Public;$(ProjectDir)Engine\Source\Runtime\ApplicationCore\Public;$(ProjectDir)Engine\Source\Runtime\Core\Public;$(ProjectDir)Engine\Source\Runtime\CoreUObject\Public;$(ProjectDir)Engine\Source\Runtime\CoreEngine\Public;$(ProjectDir)Engine\Source\Runtime\Json\Public;$(ProjectDir)Engine\Source\Runtime\Launch\Public;$(ProjectDir)Engine\Source\Runtime\Renderer\Public;$(ProjectDir)Engine\Source\Runtime\Slate\Public;$(ProjectDir)Engine\Source\Runtime\SlateCore\Public;$(ProjectDir)Engine\Source\ThirdParty\imgui;$(ProjectDir)Engine\Source\ThirdParty\nlohmann;$(ProjectDir)Engine\Extras;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
   </ItemDefinitionGroup>
