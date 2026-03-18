@@ -50,7 +50,7 @@ struct FDebugTriangle
     }
 };
 
-class FEditorOverlayRenderer
+class FD3D11EditorOverlayRenderer
 {
   public:
     void Initialize(FD3D11DynamicRHI *InRHI, FD3D11MeshPassRenderer *InMeshRenderer);

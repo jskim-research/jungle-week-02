@@ -1,5 +1,5 @@
-#include "EditorOverlayRenderer.h"
 #include "D3D11DynamicRHI.h"
+#include "D3D11EditorOverlayRenderer.h"
 #include "D3D11MeshPassRenderer.h"
 #include "EditorViewportClient.h"
 #include "Math/MathConstants.h"
@@ -7,7 +7,6 @@
 #include "SceneView.h"
 #include <cassert>
 #include <cmath>
-
 
 namespace
 {
@@ -175,8 +174,8 @@ struct FDebugTriangleVertex
     FColor  Color;
 };
 
-void FEditorOverlayRenderer::Initialize(FD3D11DynamicRHI       *InRHI,
-                                        FD3D11MeshPassRenderer *InMeshRenderer)
+void FD3D11EditorOverlayRenderer::Initialize(FD3D11DynamicRHI       *InRHI,
+                                             FD3D11MeshPassRenderer *InMeshRenderer)
 {
     RHI = InRHI;
     MeshRenderer = InMeshRenderer;
@@ -195,7 +194,7 @@ void FEditorOverlayRenderer::Initialize(FD3D11DynamicRHI       *InRHI,
     CreateTriangleBuffer(CurrentMaxTriangleNum);
 }
 
-void FEditorOverlayRenderer::Shutdown()
+void FD3D11EditorOverlayRenderer::Shutdown()
 {
     MeshRenderer = nullptr;
     RHI = nullptr;
@@ -219,7 +218,7 @@ void FEditorOverlayRenderer::Shutdown()
     }
 }
 
-void FEditorOverlayRenderer::DrawGrid(const FSceneView &View, float HalfExtent, float Spacing)
+void FD3D11EditorOverlayRenderer::DrawGrid(const FSceneView &View, float HalfExtent, float Spacing)
 {
     const int32 LineCount = static_cast<int32>((HalfExtent * 2.0f) / Spacing);
 
@@ -237,7 +236,7 @@ void FEditorOverlayRenderer::DrawGrid(const FSceneView &View, float HalfExtent, 
     }
 }
 
-void FEditorOverlayRenderer::DrawWorldAxes(const FSceneView &View)
+void FD3D11EditorOverlayRenderer::DrawWorldAxes(const FSceneView &View)
 {
     const FVector Origin(0.0f, 0.0f, 0.0f);
 
@@ -281,8 +280,8 @@ void FEditorOverlayRenderer::DrawWorldAxes(const FSceneView &View)
     }
 }
 
-void FEditorOverlayRenderer::DrawTransformGizmo(const FSceneView  &View,
-                                                const FGizmoState &GizmoState)
+void FD3D11EditorOverlayRenderer::DrawTransformGizmo(const FSceneView  &View,
+                                                     const FGizmoState &GizmoState)
 {
     if (!GizmoState.bVisible)
     {
@@ -308,7 +307,7 @@ void FEditorOverlayRenderer::DrawTransformGizmo(const FSceneView  &View,
     }
 }
 
-void FEditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState &GizmoState)
+void FD3D11EditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState &GizmoState)
 {
     ID3D11DeviceContext     *Context = RHI->GetDeviceContext();
     D3D11_MAPPED_SUBRESOURCE Mapped;
@@ -424,8 +423,8 @@ void FEditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState &Giz
         PrevDepthState->Release();
 }
 
-void FEditorOverlayRenderer::DrawTranslationGizmo(const FSceneView  &View,
-                                                  const FGizmoState &GizmoState)
+void FD3D11EditorOverlayRenderer::DrawTranslationGizmo(const FSceneView  &View,
+                                                       const FGizmoState &GizmoState)
 {
     const FVector Origin = GizmoState.Origin;
 
@@ -454,8 +453,8 @@ void FEditorOverlayRenderer::DrawTranslationGizmo(const FSceneView  &View,
                  ZColor);
 }
 
-void FEditorOverlayRenderer::DrawRotationGizmo(const FSceneView  &View,
-                                               const FGizmoState &GizmoState)
+void FD3D11EditorOverlayRenderer::DrawRotationGizmo(const FSceneView  &View,
+                                                    const FGizmoState &GizmoState)
 {
     const FVector Origin = GizmoState.Origin;
 
@@ -474,7 +473,8 @@ void FEditorOverlayRenderer::DrawRotationGizmo(const FSceneView  &View,
     DrawRing(View, Origin, ZAxis, Radius, Segments, ZColor);
 }
 
-void FEditorOverlayRenderer::DrawScaleGizmo(const FSceneView &View, const FGizmoState &GizmoState)
+void FD3D11EditorOverlayRenderer::DrawScaleGizmo(const FSceneView  &View,
+                                                 const FGizmoState &GizmoState)
 {
     const FVector Origin = GizmoState.Origin;
 
@@ -500,9 +500,9 @@ void FEditorOverlayRenderer::DrawScaleGizmo(const FSceneView &View, const FGizmo
                     ZColor);
 }
 
-void FEditorOverlayRenderer::DrawCylinderAxis(const FSceneView &View, const FVector &Origin,
-                                              const FVector &Direction, float Length, float Radius,
-                                              const FColor &Color)
+void FD3D11EditorOverlayRenderer::DrawCylinderAxis(const FSceneView &View, const FVector &Origin,
+                                                   const FVector &Direction, float Length,
+                                                   float Radius, const FColor &Color)
 {
     constexpr int32 Segments = 16;
 
@@ -535,9 +535,9 @@ void FEditorOverlayRenderer::DrawCylinderAxis(const FSceneView &View, const FVec
     }
 }
 
-void FEditorOverlayRenderer::DrawConeAxis(const FSceneView &View, const FVector &Apex,
-                                          const FVector &Direction, float Height, float Radius,
-                                          const FColor &Color)
+void FD3D11EditorOverlayRenderer::DrawConeAxis(const FSceneView &View, const FVector &Apex,
+                                               const FVector &Direction, float Height, float Radius,
+                                               const FColor &Color)
 {
     constexpr int32 Segments = 16;
 
@@ -566,9 +566,9 @@ void FEditorOverlayRenderer::DrawConeAxis(const FSceneView &View, const FVector 
     }
 }
 
-void FEditorOverlayRenderer::DrawRing(const FSceneView &View, const FVector &Center,
-                                      const FVector &Normal, float Radius, int32 Segments,
-                                      const FColor &Color)
+void FD3D11EditorOverlayRenderer::DrawRing(const FSceneView &View, const FVector &Center,
+                                           const FVector &Normal, float Radius, int32 Segments,
+                                           const FColor &Color)
 {
     FVector Tangent, Bitangent;
     BuildPerpendicularBasis(Normal, Tangent, Bitangent);
@@ -595,10 +595,10 @@ void FEditorOverlayRenderer::DrawRing(const FSceneView &View, const FVector &Cen
     }
 }
 
-void FEditorOverlayRenderer::DrawScaleHandle(const FSceneView &View, const FVector &Origin,
-                                             const FVector &Direction, float ShaftLength,
-                                             float ShaftRadius, float HandleLength,
-                                             float HandleRadius, const FColor &Color)
+void FD3D11EditorOverlayRenderer::DrawScaleHandle(const FSceneView &View, const FVector &Origin,
+                                                  const FVector &Direction, float ShaftLength,
+                                                  float ShaftRadius, float HandleLength,
+                                                  float HandleRadius, const FColor &Color)
 {
     FVector Dir = Direction;
     Dir.Normalize();
@@ -609,14 +609,15 @@ void FEditorOverlayRenderer::DrawScaleHandle(const FSceneView &View, const FVect
     DrawCylinderAxis(View, HandleOrigin, Dir, HandleLength, HandleRadius, Color);
 }
 
-void FEditorOverlayRenderer::DrawLine(const FSceneView &View, const FVector &Start,
-                                      const FVector &End, const FColor &Color)
+void FD3D11EditorOverlayRenderer::DrawLine(const FSceneView &View, const FVector &Start,
+                                           const FVector &End, const FColor &Color)
 {
     Lines.push_back(FDebugLine(Start, End, Color));
 }
 
-void FEditorOverlayRenderer::DrawTriangle(const FSceneView &View, const FVector &A,
-                                          const FVector &B, const FVector &C, const FColor &Color)
+void FD3D11EditorOverlayRenderer::DrawTriangle(const FSceneView &View, const FVector &A,
+                                               const FVector &B, const FVector &C,
+                                               const FColor &Color)
 {
     FVector V[3];
     FColor  Colors[3];
@@ -632,8 +633,9 @@ void FEditorOverlayRenderer::DrawTriangle(const FSceneView &View, const FVector 
     Triangles.push_back(FDebugTriangle(V, Colors));
 }
 
-void FEditorOverlayRenderer::BuildPerpendicularBasis(const FVector &Direction, FVector &OutTangent,
-                                                     FVector &OutBitangent) const
+void FD3D11EditorOverlayRenderer::BuildPerpendicularBasis(const FVector &Direction,
+                                                          FVector       &OutTangent,
+                                                          FVector       &OutBitangent) const
 {
     FVector Dir = Direction;
     Dir.Normalize();
@@ -647,7 +649,7 @@ void FEditorOverlayRenderer::BuildPerpendicularBasis(const FVector &Direction, F
     OutBitangent.Normalize();
 }
 
-bool FEditorOverlayRenderer::CreateLineBuffer(uint32 NewMaxLineNum)
+bool FD3D11EditorOverlayRenderer::CreateLineBuffer(uint32 NewMaxLineNum)
 {
     if (LineBuffer)
     {
@@ -670,7 +672,7 @@ bool FEditorOverlayRenderer::CreateLineBuffer(uint32 NewMaxLineNum)
     return true;
 }
 
-bool FEditorOverlayRenderer::CreateTriangleBuffer(uint32 NewMaxTriangleNum)
+bool FD3D11EditorOverlayRenderer::CreateTriangleBuffer(uint32 NewMaxTriangleNum)
 {
     if (TriangleBuffer)
     {

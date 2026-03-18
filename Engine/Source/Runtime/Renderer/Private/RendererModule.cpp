@@ -1,20 +1,21 @@
 ﻿#include "RendererModule.h"
+#include "EditorViewportTypes.h"
+#include "Engine\Source\Runtime\Core\Public\HAL\Platform.h"
 #include "PrimitiveSceneProxy.h"
 #include "Scene.h"
 #include "SceneView.h"
 #include "StaticMeshResources.h"
 #include "StaticMeshSceneProxy.h"
 #include "UIManager.h"
-#include "EditorViewportTypes.h"
-#include "Engine\Source\Runtime\Core\Public\HAL\Platform.h"
 #include <cassert>
+
 
 void FRendererModule::StartupModule(HWND hWnd)
 {
     RHI.Initialize(hWnd);
     MeshRenderer.Initialize(&RHI);
     PickingPass.Initialize(&RHI);
-    EditorOverlayRenderer.Initialize(&RHI, &MeshRenderer);
+    D3D11EditorOverlayRenderer.Initialize(&RHI, &MeshRenderer);
 
     if (Scene == nullptr)
     {
@@ -28,7 +29,7 @@ void FRendererModule::ShutdownModule()
     delete Scene;
     Scene = nullptr;
 
-    EditorOverlayRenderer.Shutdown();
+    D3D11EditorOverlayRenderer.Shutdown();
     PickingPass.Shutdown();
     MeshRenderer.Shutdown();
     RHI.Shutdown();
@@ -68,8 +69,7 @@ void FRendererModule::OnWindowResized(int32 InWidth, int32 InHeight)
     PickingPass.OnWindowResized(InWidth, InHeight);
 }
 
-void FRendererModule::RenderFrame(const FSceneView *InSceneView,
-                                  const FGizmoState &InGizmoState, 
+void FRendererModule::RenderFrame(const FSceneView *InSceneView, const FGizmoState &InGizmoState,
                                   const FVector4 &Color)
 {
     if (InSceneView == nullptr)
@@ -81,7 +81,8 @@ void FRendererModule::RenderFrame(const FSceneView *InSceneView,
     RenderEditorOverlays(InSceneView, InGizmoState);
 }
 
-void FRendererModule::RenderWorld(const FSceneView *InSceneView, const FVector4 &Color, bool bUseInstancing)
+void FRendererModule::RenderWorld(const FSceneView *InSceneView, const FVector4 &Color,
+                                  bool bUseInstancing)
 {
     if (Scene == nullptr || InSceneView == nullptr)
     {
@@ -109,7 +110,7 @@ void FRendererModule::RenderWorld(const FSceneView *InSceneView, const FVector4 
         {
             continue;
         }
-        
+
         if (bUseInstancing)
         {
             MeshRenderer.UpdateConstant(FMatrix::Identity, View.GetTranspose(),
@@ -134,7 +135,8 @@ void FRendererModule::RenderWorld(const FSceneView *InSceneView, const FVector4 
         MeshRenderer.Draw();
 }
 
-void FRendererModule::RenderEditorOverlays(const FSceneView *InSceneView, const FGizmoState& InGizmoState)
+void FRendererModule::RenderEditorOverlays(const FSceneView  *InSceneView,
+                                           const FGizmoState &InGizmoState)
 {
     if (InSceneView == nullptr)
     {
@@ -149,32 +151,32 @@ void FRendererModule::RenderEditorOverlays(const FSceneView *InSceneView, const 
     // 등 에디터 전용 오버레이 렌더링
 
     // 예시:
-    // EditorOverlayRenderer.DrawGrid(*InSceneView, 1000.0f, 100.0f);
-    // EditorOverlayRenderer.DrawWorldAxes(*InSceneView);
+    // D3D11EditorOverlayRenderer.DrawGrid(*InSceneView, 1000.0f, 100.0f);
+    // D3D11EditorOverlayRenderer.DrawWorldAxes(*InSceneView);
 
-    EditorOverlayRenderer.DrawGrid(*InSceneView, 2000.0f, 100.0f);
-    EditorOverlayRenderer.DrawWorldAxes(*InSceneView);
-    EditorOverlayRenderer.DrawTransformGizmo(*InSceneView, InGizmoState);
+    D3D11EditorOverlayRenderer.DrawGrid(*InSceneView, 2000.0f, 100.0f);
+    D3D11EditorOverlayRenderer.DrawWorldAxes(*InSceneView);
+    D3D11EditorOverlayRenderer.DrawTransformGizmo(*InSceneView, InGizmoState);
 
     /*
     if (bShowGrid)
     {
-        EditorOverlayRenderer.DrawGrid(*InSceneView, 2000.0f, 100.0f);
+        D3D11EditorOverlayRenderer.DrawGrid(*InSceneView, 2000.0f, 100.0f);
     }
 
     if (bShowAxes)
     {
-        EditorOverlayRenderer.DrawWorldAxes(*InSceneView, 120.0f);
+        D3D11EditorOverlayRenderer.DrawWorldAxes(*InSceneView, 120.0f);
     }
 
     if (bShowGizmo && GizmoState.bVisible)
     {
-        EditorOverlayRenderer.DrawTransformGizmo(*InSceneView, GizmoState);
+        D3D11EditorOverlayRenderer.DrawTransformGizmo(*InSceneView, GizmoState);
     }
     */
 
     /** Line / Triangle 의 경우 이 때 실제로 그려짐 */
-    EditorOverlayRenderer.Draw(*InSceneView, InGizmoState);
+    D3D11EditorOverlayRenderer.Draw(*InSceneView, InGizmoState);
 }
 
 void FRendererModule::RequestPick(const FSceneView *InSceneView, int32 MouseX, int32 MouseY,
@@ -183,7 +185,7 @@ void FRendererModule::RequestPick(const FSceneView *InSceneView, int32 MouseX, i
     PickingPass.RequestPick(Scene, InSceneView, MouseX, MouseY, InGizmoState);
 }
 
-bool FRendererModule::TryConsumePickResult(uint32& OutPickId)
+bool FRendererModule::TryConsumePickResult(uint32 &OutPickId)
 {
     return PickingPass.TryConsumePickResult(OutPickId);
 }

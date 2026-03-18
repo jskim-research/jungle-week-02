@@ -208,7 +208,7 @@
     <ClInclude Include="Engine\Source\Runtime\Launch\Public\LaunchEngineLoop.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\D3D11DynamicRHI.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\D3D11PickingPass.h" />
-    <ClInclude Include="Engine\Source\Runtime\Renderer\Public\EditorOverlayRenderer.h" />
+    <ClInclude Include="Engine\Source\Runtime\Renderer\Public\D3D11EditorOverlayRenderer.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\RendererModule.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\Scene.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\SceneView.h" />
@@ -275,7 +275,7 @@
     <ClCompile Include="Engine\Source\Runtime\Renderer\Private\D3D11DynamicRHI.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Renderer\Private\D3D11PickingPass.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Renderer\Private\D3D11MeshPassRenderer.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Renderer\Private\EditorOverlayRenderer.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Renderer\Private\D3D11EditorOverlayRenderer.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Renderer\Private\RendererModule.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Renderer\Private\SceneView.cpp" />
     <ClCompile Include="Engine\Source\Runtime\SlateCore\Private\UIManager.cpp" />

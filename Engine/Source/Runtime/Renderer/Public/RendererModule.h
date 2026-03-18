@@ -1,11 +1,12 @@
 #pragma once
 
 #include "D3D11DynamicRHI.h"
+#include "D3D11EditorOverlayRenderer.h"
 #include "D3D11MeshPassRenderer.h"
 #include "D3D11PickingPass.h"
-#include "EditorOverlayRenderer.h"
 #include "Math/Vector4.h"
 #include <Windows.h>
+
 
 class FScene;
 class FSceneView;
@@ -38,15 +39,18 @@ class FRendererModule
     void RequestPick(const FSceneView *InSceneView, int32 MouseX, int32 MouseY,
                      const FGizmoState &InGizmoState);
 
-    FD3D11DynamicRHI       &GetRHI() { return RHI; }
-    FD3D11MeshPassRenderer &GetMeshRenderer() { return MeshRenderer; }
-    FEditorOverlayRenderer &GetEditorOverlayRenderer() { return EditorOverlayRenderer; }
+    FD3D11DynamicRHI            &GetRHI() { return RHI; }
+    FD3D11MeshPassRenderer      &GetMeshRenderer() { return MeshRenderer; }
+    FD3D11EditorOverlayRenderer &GetD3D11EditorOverlayRenderer()
+    {
+        return D3D11EditorOverlayRenderer;
+    }
 
   private:
-    FD3D11DynamicRHI       RHI;
-    FD3D11MeshPassRenderer MeshRenderer;
-    FD3D11PickingPass      PickingPass;
-    FEditorOverlayRenderer EditorOverlayRenderer;
-    FScene                *Scene = nullptr;
-    ID3D11Debug           *debug;
+    FD3D11DynamicRHI            RHI;
+    FD3D11MeshPassRenderer      MeshRenderer;
+    FD3D11PickingPass           PickingPass;
+    FD3D11EditorOverlayRenderer D3D11EditorOverlayRenderer;
+    FScene                     *Scene = nullptr;
+    ID3D11Debug                *debug;
 };
