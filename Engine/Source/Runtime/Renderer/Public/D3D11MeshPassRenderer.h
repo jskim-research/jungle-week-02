@@ -1,18 +1,19 @@
 #pragma once
 
+#include "Containers/Array.h"
 #include "HAL/Platform.h"
 #include "Math/Matrix.h"
 #include "Math/Vector4.h"
 #include <d3d11.h>
 #include <unordered_map>
-#include "Containers/Array.h"
+
 
 class FD3D11DynamicRHI;
 struct FStaticMeshBuildVertex;
 
 struct alignas(16) FConstants
 {
-    FMatrix  MVP;
+    FMatrix MVP;
     int     UseInstance;
 };
 
@@ -26,15 +27,12 @@ struct FInstanceDataArray
     TArray<FMatrix> Matrices;
     uint32          VertexNum;
 
-    FInstanceDataArray() : VertexNum(0)
-    {}
+    FInstanceDataArray() : VertexNum(0) {}
 
-    FInstanceDataArray(uint32 InVertexNum) : VertexNum(InVertexNum)
-    {}
+    FInstanceDataArray(uint32 InVertexNum) : VertexNum(InVertexNum) {}
 };
 
-
-class FD3D11SimpleMeshPassRenderer
+class FD3D11MeshPassRenderer
 {
   public:
     void Initialize(FD3D11DynamicRHI *InRHI);
@@ -48,7 +46,8 @@ class FD3D11SimpleMeshPassRenderer
                           const FMatrix &InModelMatrix);
     void RenderInstance(ID3D11Buffer *VertexBuffer, UINT NumVertices);
 
-    void UpdateConstant(const FMatrix &World, const FMatrix &View, const FMatrix &Projection, bool bUseInstance = false);
+    void UpdateConstant(const FMatrix &World, const FMatrix &View, const FMatrix &Projection,
+                        bool bUseInstance = false);
 
     ID3D11Buffer *CreateVertexBuffer(FStaticMeshBuildVertex *Vertices, UINT ByteWidth);
     void          ReleaseVertexBuffer(ID3D11Buffer *VertexBuffer);
@@ -84,6 +83,6 @@ class FD3D11SimpleMeshPassRenderer
     UINT Stride = 0;
 
     std::unordered_map<ID3D11Buffer *, FInstanceDataArray> InstanceMap;
-    uint32                                                   CurrentMaxInstanceNum = 1024;
-    ID3D11Buffer                                            *InstanceBuffer = nullptr;
+    uint32                                                 CurrentMaxInstanceNum = 1024;
+    ID3D11Buffer                                          *InstanceBuffer = nullptr;
 };

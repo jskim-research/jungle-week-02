@@ -53,7 +53,7 @@
     <ClCompile Include="Engine\Source\Runtime\Renderer\Private\D3D11DynamicRHI.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Renderer\Private\EditorOverlayRenderer.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Renderer\Private\SceneView.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\Renderer\Private\D3D11SimpleMeshPassRenderer.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Renderer\Private\D3D11MeshPassRenderer.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\Components\ActorComponent.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\Components\StaticMeshComponent.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\PrimitiveSceneProxy.cpp" />
@@ -158,7 +158,7 @@
     <ClInclude Include="Engine\Source\Runtime\Engine\Public\StaticMeshRenderData.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\D3D11DynamicRHI.h" />
     <ClInclude Include="Engine\Source\Runtime\Renderer\Public\EditorOverlayRenderer.h" />
-    <ClInclude Include="Engine\Source\Runtime\Renderer\Public\D3D11SimpleMeshPassRenderer.h" />
+    <ClInclude Include="Engine\Source\Runtime\Renderer\Public\D3D11MeshPassRenderer.h" />
     <ClInclude Include="Engine\Source\Runtime\CoreEngine\Public\StaticMeshResources.h" />
     <ClInclude Include="Engine\Source\Editor\Public\EditorViewportTypes.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Public\Math\Ray.h" />

@@ -1,12 +1,13 @@
 #include "EditorOverlayRenderer.h"
 #include "D3D11DynamicRHI.h"
-#include "D3D11SimpleMeshPassRenderer.h"
+#include "D3D11MeshPassRenderer.h"
 #include "EditorViewportClient.h"
 #include "Math/MathConstants.h"
+#include "Math/MathUtility.h"
 #include "SceneView.h"
 #include <cassert>
 #include <cmath>
-#include "Math/MathUtility.h"
+
 
 namespace
 {
@@ -174,8 +175,8 @@ struct FDebugTriangleVertex
     FColor  Color;
 };
 
-void FEditorOverlayRenderer::Initialize(FD3D11DynamicRHI             *InRHI,
-                                        FD3D11SimpleMeshPassRenderer *InMeshRenderer)
+void FEditorOverlayRenderer::Initialize(FD3D11DynamicRHI       *InRHI,
+                                        FD3D11MeshPassRenderer *InMeshRenderer)
 {
     RHI = InRHI;
     MeshRenderer = InMeshRenderer;
@@ -188,7 +189,6 @@ void FEditorOverlayRenderer::Initialize(FD3D11DynamicRHI             *InRHI,
 
     HRESULT Hr = RHI->GetDevice()->CreateDepthStencilState(&DepthDesc, &OverlayDepthDisabledState);
     assert(SUCCEEDED(Hr));
-
 
     /** 미리 메모리 할당 */
     CreateLineBuffer(CurrentMaxLineNum);
@@ -339,7 +339,6 @@ void FEditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState &Giz
             CreateLineBuffer(RoundUpToPowerOfTwo(LineVertexNum));
         }
 
-
         Context->Map(LineBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &Mapped);
 
         FDebugLineVertex *Dest = (FDebugLineVertex *)Mapped.pData;
@@ -371,7 +370,6 @@ void FEditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState &Giz
 
         Lines.clear();
     }
-    
 
     /*
         Triangle Draw
@@ -649,7 +647,7 @@ void FEditorOverlayRenderer::BuildPerpendicularBasis(const FVector &Direction, F
     OutBitangent.Normalize();
 }
 
-bool FEditorOverlayRenderer::CreateLineBuffer(uint32 NewMaxLineNum) 
+bool FEditorOverlayRenderer::CreateLineBuffer(uint32 NewMaxLineNum)
 {
     if (LineBuffer)
     {
@@ -669,11 +667,11 @@ bool FEditorOverlayRenderer::CreateLineBuffer(uint32 NewMaxLineNum)
         return false;
 
     CurrentMaxLineNum = NewMaxLineNum;
-    return true; 
+    return true;
 }
 
-bool FEditorOverlayRenderer::CreateTriangleBuffer(uint32 NewMaxTriangleNum) 
-{ 
+bool FEditorOverlayRenderer::CreateTriangleBuffer(uint32 NewMaxTriangleNum)
+{
     if (TriangleBuffer)
     {
         TriangleBuffer->Release();
@@ -692,5 +690,5 @@ bool FEditorOverlayRenderer::CreateTriangleBuffer(uint32 NewMaxTriangleNum)
         return false;
 
     CurrentMaxTriangleNum = NewMaxTriangleNum;
-    return true; 
+    return true;
 }

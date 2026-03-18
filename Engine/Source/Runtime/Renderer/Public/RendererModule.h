@@ -1,7 +1,7 @@
 #pragma once
 
 #include "D3D11DynamicRHI.h"
-#include "D3D11SimpleMeshPassRenderer.h"
+#include "D3D11MeshPassRenderer.h"
 #include "D3D11PickingPass.h"
 #include "EditorOverlayRenderer.h"
 #include "Math/Vector4.h"
@@ -24,30 +24,29 @@ class FRendererModule
     void    SetScene(FScene *InScene) { Scene = InScene; }
     FScene *GetScene() const { return Scene; }
 
-    void RenderFrame(const FSceneView *InSceneView,
-                     const FGizmoState &InGizmoState,
-                     const FVector4   &Color = FVector4(1.0f, 1.0f, 1.0f, 1.0f));
+    void RenderFrame(const FSceneView *InSceneView, const FGizmoState &InGizmoState,
+                     const FVector4 &Color = FVector4(1.0f, 1.0f, 1.0f, 1.0f));
 
     void RenderWorld(const FSceneView *InSceneView,
                      const FVector4   &Color = FVector4(1.0f, 1.0f, 1.0f, 1.0f),
-                     bool bUseInstancing = false);
+                     bool              bUseInstancing = false);
 
     void RenderEditorOverlays(const FSceneView *InSceneView, const FGizmoState &InGizmoState);
 
     /** Picking API */
-    bool TryConsumePickResult(uint32& OutPickId);
+    bool TryConsumePickResult(uint32 &OutPickId);
     void RequestPick(const FSceneView *InSceneView, int32 MouseX, int32 MouseY,
                      const FGizmoState &InGizmoState);
 
-    FD3D11DynamicRHI             &GetRHI() { return RHI; }
-    FD3D11SimpleMeshPassRenderer &GetMeshRenderer() { return MeshRenderer; }
-    FEditorOverlayRenderer       &GetEditorOverlayRenderer() { return EditorOverlayRenderer; }
+    FD3D11DynamicRHI       &GetRHI() { return RHI; }
+    FD3D11MeshPassRenderer &GetMeshRenderer() { return MeshRenderer; }
+    FEditorOverlayRenderer &GetEditorOverlayRenderer() { return EditorOverlayRenderer; }
 
   private:
-    FD3D11DynamicRHI             RHI;
-    FD3D11SimpleMeshPassRenderer MeshRenderer;
-    FD3D11PickingPass            PickingPass;
-    FEditorOverlayRenderer       EditorOverlayRenderer;
-    FScene                      *Scene = nullptr;
-    ID3D11Debug                 *debug;
+    FD3D11DynamicRHI       RHI;
+    FD3D11MeshPassRenderer MeshRenderer;
+    FD3D11PickingPass      PickingPass;
+    FEditorOverlayRenderer EditorOverlayRenderer;
+    FScene                *Scene = nullptr;
+    ID3D11Debug           *debug;
 };
