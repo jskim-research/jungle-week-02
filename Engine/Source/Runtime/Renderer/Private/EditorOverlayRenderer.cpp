@@ -315,11 +315,6 @@ void FEditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState &Giz
     UINT                     Stride, Offset;
     FMatrix                  World;
 
-    ID3D11DepthStencilState *PrevDepthState = nullptr;
-    UINT                     PrevStencilRef = 0;
-    Context->OMGetDepthStencilState(&PrevDepthState, &PrevStencilRef);
-    Context->OMSetDepthStencilState(OverlayDepthDisabledState, 0);
-
     MeshRenderer->PrepareShader();
 
     /*
@@ -421,10 +416,6 @@ void FEditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState &Giz
 
         Triangles.clear();
     }
-    Context->OMSetDepthStencilState(PrevDepthState, PrevStencilRef);
-    if (PrevDepthState)
-        PrevDepthState->Release();
-
 }
 
 void FEditorOverlayRenderer::DrawTranslationGizmo(const FSceneView  &View,
