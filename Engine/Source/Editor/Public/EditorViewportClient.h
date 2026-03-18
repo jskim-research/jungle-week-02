@@ -15,6 +15,7 @@ class FEditorViewportClient
 {
   public:
     FEditorViewportClient() = default;
+    ~FEditorViewportClient() { int a = 1; }
 
     explicit FEditorViewportClient(const FEditorCameraControllerConfig &InConfig) : Config(InConfig)
     {

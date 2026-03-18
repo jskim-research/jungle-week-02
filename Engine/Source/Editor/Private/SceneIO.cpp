@@ -75,6 +75,7 @@ namespace
         AActor *NewActor = new AActor();
         if (NewActor == nullptr)
         {
+            delete NewActor;
             return nullptr;
         }
 
@@ -91,6 +92,7 @@ namespace
         if (NewRootComponent == nullptr)
         {
             delete NewActor;
+            delete NewRootComponent;
             return nullptr;
         }
         // NewActor->SetWorld(&GEngine->GetWorld());

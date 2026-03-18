@@ -25,8 +25,11 @@ void FRendererModule::StartupModule(HWND hWnd)
 
 void FRendererModule::ShutdownModule()
 {
-    delete Scene;
-    Scene = nullptr;
+    if (Scene)
+    {
+        delete Scene;
+        Scene = nullptr;
+    }
 
     EditorOverlayRenderer.Shutdown();
     PickingPass.Shutdown();

@@ -64,8 +64,6 @@ void SControlPanel::Render()
         std::uniform_real_distribution<float> Dist(-range, range);
 
         FVector          Pos;
-        TArray<AActor *> SpawnedActors;
-        SpawnedActors.reserve(NumberOfSpawnActor);
         for (int32 i = 0; i < NumberOfSpawnActor; ++i)
         {
             Pos = FVector(Dist(Gen), Dist(Gen), Dist(Gen));

@@ -124,6 +124,13 @@ void InitStaticMesh()
 
 void FEngineLoop::Exit()
 {
+    delete GDefaultSphere;
+    delete GDefaultCube;
+    delete GDefaultPlane;
+    GDefaultSphere = nullptr;
+    GDefaultCube = nullptr;
+    GDefaultPlane = nullptr;
+
     if (Application != nullptr)
     {
         Application->SetMessageHandler(nullptr);

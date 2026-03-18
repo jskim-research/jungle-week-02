@@ -8,6 +8,7 @@
 class UStaticMesh : public UObject
 {
   public:
+    ~UStaticMesh();
     FStaticMeshRenderData *RenderData;
 
     void Initialize() { RenderData = new FStaticMeshRenderData(); }

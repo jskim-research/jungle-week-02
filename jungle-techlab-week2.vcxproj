@@ -241,6 +241,8 @@
     <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\Components\StaticMeshComponent.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\PrimitiveSceneProxy.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreEngine\Private\StaticMeshSceneProxy.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreEngine\Public\Engine\StaticMesh.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\CoreEngine\Public\StaticMeshResources.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\Class.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\EngineStatics.cpp" />
     <ClCompile Include="Engine\Source\Runtime\CoreUObject\Private\Object.cpp" />
