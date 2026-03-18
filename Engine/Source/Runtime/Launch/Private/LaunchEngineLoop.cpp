@@ -112,9 +112,7 @@ int32 FEngineLoop::Init()
         Application->SetMessageHandler(EditorViewport);
     }
 
-    UE_LOG(LogTemp, Log, "Hello Jungle %d! This is Log Verbosity", 2026);
-    UE_LOG(LogTemp, Warning, "Hello Jungle %d! This is Warning Verbosity", 2026);
-    UE_LOG(LogTemp, Error, "Hello Jungle %d! This is Error Verbosity", 2026);
+    UE_LOG(LogTemp, Log, "Hello Jungle %d!", 2026);
 
     return 0;
 }
