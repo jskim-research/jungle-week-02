@@ -67,7 +67,7 @@ void SControlPanel::Render()
         FVector          Pos;
         for (int32 i = 0; i < NumberOfSpawnActor; ++i)
         {
-            Pos = FVector(Dist(Gen), Dist(Gen), Dist(Gen));
+            Pos = FVector(Dist(Gen), Dist(Gen), Dist(Gen)) * 20;
             AActor *tmp = GEngine->GetWorld().SpawnActor(AActor::StaticClass(), &Pos);
             
             switch (CurrentItem)
