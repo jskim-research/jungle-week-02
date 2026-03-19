@@ -138,7 +138,33 @@ void FD3D11PickingPass::RenderPickingPass(FScene *InScene, const FSceneView *InS
         DeviceContext->Draw(static_cast<UINT>(MeshProxy->RenderData->Vertices.size()), 0);
     }
 
-    RenderGizmoPicking(InSceneView, InGizmoState);
+    ID3D11DepthStencilState *PrevDepthState = nullptr;
+    UINT                     PrevStencilRef = 0;
+    DeviceContext->OMGetDepthStencilState(&PrevDepthState, &PrevStencilRef);
+
+    D3D11_DEPTH_STENCIL_DESC DepthDesc = {};
+    DepthDesc.DepthEnable = FALSE;
+    DepthDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+    DepthDesc.DepthFunc = D3D11_COMPARISON_ALWAYS;
+    DepthDesc.StencilEnable = FALSE;
+
+    ID3D11DepthStencilState *GizmoDepthDisabledState = nullptr;
+    if (SUCCEEDED(RHI->GetDevice()->CreateDepthStencilState(&DepthDesc, &GizmoDepthDisabledState)))
+    {
+        DeviceContext->OMSetDepthStencilState(GizmoDepthDisabledState, 0);
+        RenderGizmoPicking(InSceneView, InGizmoState);
+        DeviceContext->OMSetDepthStencilState(PrevDepthState, PrevStencilRef);
+        GizmoDepthDisabledState->Release();
+    }
+    else
+    {
+        RenderGizmoPicking(InSceneView, InGizmoState);
+    }
+
+    if (PrevDepthState)
+    {
+        PrevDepthState->Release();
+    }
 
     ID3D11RenderTargetView *nullRTV = nullptr;
     DeviceContext->OMSetRenderTargets(1, &nullRTV, nullptr);
