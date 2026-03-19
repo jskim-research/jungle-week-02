@@ -509,6 +509,10 @@ void FEditorViewportClient::SetCameraLocation(const FVector &InLocation)
 
 void FEditorViewportClient::SetCameraRotation(const FRotator &InRotation)
 {
+    FRotator ClampedRotation = InRotation;
+    ClampedRotation.Pitch =
+        Clamp(ClampedRotation.Pitch, Config.MinPitchDegrees, Config.MaxPitchDegrees);
+    ClampedRotation.Roll = 0.0f;
     CameraTransform.SetRotation(InRotation);
     ResetVelocity();
 }
@@ -516,10 +520,12 @@ void FEditorViewportClient::SetCameraRotation(const FRotator &InRotation)
 void FEditorViewportClient::SetCameraRotation(float InYawDegrees, float InPitchDegrees,
                                               float InRollDegrees)
 {
+    (void)InRollDegrees; //non-use
+
     FRotator Rotation;
     Rotation.Yaw = InYawDegrees;
-    Rotation.Pitch = InPitchDegrees;
-    Rotation.Roll = InRollDegrees;
+    Rotation.Pitch = Clamp(InPitchDegrees, Config.MinPitchDegrees, Config.MaxPitchDegrees);
+    Rotation.Roll = 0.0f;
 
     CameraTransform.SetRotation(Rotation);
     ResetVelocity();
@@ -904,13 +910,13 @@ void FEditorViewportClient::UpdateGizmoDrag(int32 InMouseX, int32 InMouseY)
         switch (GizmoState.ActiveAxis)
         {
         case EGizmoAxis::X:
-            DeltaRotationMatrix = FMatrix::MakeRotationX(-RotationDelta);
+            DeltaRotationMatrix = FMatrix::MakeRotationX(RotationDelta);
             break;
         case EGizmoAxis::Y:
             DeltaRotationMatrix = FMatrix::MakeRotationY(RotationDelta);
             break;
         case EGizmoAxis::Z:
-            DeltaRotationMatrix = FMatrix::MakeRotationZ(-RotationDelta);
+            DeltaRotationMatrix = FMatrix::MakeRotationZ(RotationDelta);
             break;
         default:
             DeltaRotationMatrix = FMatrix::Identity;
@@ -1085,6 +1091,7 @@ void FEditorViewportClient::UpdateRotation(float InDeltaTime)
 
     Rotation.Yaw += Input.YawDelta * Config.RotationSpeed;
     Rotation.Pitch += Input.PitchDelta * Config.RotationSpeed;
+    Rotation.Pitch = Clamp(Rotation.Pitch, Config.MinPitchDegrees, Config.MaxPitchDegrees);
     Rotation.Roll = 0.0f;
 
     CameraTransform.SetRotation(Rotation);

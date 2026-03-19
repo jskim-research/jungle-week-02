@@ -119,19 +119,14 @@ FMatrix FMatrix::MakeFromEuler(const FRotator &Rotation)
     const float YawRad = DegToRad(Rotation.Yaw);
     const float RollRad = DegToRad(Rotation.Roll);
 
-    const float sp = std::sin(PitchRad);
-    const float cp = std::cos(PitchRad);
-    const float sy = std::sin(YawRad);
-    const float cy = std::cos(YawRad);
-    const float sr = std::sin(RollRad);
-    const float cr = std::cos(RollRad);
-
-    // M = Ry(Yaw) * Rx(Pitch) * Rz(Roll)
-    // Note: To match Forward.Y = sinP, Rx must be left-handed or Pitch sign flipped.
-    // Using explicit construction for clarity and to match Viewport's Forward vector.
-    FMatrix Rx = MakeRotationX(PitchRad);
+    // M = Ry(Yaw) * Rx(-Pitch) * Rz(-Roll)
+    // To match ToRotator:
+    // PitchRad = asin(M[1][2])
+    // YawRad = atan2(M[0][2], M[2][2])
+    // RollRad = atan2(-M[1][0], M[1][1])
+    FMatrix Rx = MakeRotationX(-PitchRad);
     FMatrix Ry = MakeRotationY(YawRad);
-    FMatrix Rz = MakeRotationZ(RollRad);
+    FMatrix Rz = MakeRotationZ(-RollRad);
 
     FMatrix M = Ry * Rx * Rz;
     return M;
