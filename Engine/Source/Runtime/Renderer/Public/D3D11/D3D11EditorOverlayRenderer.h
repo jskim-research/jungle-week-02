@@ -7,7 +7,6 @@
 #include "Viewport/EditorViewportState.h"
 #include <d3d11.h>
 
-
 class FD3D11DynamicRHI;
 class FD3D11MeshPassRenderer;
 class FSceneView;
@@ -29,9 +28,11 @@ struct FDebugLine
     FVector Start;
     FVector End;
     FColor  Color;
+    bool    bUseDepthBias = false;
 
-    FDebugLine(const FVector &InStart, const FVector &InEnd, const FColor &InColor)
-        : Start(InStart), End(InEnd), Color(InColor)
+    FDebugLine(const FVector &InStart, const FVector &InEnd, const FColor &InColor,
+               bool bInUseDepthBias = false)
+        : Start(InStart), End(InEnd), Color(InColor), bUseDepthBias(bInUseDepthBias)
     {
     }
 };
@@ -84,7 +85,7 @@ class FD3D11EditorOverlayRenderer
 
   private:
     void DrawLine(const FSceneView &View, const FVector &Start, const FVector &End,
-                  const FColor &Color);
+                  const FColor &Color, bool bUseDepthBias = false);
 
     void DrawTriangle(const FSceneView &View, const FVector &A, const FVector &B, const FVector &C,
                       const FColor &Color);
@@ -100,6 +101,7 @@ class FD3D11EditorOverlayRenderer
     FD3D11MeshPassRenderer *MeshRenderer = nullptr;
 
     ID3D11DepthStencilState *OverlayDepthDisabledState = nullptr;
+    ID3D11RasterizerState   *GridDepthBiasedRasterizerState = nullptr;
 
     ID3D11Buffer      *LineBuffer = nullptr;
     TArray<FDebugLine> Lines;

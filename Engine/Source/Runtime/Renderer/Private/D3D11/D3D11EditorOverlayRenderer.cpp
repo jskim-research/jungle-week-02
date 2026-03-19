@@ -22,6 +22,8 @@ namespace
     const FColor GizmoXAxisColor(1.0f, 0.15f, 0.15f, FullAlpha);
     const FColor GizmoYAxisColor(0.15f, 1.0f, 0.15f, FullAlpha);
     const FColor GizmoZAxisColor(0.25f, 0.55f, 1.0f, FullAlpha);
+
+    constexpr INT GridDepthBias = 16;
 } // namespace
 
 namespace
@@ -189,6 +191,21 @@ void FD3D11EditorOverlayRenderer::Initialize(FD3D11DynamicRHI       *InRHI,
     HRESULT Hr = RHI->GetDevice()->CreateDepthStencilState(&DepthDesc, &OverlayDepthDisabledState);
     assert(SUCCEEDED(Hr));
 
+    D3D11_RASTERIZER_DESC RasterizerDesc = {};
+    RasterizerDesc.FillMode = D3D11_FILL_SOLID;
+    RasterizerDesc.CullMode = D3D11_CULL_BACK;
+    RasterizerDesc.FrontCounterClockwise = FALSE;
+    RasterizerDesc.DepthBias = GridDepthBias;
+    RasterizerDesc.DepthBiasClamp = 0.0f;
+    RasterizerDesc.SlopeScaledDepthBias = 1.0f;
+    RasterizerDesc.DepthClipEnable = TRUE;
+    RasterizerDesc.ScissorEnable = FALSE;
+    RasterizerDesc.MultisampleEnable = FALSE;
+    RasterizerDesc.AntialiasedLineEnable = FALSE;
+
+    Hr = RHI->GetDevice()->CreateRasterizerState(&RasterizerDesc, &GridDepthBiasedRasterizerState);
+    assert(SUCCEEDED(Hr));
+
     /** 미리 메모리 할당 */
     CreateLineBuffer(CurrentMaxLineNum);
     CreateTriangleBuffer(CurrentMaxTriangleNum);
@@ -203,6 +220,12 @@ void FD3D11EditorOverlayRenderer::Shutdown()
     {
         OverlayDepthDisabledState->Release();
         OverlayDepthDisabledState = nullptr;
+    }
+
+    if (GridDepthBiasedRasterizerState)
+    {
+        GridDepthBiasedRasterizerState->Release();
+        GridDepthBiasedRasterizerState = nullptr;
     }
 
     if (LineBuffer)
@@ -229,10 +252,10 @@ void FD3D11EditorOverlayRenderer::DrawGrid(const FSceneView &View, float HalfExt
         const FColor &LineColor = bMajorLine ? GridMajorLineColor : GridMinorLineColor;
 
         DrawLine(View, FVector(-HalfExtent, 0.f, Coord), FVector(HalfExtent, 0.f, Coord),
-                 LineColor);
+                 LineColor, true);
 
         DrawLine(View, FVector(Coord, 0.f, -HalfExtent), FVector(Coord, 0.f, HalfExtent),
-                 LineColor);
+                 LineColor, true);
     }
 }
 
@@ -317,7 +340,9 @@ void FD3D11EditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState
     ID3D11DepthStencilState *PrevDepthState = nullptr;
     UINT                     PrevStencilRef = 0;
     Context->OMGetDepthStencilState(&PrevDepthState, &PrevStencilRef);
-    Context->OMSetDepthStencilState(OverlayDepthDisabledState, 0);
+
+    ID3D11RasterizerState *PrevRasterizerState = nullptr;
+    Context->RSGetState(&PrevRasterizerState);
 
     MeshRenderer->PrepareShader();
 
@@ -338,37 +363,68 @@ void FD3D11EditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState
             CreateLineBuffer(RoundUpToPowerOfTwo(LineVertexNum));
         }
 
-        Context->Map(LineBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &Mapped);
-
-        FDebugLineVertex *Dest = (FDebugLineVertex *)Mapped.pData;
-
-        for (const FDebugLine &Line : Lines)
+        auto DrawLineBatch = [&](bool bUseDepthBias, ID3D11DepthStencilState *DepthState,
+                                 UINT StencilRef, ID3D11RasterizerState *RasterizerState)
         {
-            Dest->Position = Line.Start;
-            Dest->Color = Line.Color;
-            Dest++;
-            Dest->Position = Line.End;
-            Dest->Color = Line.Color;
-            Dest++;
-        }
+            uint32 BatchLineCount = 0;
+            for (const FDebugLine &Line : Lines)
+            {
+                if (Line.bUseDepthBias == bUseDepthBias)
+                {
+                    ++BatchLineCount;
+                }
+            }
 
-        Context->Unmap(LineBuffer, 0);
+            if (BatchLineCount == 0)
+            {
+                return;
+            }
 
-        Stride = sizeof(FDebugLineVertex);
-        Offset = 0;
+            Context->Map(LineBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &Mapped);
 
-        Context->IASetVertexBuffers(0, 1, &LineBuffer, &Stride, &Offset);
-        Context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
+            FDebugLineVertex *Dest = (FDebugLineVertex *)Mapped.pData;
 
-        World.SetIdentity();
+            for (const FDebugLine &Line : Lines)
+            {
+                if (Line.bUseDepthBias != bUseDepthBias)
+                {
+                    continue;
+                }
 
-        MeshRenderer->UpdateConstant(World.GetTranspose(), View.GetViewMatrix().GetTranspose(),
-                                     View.GetProjectionMatrix().GetTranspose());
+                Dest->Position = Line.Start;
+                Dest->Color = Line.Color;
+                Dest++;
+                Dest->Position = Line.End;
+                Dest->Color = Line.Color;
+                Dest++;
+            }
 
-        Context->Draw(LineVertexNum, 0);
+            Context->Unmap(LineBuffer, 0);
+
+            Stride = sizeof(FDebugLineVertex);
+            Offset = 0;
+
+            Context->IASetVertexBuffers(0, 1, &LineBuffer, &Stride, &Offset);
+            Context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
+
+            World.SetIdentity();
+
+            MeshRenderer->UpdateConstant(World.GetTranspose(), View.GetViewMatrix().GetTranspose(),
+                                         View.GetProjectionMatrix().GetTranspose());
+
+            Context->OMSetDepthStencilState(DepthState, StencilRef);
+            Context->RSSetState(RasterizerState);
+            Context->Draw(BatchLineCount * 2, 0);
+        };
+
+        DrawLineBatch(true, PrevDepthState, PrevStencilRef, GridDepthBiasedRasterizerState);
+        DrawLineBatch(false, OverlayDepthDisabledState, 0, PrevRasterizerState);
 
         Lines.clear();
     }
+
+    Context->OMSetDepthStencilState(OverlayDepthDisabledState, 0);
+    Context->RSSetState(PrevRasterizerState);
 
     /*
         Triangle Draw
@@ -419,6 +475,9 @@ void FD3D11EditorOverlayRenderer::Draw(const FSceneView &View, const FGizmoState
         Triangles.clear();
     }
     Context->OMSetDepthStencilState(PrevDepthState, PrevStencilRef);
+    Context->RSSetState(PrevRasterizerState);
+    if (PrevRasterizerState)
+        PrevRasterizerState->Release();
     if (PrevDepthState)
         PrevDepthState->Release();
 }
@@ -610,9 +669,10 @@ void FD3D11EditorOverlayRenderer::DrawScaleHandle(const FSceneView &View, const 
 }
 
 void FD3D11EditorOverlayRenderer::DrawLine(const FSceneView &View, const FVector &Start,
-                                           const FVector &End, const FColor &Color)
+                                           const FVector &End, const FColor &Color,
+                                           bool bUseDepthBias)
 {
-    Lines.push_back(FDebugLine(Start, End, Color));
+    Lines.push_back(FDebugLine(Start, End, Color, bUseDepthBias));
 }
 
 void FD3D11EditorOverlayRenderer::DrawTriangle(const FSceneView &View, const FVector &A,
