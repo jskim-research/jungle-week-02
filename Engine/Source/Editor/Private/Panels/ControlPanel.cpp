@@ -157,7 +157,7 @@ void SControlPanel::Render()
         /**
          * Projection Mode.
          */
-        if (ImGui::Checkbox("Orthogonal", &bIsOrthogonal))
+        if (ImGui::Checkbox("Orthographic", &bIsOrthogonal))
         {
             if (bIsOrthogonal)
             {
